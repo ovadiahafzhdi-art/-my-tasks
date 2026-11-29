@@ -133,6 +133,13 @@ nav.tabs button{font-size:12px}
 
  <section id="v-set" hidden>
   <h2>הגדרות</h2>
+  <div class="card" id="loginCard">
+   <b>☁️ גיבוי וסנכרון בענן</b>
+   <p class="hint">התחבר עם אותו מייל וסיסמה של "המשימות שלי". כל הנגנים והאירועים יישמרו בענן ויופיעו בכל מכשיר שתתחבר ממנו: טלפון, מק או מחשב.</p>
+   <div id="loginIn"><label for="lEmail">מייל</label><input id="lEmail" type="email" dir="ltr" autocomplete="email"><label for="lPass">סיסמה</label><input id="lPass" type="password" dir="ltr" autocomplete="current-password">
+   <div class="row" style="margin-top:10px"><button type="button" class="pri" id="lGo">התחבר</button><span id="lSt" class="hint" role="status"></span></div></div>
+   <div id="loginOut" hidden><p id="lWho" class="st-full"></p><p id="cloudSt" class="hint" role="status"></p><button type="button" class="sm" id="lOut">התנתק</button></div>
+  </div>
   <div class="card">
    <label for="oName">השם שלך (מופיע בהודעות לנגנים)</label><input id="oName" autocomplete="name">
    <label for="oPhone">הטלפון שלך (לשם מגיעים אישורי הקבלה)</label><input id="oPhone" type="tel" inputmode="tel" dir="ltr">
@@ -147,16 +154,9 @@ nav.tabs button{font-size:12px}
    <p class="hint">כשבהסכם כתוב רק מספר, למשל "5 נגנים", אלה הכלים שהאפליקציה תשים. לחץ כדי לבחור.</p>
    <div class="chips" id="baseChips"></div>
   </div>
-  <div class="card" id="loginCard">
-   <b>🔐 אישור דיגיטלי מהנגנים</b>
-   <p class="hint">כשאתה מחובר, כל נגן מקבל קישור אישי. הוא מסמן לכל תאריך אם הוא מגיע, וזה מתעדכן אצלך לבד. התחבר עם אותו מייל וסיסמה של "המשימות שלי".</p>
-   <div id="loginIn"><label for="lEmail">מייל</label><input id="lEmail" type="email" dir="ltr" autocomplete="email"><label for="lPass">סיסמה</label><input id="lPass" type="password" dir="ltr" autocomplete="current-password">
-   <div class="row" style="margin-top:10px"><button type="button" class="pri" id="lGo">התחבר</button><span id="lSt" class="hint" role="status"></span></div></div>
-   <div id="loginOut" hidden><p id="lWho" class="st-full"></p><button type="button" class="sm" id="lOut">התנתק</button></div>
-  </div>
   <div class="card">
-   <b>גיבוי</b>
-   <p class="hint">הנתונים שמורים במכשיר הזה. מדי פעם כדאי להוריד גיבוי.</p>
+   <b>גיבוי לקובץ</b>
+   <p class="hint">בנוסף לענן, אפשר להוריד עותק לקובץ.</p>
    <div class="row" style="margin-top:8px"><button type="button" id="bkOut">⬇️ הורד גיבוי</button><button type="button" id="bkIn">⬆️ שחזר מגיבוי</button><input type="file" id="bkFile" accept=".json,application/json" hidden></div>
   </div>
  </section>
@@ -181,7 +181,8 @@ var D={musicians:[],events:[],sent:{},cats:DEFCATS.slice(),base:DEFBASE.slice(),
 try{var raw=localStorage.getItem(KEY);if(raw){var p=JSON.parse(raw);for(var k in p)D[k]=p[k]}}catch(e){}
 if(!D.cats||!D.cats.length)D.cats=DEFCATS.slice();if(!D.base)D.base=DEFBASE.slice();D.musicians.forEach(function(m){if(m.inst&&D.cats.indexOf(m.inst)<0)D.cats.push(m.inst)});
 function byCat(){var g=[];D.cats.forEach(function(c){var l=D.musicians.filter(function(m){return(m.inst||"")===c});g.push({cat:c,list:l})});var other=D.musicians.filter(function(m){return D.cats.indexOf(m.inst||"")<0});if(other.length)g.push({cat:"ללא קטגוריה",list:other});return g}
-function save(){try{localStorage.setItem(KEY,JSON.stringify(D))}catch(e){toast("⚠️ השמירה נכשלה")}}
+function persist(){try{localStorage.setItem(KEY,JSON.stringify(D))}catch(e){toast("⚠️ השמירה נכשלה")}}
+function save(){D.up=Date.now();persist();if(typeof cloudPush==="function")cloudPush()}
 function $(i){return document.getElementById(i)}
 function el(t,c,x){var n=document.createElement(t);if(c)n.className=c;if(x!=null)n.textContent=x;return n}
 function uid(){return Date.now().toString(36)+Math.random().toString(36).slice(2,6)}
@@ -215,7 +216,7 @@ $("goSend").onclick=function(){show("send")};
 $("cPrev").onclick=function(){cm.setMonth(cm.getMonth()-1);drawCal()};$("cNext").onclick=function(){cm.setMonth(cm.getMonth()+1);drawCal()};
 
 function draw(){
- $("orgLine").textContent=D.org.name?"המארגן: "+D.org.name:"⚙️ כדאי להתחיל בהגדרות: שם וטלפון שלך";
+ $("orgLine").textContent=(D.org.name?"המארגן: "+D.org.name:"⚙️ כדאי להתחיל בהגדרות: שם וטלפון שלך")+(fbOk&&!fbUser?" · ☁️ לא מגובה – התחבר בהגדרות":"");
  if(view==="week")drawWeek();if(view==="cal")drawCal();if(view==="send")drawSend();if(view==="mus")drawMus();if(view==="set")drawSet()}
 
 /* ---- סטטוס שליחה לנגן ---- */
@@ -390,7 +391,7 @@ function evForm(e){
  c.appendChild(g);c.appendChild(el("p","hint","פרטי הלקוח ואיש הקשר נשארים אצלך בלבד ולא נשלחים לנגנים."));
  var reqW=reqEditor(reqOf(e));c.appendChild(reqW.node);
  var r=el("div","row");r.style.marginTop="10px";var sv=el("button","pri",isNew?"+ הוסף":"שמור");sv.type="button";var cn=el("button","lnk","ביטול");cn.type="button";r.appendChild(sv);r.appendChild(cn);
- if(!isNew){r.appendChild(el("span","sp"));var dl=el("button","sm","🗑 מחק");dl.type="button";dl.onclick=function(){if(!confirm("למחוק את האירוע ב"+(e.hall||"")+"?"))return;D.events=D.events.filter(function(o){return o!==e});save();box.innerHTML="";draw()};r.appendChild(dl)}
+ if(!isNew){r.appendChild(el("span","sp"));var dl=el("button","sm","🗑 מחק");dl.type="button";dl.onclick=function(){if(!confirm("למחוק את האירוע ב"+(e.hall||"")+"?"))return;D.del=D.del||{};D.del[e.id]=Date.now();D.events=D.events.filter(function(o){return o!==e});save();box.innerHTML="";draw()};r.appendChild(dl)}
  c.appendChild(r);
  cn.onclick=function(){box.innerHTML=""};
  sv.onclick=function(){if(!fDate.value){toast("צריך תאריך");fDate.focus();return}if(!fHall.value.trim()){toast("צריך אולם");fHall.focus();return}
@@ -551,7 +552,7 @@ function msgFor(m,link){return msgForEvents(m,myEvs(m),link)}
 /* ---- ענן: קישור אישור דיגיטלי ---- */
 var FB={apiKey:"AIzaSyBrswKruObHsT1kUFy9k2lw0PtGtTOPxUU",authDomain:"my-tasks-ac0ed.firebaseapp.com",projectId:"my-tasks-ac0ed",storageBucket:"my-tasks-ac0ed.firebasestorage.app",messagingSenderId:"162476834195",appId:"1:162476834195:web:b83fd4d9edd7eebc3b3c66"};
 var fbOk=false,fbUser=null,watch={};
-try{firebase.initializeApp(FB);fbOk=true;firebase.auth().onAuthStateChanged(function(u){fbUser=u;watchAll();if(view==="set"||view==="send")draw()})}catch(x){}
+try{firebase.initializeApp(FB);fbOk=true;firebase.auth().onAuthStateChanged(function(u){fbUser=u;cloudStart(u);watchAll();if(view==="set"||view==="send")draw()})}catch(x){}
 function col(){return firebase.firestore().collection("signs")}
 function newId(){var a=new Uint8Array(16);crypto.getRandomValues(a);return Array.prototype.map.call(a,function(b){return("0"+b.toString(16)).slice(-2)}).join("")}
 function confirmUrl(id){return location.origin+location.pathname.replace(/[^\/]*$/,"")+"confirm.html?t="+id}
@@ -574,6 +575,27 @@ function applyAnswer(k,id,v){var s0=D.sent[k];if(!s0||s0.doc!==id||s0.answered)r
  (ans.no||[]).forEach(function(eid){var e=D.events.filter(function(o){return o.id===eid})[0];if(e)setConf(e,mid,"no")});
  s0.answered=true;s0.ok=!(ans.no||[]).length;s0.no=(ans.no||[]).length;save();draw();
  toast((ans.no&&ans.no.length?"❗ ":"✅ ")+(m?m.name:v.signerName||"נגן")+" ענה: מגיע ל-"+(ans.ok||[]).length+(ans.no&&ans.no.length?", לא יכול ל-"+ans.no.length:""))}
+/* ---- גיבוי וסנכרון בענן (כמו ב"המשימות שלי") ---- */
+var cloudRef=null,cloudT=null,cloudUnsub=null,DEV=(function(){try{var d=localStorage.getItem("nag-dev");if(!d){d=Math.random().toString(36).slice(2);localStorage.setItem("nag-dev",d)}return d}catch(x){return"x"}})();
+function cst(t){var n=$("cloudSt");if(n)n.textContent=t}
+function byId(a){var o={};(a||[]).forEach(function(x){if(x&&x.id)o[x.id]=x});return o}
+function mergeD(A,B){var nw=(+A.up||0)>=(+B.up||0)?A:B,od=nw===A?B:A,R=JSON.parse(JSON.stringify(nw)),del={},k;
+ [A.del||{},B.del||{}].forEach(function(d){for(k in d)del[k]=Math.max(del[k]||0,d[k])});R.del=del;
+ ["musicians","events"].forEach(function(f){var have=byId(R[f]);(od[f]||[]).forEach(function(x){if(x&&x.id&&!have[x.id])R[f]=(R[f]||[]).concat([JSON.parse(JSON.stringify(x))])});R[f]=(R[f]||[]).filter(function(x){return !del[x.id]})});
+ (od.cats||[]).forEach(function(c){if((R.cats||[]).indexOf(c)<0)R.cats=(R.cats||[]).concat([c])});
+ R.sent=R.sent||{};for(k in(od.sent||{}))if(!R.sent[k])R.sent[k]=od.sent[k];
+ R.up=Math.max(+A.up||0,+B.up||0);return R}
+function cloudPush(){if(!cloudRef)return;clearTimeout(cloudT);cst("☁️ שומר בענן...");cloudT=setTimeout(function(){
+ cloudRef.set({data:JSON.stringify(D),up:D.up||Date.now(),dev:DEV}).then(function(){cst("☁️ מגובה בענן ✓ "+new Date().toLocaleTimeString("he-IL",{hour:"2-digit",minute:"2-digit"}))}).catch(function(){cst("⚠️ הגיבוי לענן נכשל. הנתונים שמורים במכשיר.")})},1200)}
+function cloudStart(u){if(cloudUnsub){cloudUnsub();cloudUnsub=null}cloudRef=null;if(!u||!fbOk){cst("");return}
+ var ref=firebase.firestore().collection("users").doc(u.uid).collection("app").doc("nagnim");cst("☁️ מתחבר לענן...");
+ cloudUnsub=ref.onSnapshot(function(snap){cloudRef=ref;if(snap.metadata&&snap.metadata.hasPendingWrites)return;
+  if(!snap.exists){cloudPush();return}var v=snap.data()||{},R={};try{R=JSON.parse(v.data||"{}")}catch(x){}
+  if(v.dev===DEV&&(+v.up||0)===(+D.up||0)){cst("☁️ מגובה בענן ✓");return}
+  var m=mergeD(D,R),changed=JSON.stringify(m)!==JSON.stringify(D);
+  if(changed){var keep={};for(var k in D)keep[k]=1;for(var k2 in m)D[k2]=m[k2];persist();draw();cst("☁️ עודכן מהענן ✓")}
+  if(JSON.stringify(m)!==JSON.stringify(R)){D.up=Math.max(+D.up||0,+v.up||0)+1;persist();cloudPush()}else cst("☁️ מגובה בענן ✓")},
+ function(){cloudRef=null;cst("⚠️ אין חיבור לענן. הנתונים שמורים במכשיר.")})}
 function watchAll(){if(!fbUser)return;var today=iso(weekStart(new Date()));for(var k in D.sent){var s0=D.sent[k];if(s0.doc&&!s0.answered&&(k.indexOf("ev|")===0||k.split("|")[0]>=today))watchDoc(k,s0.doc)}}
 
 /* ---- מוצאי שבת: סידור השבוע הבא ---- */
@@ -660,7 +682,7 @@ function drawMus(){fillCats();var box=$("musList");box.innerHTML="";
   if(!g.list.length){box.appendChild(el("div","hint","אין עדיין נגנים בקטגוריה הזו."));return}
  g.list.forEach(function(m){var c=el("div","card mus"),t=el("div","sp");t.appendChild(el("div","nm",m.name+(m.fixed?" ⭐":"")));var ph=el("div","in");if(m.phone){var a=el("a","",m.phone);a.href="tel:"+m.phone;a.dir="ltr";a.style.color="var(--accent)";ph.appendChild(a)}else ph.textContent="אין טלפון";t.appendChild(ph);c.appendChild(t);
   var ed=el("button","sm","✎");ed.type="button";ed.setAttribute("aria-label","ערוך את "+m.name);ed.onclick=function(){editM=m;$("mName").value=m.name;fillCats(m.inst||"");$("mTitle").textContent="עריכת "+m.name;$("mPhone").value=m.phone||"";$("mFixed").checked=!!m.fixed;$("mSave").textContent="שמור שינויים";$("mCancel").hidden=false;window.scrollTo(0,0);$("mName").focus()};c.appendChild(ed);
-  var x=el("button","x","×");x.type="button";x.setAttribute("aria-label","מחק את "+m.name);x.onclick=function(){if(!confirm("למחוק את "+m.name+"?"))return;D.musicians=D.musicians.filter(function(o){return o!==m});D.events.forEach(function(e){e.musicians=(e.musicians||[]).filter(function(i){return i!==m.id})});save();drawMus()};c.appendChild(x);
+  var x=el("button","x","×");x.type="button";x.setAttribute("aria-label","מחק את "+m.name);x.onclick=function(){if(!confirm("למחוק את "+m.name+"?"))return;D.del=D.del||{};D.del[m.id]=Date.now();D.musicians=D.musicians.filter(function(o){return o!==m});D.events.forEach(function(e){e.musicians=(e.musicians||[]).filter(function(i){return i!==m.id})});save();drawMus()};c.appendChild(x);
   box.appendChild(c)})})}
 
 /* ---- הגדרות וגיבוי ---- */

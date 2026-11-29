@@ -1,0 +1,16 @@
+{
+  "id": "nagnim",
+  "name": "סידור נגנים",
+  "short_name": "סידור נגנים",
+  "start_url": "nagnim.html",
+  "scope": "./",
+  "display": "standalone",
+  "dir": "rtl",
+  "lang": "he",
+  "background_color": "#0b1220",
+  "theme_color": "#0b1220",
+  "icons": [
+    {"src": "nagnim-icon.png", "sizes": "180x180", "type": "image/png"},
+    {"src": "nagnim-icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any"}
+  ]
+}

@@ -297,7 +297,7 @@ function evCard(e,redraw){
 
 /* ---- בדיקת זמינות (רק כשרוצים) ---- */
 function askMsg(m,e){var d=fromIso(e.date),L=["היי אחי מה קורה","יש אירוע ב-"+d.getDate()+" ל"+MONTHS[d.getMonth()]+" יום "+DAYS[d.getDay()]];
- if(e.type)L.push(e.type);if(e.hall)L.push(e.hall);L.push(e.time?(e.approx?"בסביבות "+e.time+" עלייה":"בשעה "+e.time+" עלייה"):"השעה תעודכן");L.push("");L.push("אתה פנוי? 🙏");return L.join("\n")}
+ if(e.type)L.push(e.type);if(e.hall)L.push(e.hall);L.push(e.time?(e.approx?"בסביבות "+e.time+" עלייה":"בשעה "+e.time+" עלייה"):"השעה תעודכן");L.push("");L.push("אתה פנוי?");return L.join("\n")}
 function askBox(e,redraw){
  var dt=el("details"),asked=e.asked||{},n=0;for(var k in asked)if(asked[k]==="asked")n++;
  dt.open=!!openAsk[e.id];dt.ontoggle=function(){openAsk[e.id]=dt.open};

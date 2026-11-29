@@ -466,8 +466,10 @@ function parseBlock(b){
  if(hi<0&&rest.length)hi=rest.length-1;
  rest.forEach(function(ln,i){if(i===hi)hall=ln;else notes.push(ln)});
  return{date:date,time:time,hall:hall,note:notes.join(" · ")}}
+function looksLikeAgreement(t){return /סיכום דברים|הסכם/.test(t)||(/נגנים|בליווי/.test(t)&&/לקוח|סכום|תשלום|בליווי|אולמי|באולם/.test(t))}
 $("pasteGo").onclick=function(){
  var txt=$("pasteIn").value.replace(/\r/g,"");if(!txt.trim()){toast("אין מה להוסיף");return}
+ if(looksLikeAgreement(txt)){$("pasteBox").hidden=true;$("pasteIn").value="";$("agrBox").hidden=false;$("agrIn").value=txt;$("agrGo").onclick();toast("זה נראה כמו הסכם – קראתי אותו כהסכם");return}
  var blocks=txt.split(/\n\s*\n/),add=0,skip=0,first=null,fixed=D.musicians.filter(function(m){return m.fixed}).map(function(m){return m.id});
  blocks.forEach(function(b){var e=parseBlock(b);if(!e){if(b.trim())skip++;return}
   var dup=D.events.filter(function(o){return o.date===e.date&&o.hall===e.hall})[0];

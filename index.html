@@ -840,7 +840,7 @@ function mergeData(A,B){
  var ta=A.tasks||{},tb=B.tasks||{},src=(+tb.pu||0)>(+ta.pu||0)?tb:ta,T={lists:lists,cur:ta.cur||lists[0].id};
  var tie=(+ta.pu||0)===(+tb.pu||0);PK.forEach(function(k){var v=src[k];if(v==null&&tie)v=tb[k];if(v!=null)T[k]=v});if(src.pu)T.pu=src.pu;
  return{tasks:T,events:events,del:del}}
-var PK=["mysig","mysigAt","legal","biz"];
+var PK=["mysig","mysigAt","legal","biz","me"];
 function pushSig(){var r=window.SIGREF;if(!r)return;if(!state.mysigAt)state.mysigAt=Date.now();r.set({img:state.mysig||null,at:state.mysigAt}).catch(function(){})}
 function redrawSig(){try{if(cvT){state.lists.forEach(function(l){l.tasks.forEach(function(t){if(t.id===cvT.id)cvT=t})});drawContract()}}catch(e){}}function prefTouch(){state.pu=Date.now()}
 function plain(x){return JSON.parse(JSON.stringify(x))}
@@ -863,7 +863,7 @@ document.addEventListener("focusout",function(){setTimeout(function(){if(pending
 function onRemote(d){if(!d||!d.tasks)return;stampAll();var m=mergeData(localData(),d);if(sig(m)!==sig(localData()))applyMerged(m);DEL=m.del;persist();
  if(sig(m)!==sig({tasks:d.tasks,events:d.events||[]})||JSON.stringify(m.del)!==JSON.stringify(mergeDel(d.del,{})))scheduleSync();else cst("☁️ מסונכרן בענן ✓")}
 function applyMerged(m){var openIds={};opened.forEach(function(t){if(t&&t.id)openIds[t.id]=1});var c=state.cur;state=plain(m.tasks);if(!state.lists.some(function(l){return l.id===c}))c=state.lists[0].id;state.cur=c;evs=plain(m.events||[]);DEL=m.del||DEL;
- snapPrev();persist();redrawSig();opened=new Set();state.lists.forEach(function(l){l.tasks.forEach(function(t){if(openIds[t.id])opened.add(t)})});focusT=null;render();drawEvents();fillSlots();
+ snapPrev();persist();redrawSig();try{drawMe()}catch(x){}opened=new Set();state.lists.forEach(function(l){l.tasks.forEach(function(t){if(openIds[t.id])opened.add(t)})});focusT=null;render();drawEvents();fillSlots();
  if(!document.getElementById("freeView").hidden)drawFree();if(!document.getElementById("stv").hidden)drawStudio();cst("☁️ עודכן מהענן ✓");setTimeout(gigAlert,400)}
 ensureIds();snapPrev();persist();
 (function(){
@@ -1089,7 +1089,7 @@ function shareIcs(s,name){
   var a=document.createElement("a");a.href=URL.createObjectURL(new Blob([s],{type:"text/calendar"}));a.download=name;document.body.appendChild(a);a.click();setTimeout(function(){URL.revokeObjectURL(a.href);a.remove()},2000)}
 
 /* ---- עדכון אוטומטי לגרסה חדשה ---- */
-var APP_VER="2026-11-29.1";
+var APP_VER="2026-11-29.2";
 function checkUpdate(){try{fetch(location.pathname+"?u="+Date.now(),{cache:"no-store"}).then(function(r){return r.text()}).then(function(t){var m=t.match(/var APP_VER="([^"]+)"/);if(m&&m[1]!==APP_VER&&!document.getElementById("updBar")){var b=el("button","go","🔄 יש גרסה חדשה לאפליקציה – לחץ לעדכון");b.id="updBar";b.type="button";b.style.cssText="position:fixed;bottom:16px;left:16px;right:16px;z-index:999;padding:14px";b.onclick=function(){location.replace(location.pathname+"?v="+m[1])};document.body.appendChild(b)}}).catch(function(){})}catch(e){}}
 setTimeout(checkUpdate,3000);document.addEventListener("visibilitychange",function(){if(!document.hidden)checkUpdate()});
 
@@ -1160,8 +1160,8 @@ document.getElementById("aiBtn").onclick=function(){var st=document.getElementBy
  var q=encodeURIComponent(AI_PROMPT);openApp("claude://claude.ai/new?q="+q,"https://claude.ai/new?q="+q)};
 
 /* ---- שם והוספת הופעה ---- */
-function drawMe(){var n=document.getElementById("meName");if(!n)return;var v=state.me||"";n.textContent=v||"✎ לחץ כאן ורשום את שמך";n.dir=/[a-zA-Z]/.test(v)&&!/[֐-׿]/.test(v)?"ltr":"rtl";n.style.opacity=v?"":".6";n.style.fontSize=v?"":"22px"}
-document.getElementById("meName").onclick=function(){var v=prompt("איך לקרוא לך? (השם יופיע בכותרת ובחוזים)",state.me||"");if(v===null)return;state.me=v.trim();save();drawMe()};
+function drawMe(){var n=document.getElementById("meName");if(!n)return;var keep="";try{keep=localStorage.getItem("me-name")||""}catch(x){}if(!state.me&&keep){state.me=keep;try{save()}catch(x){}}if(state.me&&state.me!==keep){try{localStorage.setItem("me-name",state.me)}catch(x){}}var v=state.me||"";n.textContent=v||"✎ לחץ כאן ורשום את שמך";n.dir=/[a-zA-Z]/.test(v)&&!/[֐-׿]/.test(v)?"ltr":"rtl";n.style.opacity=v?"":".6";n.style.fontSize=v?"":"22px"}
+document.getElementById("meName").onclick=function(){var v=prompt("איך לקרוא לך? (השם יופיע בכותרת ובחוזים)",state.me||"");if(v===null)return;state.me=v.trim();try{localStorage.setItem("me-name",state.me)}catch(x){}if(typeof prefTouch==="function")prefTouch();save();drawMe()};
 var _render=render;render=function(){_render.apply(this,arguments);drawMe()};
 function addMin(t,m){var p=t.split(":"),x=((+p[0])*60+(+p[1])+m)%1440;if(x<0)x+=1440;return pad(Math.floor(x/60))+":"+pad(x%60)}
 function gCalc(){var s=document.getElementById("gStage").value,d=+document.getElementById("gDrive").value||0,pr=+document.getElementById("gPrep").value||0,c=document.getElementById("gCalc");

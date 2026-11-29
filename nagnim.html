@@ -134,6 +134,8 @@ nav.tabs button{font-size:12px}
   <div class="card">
    <label for="oName">השם שלך (מופיע בהודעות לנגנים)</label><input id="oName" autocomplete="name">
    <label for="oPhone">הטלפון שלך (לשם מגיעים אישורי הקבלה)</label><input id="oPhone" type="tel" inputmode="tel" dir="ltr">
+   <label style="display:flex;gap:8px;align-items:center;color:var(--ink);margin-top:12px"><input type="checkbox" id="oAsk" style="width:22px;height:22px;flex:none"> לבקש מהנגנים לאשר בקישור</label>
+   <p class="hint" style="margin-top:2px">כבוי: מי ששיבצת נחשב סגור, וההודעה נשלחת בלי קישור אישור.</p>
    <label for="oArr">הערה בסוגריים אחרי השעה</label><input id="oArr">
    <label for="oSign">שורת סיום להודעה</label><input id="oSign" placeholder="בהצלחה ❤️">
    <div class="row" style="margin-top:10px"><button type="button" class="pri" id="oSave">שמור</button><span id="oSt" class="hint"></span></div>
@@ -226,8 +228,9 @@ var openEv={};
 /* ---- הרכב נדרש וחוסרים ---- */
 function reqOf(e){return e.required||{}}
 function reqTotal(e){var r=reqOf(e),n=0;for(var k in r)n+=+r[k]||0;return n}
-function confOf(e,mid){return(e.conf||{})[mid]||"wait"}
-function setConf(e,mid,v){e.conf=e.conf||{};if(v==="wait")delete e.conf[mid];else e.conf[mid]=v}
+function askOn(){return !!D.org.askConfirm}
+function confOf(e,mid){var v=(e.conf||{})[mid];if(v)return v;return askOn()?"wait":"ok"}
+function setConf(e,mid,v){e.conf=e.conf||{};if(v==="wait"&&askOn())delete e.conf[mid];else if(v==="ok"&&!askOn())delete e.conf[mid];else e.conf[mid]=v}
 var GEN="נגנים נוספים (לא מפורט)";
 function rawCat(e,cat,st){return(e.musicians||[]).map(mus).filter(function(m){return m&&(m.inst||"")===cat&&(!st||confOf(e,m.id)===st)}).length}
 function genFill(e){var r=reqOf(e),cats={},okS=0,allS=0;(e.musicians||[]).map(mus).filter(Boolean).forEach(function(m){cats[m.inst||""]=1});
@@ -268,8 +271,8 @@ function evCard(e,redraw){
   var cnt=(e.musicians||[]).filter(function(i){return mus(i)}).length;
   if(cnt){var who=el("div","chips");var CI={ok:["✅","אישר"],wait:["⏳","ממתין"],no:["❌","לא יכול"]};
    (e.musicians||[]).map(mus).filter(Boolean).forEach(function(m){var st=confOf(e,m.id),b=el("button","chip cf-"+st,CI[st][0]+" "+m.name+(m.inst?" · "+m.inst:""));b.type="button";b.setAttribute("aria-label",m.name+": "+CI[st][1]+". לחץ כדי לשנות ידנית");
-    b.onclick=function(){var nx={wait:"ok",ok:"no",no:"wait"}[confOf(e,m.id)];setConf(e,m.id,nx);save();redraw();toast(m.name+": "+CI[nx][1])};who.appendChild(b)});
-   c.appendChild(who);c.appendChild(el("p","hint","⏳ ממתין · ✅ אישר · ❌ לא יכול. נגן בלי אינטרנט? לחץ על השם שלו כדי לסמן ידנית."))}
+    b.onclick=function(){var nx=askOn()?{wait:"ok",ok:"no",no:"wait"}[confOf(e,m.id)]:{ok:"no",no:"ok",wait:"no"}[confOf(e,m.id)];setConf(e,m.id,nx);save();redraw();toast(m.name+": "+CI[nx][1])};who.appendChild(b)});
+   c.appendChild(who);c.appendChild(el("p","hint",askOn()?"⏳ ממתין · ✅ אישר · ❌ לא יכול. נגן בלי אינטרנט? לחץ על השם שלו כדי לסמן ידנית.":"✅ סגור · ❌ לא יכול (לחץ על שם כדי לשנות)"))}
   if(D.musicians.length){
   var dt0=el("details");dt0.open=!!openEv[e.id]||(!cnt&&!reqTotal(e));dt0.ontoggle=function(){openEv[e.id]=dt0.open};dt0.appendChild(el("summary","",cnt?"סגור / שנה נגנים":"סגור נגנים לאירוע"));
   var need=reqOf(e);
@@ -294,7 +297,7 @@ function evKey(e,mid){return"ev|"+e.id+"|"+mid}
 function evSendPanel(e,box,redraw){box.innerHTML="";var w=el("div","card");w.style.background="#0e1626";
  var ms=(e.musicians||[]).map(mus).filter(Boolean);
  var pre=el("pre","msg",evBlock(e));w.appendChild(el("b","","ההודעה שתישלח:"));w.appendChild(pre);
- if(!fbUser)w.appendChild(el("p","hint","🔐 כדי שהאישור יסומן אוטומטית, התחבר בהגדרות. בלי חיבור, הנגן יאשר בהודעת ווצאפ אליך."));
+ if(askOn()&&!fbUser)w.appendChild(el("p","hint","🔐 כדי שהאישור יסומן אוטומטית, התחבר בהגדרות. בלי חיבור, הנגן יאשר בהודעת ווצאפ אליך."));
  ms.forEach(function(m){var k=evKey(e,m.id),s0=D.sent[k],st=confOf(e,m.id),r=el("div","row");r.style.marginTop="8px";
   r.appendChild(el("span","sp",({ok:"✅",wait:"⏳",no:"❌"})[st]+" "+m.name+(m.inst?" · "+m.inst:"")+(s0?(s0.sig!==evSig([e])?" · יש שינוי":s0.answered||st==="ok"?"":" · נשלח"):"")));
   var b=el("button","wa sm",s0?(s0.sig!==evSig([e])?"🔁 עדכון":"↻ שוב"):"🟢 שלח");b.type="button";
@@ -512,6 +515,7 @@ function evBlock(e){var d=fromIso(e.date),L=[];
  return L.join("\n")}
 function msgForEvents(m,evs,link){
  var parts=evs.map(evBlock),t=parts.join("\n\n\n");
+ if(!askOn())return{text:t,count:evs.length};
  if(link)t+="\n\n\n✅ "+m.name+", אשר כאן שאתה סגור:\n"+link;
  else if(D.org.phone)t+="\n\n\n✅ לאישור לחץ כאן:\nhttps://wa.me/"+intlPhone(D.org.phone)+"?text="+encodeURIComponent("✅ "+m.name+" – סגור ל"+evs.map(function(e){return dm(e.date)+" "+(e.hall||"")}).join(", "));
  return{text:t,count:evs.length}}
@@ -530,7 +534,7 @@ function sendTo(m,btn,evs,k,after){
  if(!mobile){try{win=window.open("","_blank")}catch(x){}}
  function go(link){D.sent[k]={at:Date.now(),sig:k.indexOf("ev|")===0?evSig(evs):sig(m.id),ok:false,doc:link?docId:null,mid:m.id};save();var url="https://wa.me/"+intlPhone(m.phone)+"?text="+encodeURIComponent(msgForEvents(m,evs,link).text);
   if(win&&!win.closed)win.location.href=url;else if(mobile)location.href=url;else{var w=window.open(url,"_blank","noopener");if(!w)location.href=url}setTimeout(after,300)}
- if(!fbUser){go(null);return}
+ if(!fbUser||!askOn()){go(null);if(!askOn()&&D.sent[k])D.sent[k].ok=true,save();return}
  var docId=newId();btn.textContent="מכין קישור...";btn.setAttribute("aria-disabled","true");
  var data={owner:fbUser.uid,kind:"nagnim",status:"pending",created:firebase.firestore.FieldValue.serverTimestamp(),musician:m.name,org:D.org.name||"",sign:D.org.sign||"",week:evs.length===1?dm(evs[0].date):dm(r.a)+" עד "+dm(r.b),
   events:evs.map(function(e){var d=fromIso(e.date);return{id:e.id,date:e.date,day:DAYS[d.getDay()],dm:dm(e.date),hall:e.hall||"",time:e.time||"",type:e.type||"",note:e.note||"",waze:waze(e)}})};
@@ -549,7 +553,7 @@ function drawSend(){
  $("sTitle").textContent=wkTitle();var box=$("sendList");box.innerHTML="";
  var act=D.musicians.filter(function(m){return myEvs(m).length});
  var ok=act.filter(function(m){return status(m.id)==="ok"}).length;$("sCount").textContent=ok+" מתוך "+act.length;$("sBar").style.width=(act.length?ok/act.length*100:0)+"%";
- if(!fbUser)box.appendChild(el("div","card hint",fbOk?"🔐 כדי שהנגנים יאשרו דיגיטלית בקישור ויסומנו אצלך אוטומטית, התחבר בהגדרות ⚙️.":"⚠️ אין חיבור לענן כרגע. ההודעות יישלחו עם קישור אישור בווצאפ במקום אישור דיגיטלי."));
+ if(askOn()&&!fbUser)box.appendChild(el("div","card hint",fbOk?"🔐 כדי שהנגנים יאשרו דיגיטלית בקישור ויסומנו אצלך אוטומטית, התחבר בהגדרות ⚙️.":"⚠️ אין חיבור לענן כרגע. ההודעות יישלחו עם קישור אישור בווצאפ במקום אישור דיגיטלי."));
  if(!act.length){box.appendChild(el("div","empty",D.musicians.length?"אף נגן לא משובץ השבוע. שבץ נגנים במסך 📅 השבוע.":"עוד אין נגנים. הוסף אותם במסך 🎻 נגנים."));return}
  act.forEach(function(m){
   var c=el("div","card"),hd=el("div","mus");var t=el("div","sp");t.appendChild(el("div","nm",m.name));t.appendChild(el("div","in",(m.inst||"")+(m.inst?" · ":"")+myEvs(m).length+" אירועים"));hd.appendChild(t);hd.appendChild(badge(m.id));c.appendChild(hd);
@@ -590,11 +594,11 @@ function drawMus(){fillCats();var box=$("musList");box.innerHTML="";
   box.appendChild(c)})})}
 
 /* ---- הגדרות וגיבוי ---- */
-function drawSet(){$("oArr").value=D.org.arrive!=null?D.org.arrive:ARRIVE_DEF;var bc=$("baseChips");bc.innerHTML="";D.cats.forEach(function(c){var on=D.base.indexOf(c)>=0,b=el("button","chip",(on?"✓ ":"")+c);b.type="button";b.setAttribute("aria-pressed",on);b.onclick=function(){var i=D.base.indexOf(c);if(i>=0)D.base.splice(i,1);else D.base.push(c);save();drawSet()};bc.appendChild(b)});var bn=el("span","hint"," = "+D.base.length+" נגנים");bc.appendChild(bn);$("loginIn").hidden=!!fbUser;$("loginOut").hidden=!fbUser;if(fbUser)$("lWho").textContent="✓ מחובר: "+(fbUser.email||"");$("oName").value=D.org.name||"";$("oPhone").value=D.org.phone||"";$("oSign").value=D.org.sign||""}
+function drawSet(){$("oAsk").checked=askOn();$("oArr").value=D.org.arrive!=null?D.org.arrive:ARRIVE_DEF;var bc=$("baseChips");bc.innerHTML="";D.cats.forEach(function(c){var on=D.base.indexOf(c)>=0,b=el("button","chip",(on?"✓ ":"")+c);b.type="button";b.setAttribute("aria-pressed",on);b.onclick=function(){var i=D.base.indexOf(c);if(i>=0)D.base.splice(i,1);else D.base.push(c);save();drawSet()};bc.appendChild(b)});var bn=el("span","hint"," = "+D.base.length+" נגנים");bc.appendChild(bn);$("loginIn").hidden=!!fbUser;$("loginOut").hidden=!fbUser;if(fbUser)$("lWho").textContent="✓ מחובר: "+(fbUser.email||"");$("oName").value=D.org.name||"";$("oPhone").value=D.org.phone||"";$("oSign").value=D.org.sign||""}
 $("lGo").onclick=function(){if(!fbOk){$("lSt").textContent="אין חיבור לענן כרגע";return}var em=$("lEmail").value.trim(),pw=$("lPass").value;if(!em||!pw){$("lSt").textContent="צריך מייל וסיסמה";return}$("lSt").textContent="מתחבר...";
  firebase.auth().signInWithEmailAndPassword(em,pw).then(function(){$("lSt").textContent="";$("lPass").value="";toast("✓ מחובר");draw()}).catch(function(e){$("lSt").textContent=/password|credential/i.test(e&&e.code||"")?"מייל או סיסמה לא נכונים":"ההתחברות נכשלה. בדוק אינטרנט ונסה שוב"})};
 $("lOut").onclick=function(){firebase.auth().signOut().then(function(){draw()})};
-$("oSave").onclick=function(){D.org.name=$("oName").value.trim();D.org.phone=$("oPhone").value.trim();D.org.sign=$("oSign").value.trim()||"בהצלחה ❤️";D.org.arrive=$("oArr").value.trim().replace(/^\(|\)$/g,"");save();$("oSt").textContent="✓ נשמר";draw()};
+$("oSave").onclick=function(){D.org.name=$("oName").value.trim();D.org.phone=$("oPhone").value.trim();D.org.sign=$("oSign").value.trim()||"בהצלחה ❤️";D.org.askConfirm=$("oAsk").checked;D.org.arrive=$("oArr").value.trim().replace(/^\(|\)$/g,"");save();$("oSt").textContent="✓ נשמר";draw()};
 $("bkOut").onclick=function(){var a=document.createElement("a");a.href=URL.createObjectURL(new Blob([JSON.stringify(D,null,1)],{type:"application/json"}));a.download="sidur-nagnim-"+iso(new Date())+".json";document.body.appendChild(a);a.click();setTimeout(function(){a.remove()},1000)};
 $("bkIn").onclick=function(){$("bkFile").click()};
 $("bkFile").onchange=function(){var f=this.files[0];if(!f)return;var r=new FileReader();r.onload=function(){try{var p=JSON.parse(r.result);if(!p.musicians||!p.events)throw 0;if(!confirm("לשחזר מהגיבוי? הנתונים הנוכחיים יוחלפו."))return;D=p;D.sent=D.sent||{};D.org=D.org||{};save();draw();toast("✓ שוחזר")}catch(x){toast("הקובץ לא נראה כמו גיבוי של האפליקציה")}};r.readAsText(f);this.value=""};

@@ -74,6 +74,7 @@ nav.tabs button[aria-current=page]{color:var(--accent)}
 .stp{padding:4px 0;border-bottom:1px solid var(--line)}.stp.on span{color:var(--ink);font-weight:700}.stp span{color:var(--mute)}
 nav.tabs button{font-size:12px}
 .agrsum{background:#0e1626;border:1px solid var(--accent);border-radius:12px;padding:12px;display:grid;gap:4px}.agrn{font-size:19px;font-weight:800;color:var(--accent)}
+.mosh{border-color:var(--accent);background:rgba(62,199,176,.08)}.queue{margin-top:12px;border:1px solid #1f9d55;border-radius:12px;padding:12px;background:rgba(31,157,85,.08)}
 </style>
 </head>
 <body>
@@ -82,6 +83,7 @@ nav.tabs button{font-size:12px}
  <p class="sub" id="orgLine"></p>
 
  <section id="v-week">
+  <div id="mosh"></div>
   <div id="wAlert"></div>
   <div class="wk"><button type="button" id="wPrev" aria-label="שבוע קודם">→</button><b id="wTitle"></b><button type="button" id="wNext" aria-label="שבוע הבא">←</button></div>
   <div class="row" style="margin:8px 0"><button type="button" class="pri" id="addEv">+ אירוע</button><button type="button" id="pasteBtn">📋 הדבק לו״ז</button><button type="button" id="agrBtn">📄 הסכם</button><span class="sp"></span><button type="button" id="goSend">📤 שליחה לנגנים</button></div>
@@ -112,8 +114,8 @@ nav.tabs button{font-size:12px}
 
  <section id="v-send" hidden>
   <div class="wk"><button type="button" id="sPrev" aria-label="שבוע קודם">→</button><b id="sTitle"></b><button type="button" id="sNext" aria-label="שבוע הבא">←</button></div>
-  <div class="card"><div class="row"><b>אישרו קבלה</b><span class="sp"></span><span id="sCount"></span></div><div class="prog"><i id="sBar" style="width:0"></i></div>
-  <p class="hint">לחץ "שלח בווצאפ" ליד כל נגן. כשהנגן לוחץ על קישור האישור בהודעה, מגיעה אליך הודעת ✅. אז מסמנים אצלו "אישר".</p></div>
+  <div id="sendTop"></div>
+  <div class="card"><div class="row"><b id="sCountLbl">נשלח לנגנים</b><span class="sp"></span><span id="sCount"></span></div><div class="prog"><i id="sBar" style="width:0"></i></div></div>
   <div id="sendList"></div>
  </section>
 
@@ -247,7 +249,7 @@ function daysTo(date){var t=new Date();t=new Date(t.getFullYear(),t.getMonth(),t
 var ALERT_DAYS=10;
 
 function drawWeek(){
- drawNewBanner();$("wTitle").textContent=wkTitle();drawAlerts($("wAlert"));var box=$("evList");box.innerHTML="";var evs=weekEvents();
+ drawNewBanner();drawMosh();$("wTitle").textContent=wkTitle();drawAlerts($("wAlert"));var box=$("evList");box.innerHTML="";var evs=weekEvents();
  if(!evs.length){box.appendChild(el("div","empty","אין אירועים בשבוע הזה. לחץ \"+ אירוע\", \"📋 הדבק לו״ז\" או \"📄 הסכם\"."));return}
  var last="";
  evs.forEach(function(e){
@@ -315,6 +317,7 @@ function drawAlerts(box){box.innerHTML="";
   b.onclick=function(){openEv[e.id]=true;wk=weekStart(fromIso(e.date));show("week")};c.appendChild(b)});
  box.appendChild(c)}
 function gapText(e){var a=missing(e),b=waiting(e),o=[];if(a.length)o.push("חסר: "+missText(a));if(b.length)o.push("ממתין לאישור: "+missText(b));return o.join(" · ")}
+function moshCheck(){if(!isMosh())return;var tw=targetWeek();if(!weekEventsOf(tw).length)return;var k="nag-mosh-"+iso(tw);try{if(localStorage.getItem(k))return;localStorage.setItem(k,"1")}catch(x){}wk=tw;show("send");toast("🌙 שבוע טוב! הנה סידור השבוע – לחץ \"שלח לכל הנגנים\"")}
 function lastAlertCheck(){var list=D.events.filter(function(e){var d=daysTo(e.date),st=evState(e);return d>=0&&d<=3&&(st==="miss"||st==="wait")});if(!list.length)return;
  var k="nag-alert-"+iso(new Date());try{if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,"1")}catch(x){}
  setTimeout(function(){alert("⚠ שים לב: "+list.length+(list.length>1?" אירועים":" אירוע")+" ב-3 הימים הקרובים עוד לא סגורים:\n\n"+list.map(function(e){return dm(e.date)+" · "+(e.hall||"")+" — "+gapText(e)}).join("\n"))},600)}
@@ -549,10 +552,53 @@ function applyAnswer(k,id,v){var s0=D.sent[k];if(!s0||s0.doc!==id||s0.answered)r
  toast((ans.no&&ans.no.length?"❗ ":"✅ ")+(m?m.name:v.signerName||"נגן")+" ענה: מגיע ל-"+(ans.ok||[]).length+(ans.no&&ans.no.length?", לא יכול ל-"+ans.no.length:""))}
 function watchAll(){if(!fbUser)return;var today=iso(weekStart(new Date()));for(var k in D.sent){var s0=D.sent[k];if(s0.doc&&!s0.answered&&(k.indexOf("ev|")===0||k.split("|")[0]>=today))watchDoc(k,s0.doc)}}
 
+/* ---- מוצאי שבת: סידור השבוע הבא ---- */
+function targetWeek(){var n=new Date(),w=weekStart(n);if(n.getDay()===6)w.setDate(w.getDate()+7);return w}
+function isMosh(){var n=new Date(),d=n.getDay(),h=n.getHours();return(d===6&&h>=17)||(d===0&&h<14)}
+function weekEventsOf(w){var a=iso(w),e=new Date(w);e.setDate(e.getDate()+6);var b=iso(e);return D.events.filter(function(x){return x.date>=a&&x.date<=b})}
+function drawMosh(){var box=$("mosh");if(!box)return;box.innerHTML="";if(!isMosh())return;var tw=targetWeek(),evs=weekEventsOf(tw);if(!evs.length)return;
+ var save0=wk;wk=tw;var act=D.musicians.filter(function(m){return myEvs(m).length}),left=act.filter(function(m){return status(m.id)==="new"||status(m.id)==="upd"}).length;wk=save0;
+ if(!left)return;
+ var c=el("div","card mosh");c.appendChild(el("b","","🌙 שבוע טוב! הגיע הזמן לשלוח את סידור השבוע"));c.appendChild(el("div","l",evs.length+" אירועים · "+left+" נגנים עוד לא קיבלו"));
+ var b=el("button","pri","📤 פתח את סידור השבוע ושלח");b.type="button";b.style.marginTop="8px";b.onclick=function(){wk=targetWeek();show("send")};c.appendChild(b);box.appendChild(c)}
+function moshReminderIcs(){
+ var n=new Date(),d=new Date(n);d.setDate(d.getDate()+((6-d.getDay()+7)%7));d.setHours(21,0,0,0);if(d<n)d.setDate(d.getDate()+7);
+ function f(x){return x.getFullYear()+pad(x.getMonth()+1)+pad(x.getDate())+"T"+pad(x.getHours())+pad(x.getMinutes())+"00"}
+ var url=location.href.split("#")[0].split("?")[0];
+ var ics=["BEGIN:VCALENDAR","VERSION:2.0","PRODID:-//nagnim//he","BEGIN:VEVENT","UID:mosh-"+uid()+"@nagnim","DTSTAMP:"+f(new Date()),"DTSTART:"+f(d),"DTEND:"+f(new Date(d.getTime()+15*60000)),"RRULE:FREQ=WEEKLY;BYDAY=SA",
+  "SUMMARY:🎻 לשלוח לנגנים את סידור השבוע","DESCRIPTION:פתח את סידור נגנים ולחץ שלח לכל הנגנים\\n"+url,"URL:"+url,"BEGIN:VALARM","ACTION:DISPLAY","TRIGGER:PT0M","DESCRIPTION:לשלוח לנגנים את סידור השבוע","END:VALARM","END:VEVENT","END:VCALENDAR"].join("\r\n");
+ try{var file=new File([ics],"motzash.ics",{type:"text/calendar"});if(navigator.canShare&&navigator.canShare({files:[file]})&&/iPhone|iPad|Android/i.test(navigator.userAgent)){navigator.share({files:[file]}).catch(function(){location.href="data:text/calendar;charset=utf-8,"+encodeURIComponent(ics)});return}}catch(x){}
+ if(/iPhone|iPad/i.test(navigator.userAgent)){location.href="data:text/calendar;charset=utf-8,"+encodeURIComponent(ics);return}
+ var a=document.createElement("a");a.href=URL.createObjectURL(new Blob([ics],{type:"text/calendar"}));a.download="motzash.ics";document.body.appendChild(a);a.click();setTimeout(function(){a.remove()},1500)}
+
+/* ---- שליחה לכולם ---- */
+var queue=null;
+function groupMsg(){var evs=weekEvents();return evs.map(function(e){var who=(e.musicians||[]).map(mus).filter(Boolean).filter(function(m){return confOf(e,m.id)!=="no"}).map(function(m){return m.name+(m.inst?" ("+m.inst+")":"")});return evBlock(e).replace(/\n([^\n]*)$/,(who.length?"\n🎶 "+who.join(", "):"")+"\n$1")}).join("\n\n\n")}
+function drawSendTop(act){var box=$("sendTop");box.innerHTML="";var evs=weekEvents();if(!evs.length)return;
+ var c=el("div","card");c.appendChild(el("b","","📋 אירועי השבוע ("+evs.length+")"));
+ evs.forEach(function(e){var d=fromIso(e.date),dt=el("details");var who=(e.musicians||[]).map(mus).filter(Boolean).filter(function(m){return confOf(e,m.id)!=="no"}).length,ms=missing(e);
+  dt.appendChild(el("summary","","יום "+DAYS[d.getDay()]+" "+dm(e.date)+" · "+(e.hall||"")+" · "+who+" נגנים"+(ms.length?" · ⚠ חסר "+missText(ms):"")));
+  dt.appendChild(el("pre","msg",evBlock(e)));if(e.agreement){var ag=el("details");ag.appendChild(el("summary","","📄 ההסכם"));ag.appendChild(el("pre","msg",e.agreement));dt.appendChild(ag)}c.appendChild(dt)});
+ var todo=act.filter(function(m){return m.phone&&(status(m.id)==="new"||status(m.id)==="upd")});
+ if(queue&&queue.length){var m=mus(queue[0]);if(!m){queue.shift();return drawSendTop(act)}
+  var q=el("div","queue");q.appendChild(el("div","agrn","שולח לכולם · נשאר "+queue.length));
+  var nb=el("button","wa","🟢 שלח ל"+m.name+(m.inst?" · "+m.inst:""));nb.type="button";nb.style.width="100%";nb.style.fontSize="19px";nb.style.marginTop="8px";
+  nb.onclick=function(){var id=queue.shift();sendTo(mus(id),nb,null,null,function(){drawSend()})};q.appendChild(nb);
+  var sk=el("button","lnk","דלג");sk.type="button";sk.onclick=function(){queue.shift();drawSend()};var st=el("button","lnk","עצור");st.type="button";st.onclick=function(){queue=null;drawSend()};var rr=el("div","row");rr.appendChild(sk);rr.appendChild(st);q.appendChild(rr);
+  q.appendChild(el("p","hint","ווצאפ נפתח עם ההודעה. שלח וחזור לכאן, והנגן הבא כבר מחכה."));c.appendChild(q)}
+ else if(todo.length){var all=el("button","pri","📤 שלח לכל הנגנים ("+todo.length+")");all.type="button";all.style.width="100%";all.style.marginTop="10px";all.style.fontSize="19px";
+  all.onclick=function(){queue=todo.map(function(m){return m.id});drawSend()};c.appendChild(all);
+  c.appendChild(el("p","hint","כל נגן מקבל רק את האירועים שהוא משובץ בהם. ווצאפ לא מאפשר לשלוח לכמה אנשים בבת אחת, אז זה לחיצה אחת לכל נגן."))}
+ else if(act.length)c.appendChild(el("div","st-full","✓ נשלח לכל הנגנים השבוע"));
+ var gr=el("button","","📣 הודעה אחת לקבוצת הנגנים");gr.type="button";gr.style.marginTop="8px";gr.style.width="100%";gr.onclick=function(){var url="https://wa.me/?text="+encodeURIComponent(groupMsg());if(/iPhone|iPad|Android/i.test(navigator.userAgent))location.href=url;else window.open(url,"_blank","noopener")};c.appendChild(gr);
+ var rm=el("button","lnk","🔔 תזכורת קבועה בטלפון כל מוצאי שבת");rm.type="button";rm.onclick=moshReminderIcs;c.appendChild(rm);
+ box.appendChild(c)}
+
 function drawSend(){
  $("sTitle").textContent=wkTitle();var box=$("sendList");box.innerHTML="";
  var act=D.musicians.filter(function(m){return myEvs(m).length});
- var ok=act.filter(function(m){return status(m.id)==="ok"}).length;$("sCount").textContent=ok+" מתוך "+act.length;$("sBar").style.width=(act.length?ok/act.length*100:0)+"%";
+ drawSendTop(act);$("sCountLbl").textContent=askOn()?"אישרו קבלה":"נשלח לנגנים";
+ var ok=act.filter(function(m){var st=status(m.id);return askOn()?st==="ok":(st==="ok"||st==="sent")}).length;$("sCount").textContent=ok+" מתוך "+act.length;$("sBar").style.width=(act.length?ok/act.length*100:0)+"%";
  if(askOn()&&!fbUser)box.appendChild(el("div","card hint",fbOk?"🔐 כדי שהנגנים יאשרו דיגיטלית בקישור ויסומנו אצלך אוטומטית, התחבר בהגדרות ⚙️.":"⚠️ אין חיבור לענן כרגע. ההודעות יישלחו עם קישור אישור בווצאפ במקום אישור דיגיטלי."));
  if(!act.length){box.appendChild(el("div","empty",D.musicians.length?"אף נגן לא משובץ השבוע. שבץ נגנים במסך 📅 השבוע.":"עוד אין נגנים. הוסף אותם במסך 🎻 נגנים."));return}
  act.forEach(function(m){
@@ -603,8 +649,8 @@ $("bkOut").onclick=function(){var a=document.createElement("a");a.href=URL.creat
 $("bkIn").onclick=function(){$("bkFile").click()};
 $("bkFile").onchange=function(){var f=this.files[0];if(!f)return;var r=new FileReader();r.onload=function(){try{var p=JSON.parse(r.result);if(!p.musicians||!p.events)throw 0;if(!confirm("לשחזר מהגיבוי? הנתונים הנוכחיים יוחלפו."))return;D=p;D.sent=D.sent||{};D.org=D.org||{};save();draw();toast("✓ שוחזר")}catch(x){toast("הקובץ לא נראה כמו גיבוי של האפליקציה")}};r.readAsText(f);this.value=""};
 
-draw();lastAlertCheck();
-document.addEventListener("visibilitychange",function(){if(!document.hidden){draw();lastAlertCheck()}});
+draw();moshCheck();lastAlertCheck();
+document.addEventListener("visibilitychange",function(){if(!document.hidden){draw();moshCheck();lastAlertCheck()}});
 </script>
 </body>
 </html>

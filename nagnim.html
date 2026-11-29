@@ -203,6 +203,8 @@ function weekEvents(){var r=wkRange();return D.events.filter(function(e){return 
 function mus(id){return D.musicians.filter(function(m){return m.id===id})[0]}
 function toast(t){var o=document.querySelector(".toast");if(o)o.remove();var n=el("div","toast",t);n.setAttribute("role","status");document.body.appendChild(n);setTimeout(function(){n.remove()},2600)}
 function intlPhone(p){var d=String(p||"").replace(/\D/g,"");if(d.indexOf("972")===0)return d;if(d.charAt(0)==="0")return"972"+d.slice(1);return d}
+/* קישור ישיר (בלי הפניה של wa.me, ששוברת אימוג׳י בווצאפ במחשב) */
+function waUrl(phone,text){var p=phone?intlPhone(phone):"";return"https://api.whatsapp.com/send?"+(p?"phone="+p+"&":"")+"text="+encodeURIComponent(String(text).normalize("NFC"))}
 function waze(e){return"https://waze.com/ul?q="+encodeURIComponent(e.hall||"")+"&navigate=yes"}
 
 /* ---- ניווט ---- */
@@ -326,7 +328,7 @@ function askBox(e,redraw){
    if(st==="asked"){var y=el("button","sm","✓ פנוי – שבץ");y.type="button";y.onclick=function(){e.musicians=e.musicians||[];if(e.musicians.indexOf(m.id)<0)e.musicians.push(m.id);setConf(e,m.id,"ok");delete asked[m.id];e.asked=asked;save();redraw();toast("✓ "+m.name+" שובץ")};r.appendChild(y);
     var no=el("button","sm","✗ לא פנוי");no.type="button";no.onclick=function(){asked[m.id]="no";e.asked=asked;save();redraw()};r.appendChild(no)}
    else if(st!=="no"){var a=el("button","sm wa","❓ שאל");a.type="button";a.onclick=function(){if(!m.phone){toast("אין טלפון ל"+m.name);return}asked[m.id]="asked";e.asked=asked;openAsk[e.id]=true;save();
-     var url="https://wa.me/"+intlPhone(m.phone)+"?text="+encodeURIComponent(askMsg(m,e));if(/iPhone|iPad|Android/i.test(navigator.userAgent))location.href=url;else window.open(url,"_blank","noopener");setTimeout(redraw,300)};r.appendChild(a)}
+     var url=waUrl(m.phone,askMsg(m,e));if(/iPhone|iPad|Android/i.test(navigator.userAgent))location.href=url;else window.open(url,"_blank","noopener");setTimeout(redraw,300)};r.appendChild(a)}
    else{var ag=el("button","lnk","שאל שוב");ag.type="button";ag.onclick=function(){delete asked[m.id];e.asked=asked;save();redraw()};r.appendChild(ag)}
    w.appendChild(r)})});
  dt.appendChild(w);return dt}
@@ -575,7 +577,7 @@ function evSig(evs){return JSON.stringify(evs.map(function(e){return[e.date,e.ti
 function sendTo(m,btn,evs,k,after){
  k=k||stKey(m.id);evs=evs||myEvs(m);after=after||drawSend;var old=D.sent[k],r=wkRange(),mobile=/iPhone|iPad|Android/i.test(navigator.userAgent),win=null;
  if(!mobile){try{win=window.open("","_blank")}catch(x){}}
- function go(link){D.sent[k]={at:Date.now(),sig:k.indexOf("ev|")===0?evSig(evs):sig(m.id),ok:false,doc:link?docId:null,mid:m.id};save();var url="https://wa.me/"+intlPhone(m.phone)+"?text="+encodeURIComponent(msgForEvents(m,evs,link).text);
+ function go(link){D.sent[k]={at:Date.now(),sig:k.indexOf("ev|")===0?evSig(evs):sig(m.id),ok:false,doc:link?docId:null,mid:m.id};save();var url=waUrl(m.phone,msgForEvents(m,evs,link).text);
   if(win&&!win.closed)win.location.href=url;else if(mobile)location.href=url;else{var w=window.open(url,"_blank","noopener");if(!w)location.href=url}setTimeout(after,300)}
  if(!fbUser||!askOn()){go(null);if(!askOn()&&D.sent[k])D.sent[k].ok=true,save();return}
  var docId=newId();btn.textContent="מכין קישור...";btn.setAttribute("aria-disabled","true");
@@ -651,7 +653,7 @@ function drawSendTop(act){var box=$("sendTop");box.innerHTML="";var evs=weekEven
   all.onclick=function(){queue=todo.map(function(m){return m.id});drawSend()};c.appendChild(all);
   c.appendChild(el("p","hint","כל נגן מקבל רק את האירועים שהוא משובץ בהם. ווצאפ לא מאפשר לשלוח לכמה אנשים בבת אחת, אז זה לחיצה אחת לכל נגן."))}
  else if(act.length)c.appendChild(el("div","st-full","✓ נשלח לכל הנגנים השבוע"));
- var gr=el("button","","📣 הודעה אחת לקבוצת הנגנים");gr.type="button";gr.style.marginTop="8px";gr.style.width="100%";gr.onclick=function(){var url="https://wa.me/?text="+encodeURIComponent(groupMsg());if(/iPhone|iPad|Android/i.test(navigator.userAgent))location.href=url;else window.open(url,"_blank","noopener")};c.appendChild(gr);
+ var gr=el("button","","📣 הודעה אחת לקבוצת הנגנים");gr.type="button";gr.style.marginTop="8px";gr.style.width="100%";gr.onclick=function(){var url=waUrl("",groupMsg());if(/iPhone|iPad|Android/i.test(navigator.userAgent))location.href=url;else window.open(url,"_blank","noopener")};c.appendChild(gr);
  var rm=el("button","lnk","🔔 תזכורת קבועה בטלפון כל מוצאי שבת");rm.type="button";rm.onclick=moshReminderIcs;c.appendChild(rm);
  box.appendChild(c)}
 

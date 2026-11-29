@@ -135,9 +135,9 @@ nav.tabs button{font-size:12px}
   <h2>הגדרות</h2>
   <div class="card" id="loginCard">
    <b>☁️ גיבוי וסנכרון בענן</b>
-   <p class="hint">התחבר עם אותו מייל וסיסמה של "המשימות שלי". כל הנגנים והאירועים יישמרו בענן ויופיעו בכל מכשיר שתתחבר ממנו: טלפון, מק או מחשב.</p>
+   <p class="hint">חשבון נפרד ל"סידור נגנים", לא קשור ל"המשימות שלי". בפעם הראשונה לחץ "צור חשבון חדש" עם מייל וסיסמה (לפחות 6 תווים). אחר כך מתחברים איתם מכל מכשיר, וכל הנגנים והאירועים יופיעו שם.</p>
    <div id="loginIn"><label for="lEmail">מייל</label><input id="lEmail" type="email" dir="ltr" autocomplete="email"><label for="lPass">סיסמה</label><input id="lPass" type="password" dir="ltr" autocomplete="current-password">
-   <div class="row" style="margin-top:10px"><button type="button" class="pri" id="lGo">התחבר</button><span id="lSt" class="hint" role="status"></span></div></div>
+   <div class="row" style="margin-top:10px"><button type="button" class="pri" id="lGo">התחבר</button><button type="button" id="lNew">צור חשבון חדש</button><span id="lSt" class="hint" role="status"></span></div></div>
    <div id="loginOut" hidden><p id="lWho" class="st-full"></p><p id="cloudSt" class="hint" role="status"></p><button type="button" class="sm" id="lOut">התנתק</button></div>
   </div>
   <div class="card">
@@ -551,9 +551,9 @@ function msgFor(m,link){return msgForEvents(m,myEvs(m),link)}
 
 /* ---- ענן: קישור אישור דיגיטלי ---- */
 var FB={apiKey:"AIzaSyBrswKruObHsT1kUFy9k2lw0PtGtTOPxUU",authDomain:"my-tasks-ac0ed.firebaseapp.com",projectId:"my-tasks-ac0ed",storageBucket:"my-tasks-ac0ed.firebasestorage.app",messagingSenderId:"162476834195",appId:"1:162476834195:web:b83fd4d9edd7eebc3b3c66"};
-var fbOk=false,fbUser=null,watch={};
-try{firebase.initializeApp(FB);fbOk=true;firebase.auth().onAuthStateChanged(function(u){fbUser=u;cloudStart(u);watchAll();if(view==="set"||view==="send")draw()})}catch(x){}
-function col(){return firebase.firestore().collection("signs")}
+var fbOk=false,fbUser=null,watch={},NAPP=null;
+try{NAPP=firebase.initializeApp(FB,"nagnim");fbOk=true;NAPP.auth().onAuthStateChanged(function(u){fbUser=u;cloudStart(u);watchAll();if(view==="set"||view==="send")draw()})}catch(x){}
+function col(){return NAPP.firestore().collection("signs")}
 function newId(){var a=new Uint8Array(16);crypto.getRandomValues(a);return Array.prototype.map.call(a,function(b){return("0"+b.toString(16)).slice(-2)}).join("")}
 function confirmUrl(id){return location.origin+location.pathname.replace(/[^\/]*$/,"")+"confirm.html?t="+id}
 function evSig(evs){return JSON.stringify(evs.map(function(e){return[e.date,e.time,e.hall,e.note,e.type]}))}
@@ -588,7 +588,7 @@ function mergeD(A,B){var nw=(+A.up||0)>=(+B.up||0)?A:B,od=nw===A?B:A,R=JSON.pars
 function cloudPush(){if(!cloudRef)return;clearTimeout(cloudT);cst("☁️ שומר בענן...");cloudT=setTimeout(function(){
  cloudRef.set({data:JSON.stringify(D),up:D.up||Date.now(),dev:DEV}).then(function(){cst("☁️ מגובה בענן ✓ "+new Date().toLocaleTimeString("he-IL",{hour:"2-digit",minute:"2-digit"}))}).catch(function(){cst("⚠️ הגיבוי לענן נכשל. הנתונים שמורים במכשיר.")})},1200)}
 function cloudStart(u){if(cloudUnsub){cloudUnsub();cloudUnsub=null}cloudRef=null;if(!u||!fbOk){cst("");return}
- var ref=firebase.firestore().collection("users").doc(u.uid).collection("app").doc("nagnim");cst("☁️ מתחבר לענן...");
+ var ref=NAPP.firestore().collection("users").doc(u.uid).collection("app").doc("nagnim");cst("☁️ מתחבר לענן...");
  cloudUnsub=ref.onSnapshot(function(snap){cloudRef=ref;if(snap.metadata&&snap.metadata.hasPendingWrites)return;
   if(!snap.exists){cloudPush();return}var v=snap.data()||{},R={};try{R=JSON.parse(v.data||"{}")}catch(x){}
   if(v.dev===DEV&&(+v.up||0)===(+D.up||0)){cst("☁️ מגובה בענן ✓");return}
@@ -688,8 +688,10 @@ function drawMus(){fillCats();var box=$("musList");box.innerHTML="";
 /* ---- הגדרות וגיבוי ---- */
 function drawSet(){$("oAsk").checked=askOn();$("oArr").value=D.org.arrive!=null?D.org.arrive:ARRIVE_DEF;var bc=$("baseChips");bc.innerHTML="";D.cats.forEach(function(c){var on=D.base.indexOf(c)>=0,b=el("button","chip",(on?"✓ ":"")+c);b.type="button";b.setAttribute("aria-pressed",on);b.onclick=function(){var i=D.base.indexOf(c);if(i>=0)D.base.splice(i,1);else D.base.push(c);save();drawSet()};bc.appendChild(b)});var bn=el("span","hint"," = "+D.base.length+" נגנים");bc.appendChild(bn);$("loginIn").hidden=!!fbUser;$("loginOut").hidden=!fbUser;if(fbUser)$("lWho").textContent="✓ מחובר: "+(fbUser.email||"");$("oName").value=D.org.name||"";$("oPhone").value=D.org.phone||"";$("oSign").value=D.org.sign||""}
 $("lGo").onclick=function(){if(!fbOk){$("lSt").textContent="אין חיבור לענן כרגע";return}var em=$("lEmail").value.trim(),pw=$("lPass").value;if(!em||!pw){$("lSt").textContent="צריך מייל וסיסמה";return}$("lSt").textContent="מתחבר...";
- firebase.auth().signInWithEmailAndPassword(em,pw).then(function(){$("lSt").textContent="";$("lPass").value="";toast("✓ מחובר");draw()}).catch(function(e){$("lSt").textContent=/password|credential/i.test(e&&e.code||"")?"מייל או סיסמה לא נכונים":"ההתחברות נכשלה. בדוק אינטרנט ונסה שוב"})};
-$("lOut").onclick=function(){firebase.auth().signOut().then(function(){draw()})};
+ NAPP.auth().signInWithEmailAndPassword(em,pw).then(function(){$("lSt").textContent="";$("lPass").value="";toast("✓ מחובר");draw()}).catch(function(e){$("lSt").textContent=/password|credential/i.test(e&&e.code||"")?"מייל או סיסמה לא נכונים":"ההתחברות נכשלה. בדוק אינטרנט ונסה שוב"})};
+$("lNew").onclick=function(){if(!fbOk){$("lSt").textContent="אין חיבור לענן כרגע";return}var em=$("lEmail").value.trim(),pw=$("lPass").value;if(!em||!pw){$("lSt").textContent="רשום מייל וסיסמה לחשבון החדש";return}if(pw.length<6){$("lSt").textContent="הסיסמה צריכה לפחות 6 תווים";return}$("lSt").textContent="יוצר חשבון...";
+ NAPP.auth().createUserWithEmailAndPassword(em,pw).then(function(){$("lSt").textContent="";$("lPass").value="";toast("✓ החשבון נוצר והנתונים עולים לענן");draw()}).catch(function(e){var c=e&&e.code||"";$("lSt").textContent=/email-already-in-use/.test(c)?"למייל הזה כבר יש חשבון. לחץ התחבר":/invalid-email/.test(c)?"המייל לא תקין":/weak-password/.test(c)?"סיסמה חלשה מדי":"יצירת החשבון נכשלה. נסה שוב"})};
+$("lOut").onclick=function(){NAPP.auth().signOut().then(function(){draw()})};
 $("oSave").onclick=function(){D.org.name=$("oName").value.trim();D.org.phone=$("oPhone").value.trim();D.org.sign=$("oSign").value.trim()||"בהצלחה ❤️";D.org.askConfirm=$("oAsk").checked;D.org.arrive=$("oArr").value.trim().replace(/^\(|\)$/g,"");save();$("oSt").textContent="✓ נשמר";draw()};
 $("bkOut").onclick=function(){var a=document.createElement("a");a.href=URL.createObjectURL(new Blob([JSON.stringify(D,null,1)],{type:"application/json"}));a.download="sidur-nagnim-"+iso(new Date())+".json";document.body.appendChild(a);a.click();setTimeout(function(){a.remove()},1000)};
 $("bkIn").onclick=function(){$("bkFile").click()};

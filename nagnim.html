@@ -134,6 +134,7 @@ nav.tabs button{font-size:12px}
   <div class="card">
    <label for="oName">השם שלך (מופיע בהודעות לנגנים)</label><input id="oName" autocomplete="name">
    <label for="oPhone">הטלפון שלך (לשם מגיעים אישורי הקבלה)</label><input id="oPhone" type="tel" inputmode="tel" dir="ltr">
+   <label for="oArr">הערה בסוגריים אחרי השעה</label><input id="oArr">
    <label for="oSign">שורת סיום להודעה</label><input id="oSign" placeholder="בהצלחה ❤️">
    <div class="row" style="margin-top:10px"><button type="button" class="pri" id="oSave">שמור</button><span id="oSt" class="hint"></span></div>
   </div>
@@ -499,12 +500,14 @@ $("pasteGo").onclick=function(){
 function myEvs(m){return weekEvents().filter(function(e){return(e.musicians||[]).indexOf(m.id)>=0})}
 /* הודעה בסגנון של המארגן:
    29 לנובמבר יום ראשון / אולמי אקסייט אור יהודה / בשעה 22:30 עלייה / בהצלחה ❤️ */
+var ARRIVE_DEF="נא להגיע חצי שעה לפני לצורך באלאנס תודה";
 function evBlock(e){var d=fromIso(e.date),L=[];
  L.push(d.getDate()+" ל"+MONTHS[d.getMonth()]+" יום "+DAYS[d.getDay()]);
  if(e.type)L.push(e.type);
  if(e.note)L.push(e.note);
  L.push(e.hall||"");
  L.push(e.time?(e.approx?"בסביבות "+e.time+" עלייה (אעדכן מדוייק)":"בשעה "+e.time+" עלייה"):"בשעה אעדכן מדוייק");
+ var an=D.org.arrive!=null?D.org.arrive:ARRIVE_DEF;if(an)L.push("("+an+")");
  L.push(D.org.sign||"בהצלחה ❤️");
  return L.join("\n")}
 function msgForEvents(m,evs,link){
@@ -587,11 +590,11 @@ function drawMus(){fillCats();var box=$("musList");box.innerHTML="";
   box.appendChild(c)})})}
 
 /* ---- הגדרות וגיבוי ---- */
-function drawSet(){var bc=$("baseChips");bc.innerHTML="";D.cats.forEach(function(c){var on=D.base.indexOf(c)>=0,b=el("button","chip",(on?"✓ ":"")+c);b.type="button";b.setAttribute("aria-pressed",on);b.onclick=function(){var i=D.base.indexOf(c);if(i>=0)D.base.splice(i,1);else D.base.push(c);save();drawSet()};bc.appendChild(b)});var bn=el("span","hint"," = "+D.base.length+" נגנים");bc.appendChild(bn);$("loginIn").hidden=!!fbUser;$("loginOut").hidden=!fbUser;if(fbUser)$("lWho").textContent="✓ מחובר: "+(fbUser.email||"");$("oName").value=D.org.name||"";$("oPhone").value=D.org.phone||"";$("oSign").value=D.org.sign||""}
+function drawSet(){$("oArr").value=D.org.arrive!=null?D.org.arrive:ARRIVE_DEF;var bc=$("baseChips");bc.innerHTML="";D.cats.forEach(function(c){var on=D.base.indexOf(c)>=0,b=el("button","chip",(on?"✓ ":"")+c);b.type="button";b.setAttribute("aria-pressed",on);b.onclick=function(){var i=D.base.indexOf(c);if(i>=0)D.base.splice(i,1);else D.base.push(c);save();drawSet()};bc.appendChild(b)});var bn=el("span","hint"," = "+D.base.length+" נגנים");bc.appendChild(bn);$("loginIn").hidden=!!fbUser;$("loginOut").hidden=!fbUser;if(fbUser)$("lWho").textContent="✓ מחובר: "+(fbUser.email||"");$("oName").value=D.org.name||"";$("oPhone").value=D.org.phone||"";$("oSign").value=D.org.sign||""}
 $("lGo").onclick=function(){if(!fbOk){$("lSt").textContent="אין חיבור לענן כרגע";return}var em=$("lEmail").value.trim(),pw=$("lPass").value;if(!em||!pw){$("lSt").textContent="צריך מייל וסיסמה";return}$("lSt").textContent="מתחבר...";
  firebase.auth().signInWithEmailAndPassword(em,pw).then(function(){$("lSt").textContent="";$("lPass").value="";toast("✓ מחובר");draw()}).catch(function(e){$("lSt").textContent=/password|credential/i.test(e&&e.code||"")?"מייל או סיסמה לא נכונים":"ההתחברות נכשלה. בדוק אינטרנט ונסה שוב"})};
 $("lOut").onclick=function(){firebase.auth().signOut().then(function(){draw()})};
-$("oSave").onclick=function(){D.org.name=$("oName").value.trim();D.org.phone=$("oPhone").value.trim();D.org.sign=$("oSign").value.trim()||"בהצלחה ❤️";save();$("oSt").textContent="✓ נשמר";draw()};
+$("oSave").onclick=function(){D.org.name=$("oName").value.trim();D.org.phone=$("oPhone").value.trim();D.org.sign=$("oSign").value.trim()||"בהצלחה ❤️";D.org.arrive=$("oArr").value.trim().replace(/^\(|\)$/g,"");save();$("oSt").textContent="✓ נשמר";draw()};
 $("bkOut").onclick=function(){var a=document.createElement("a");a.href=URL.createObjectURL(new Blob([JSON.stringify(D,null,1)],{type:"application/json"}));a.download="sidur-nagnim-"+iso(new Date())+".json";document.body.appendChild(a);a.click();setTimeout(function(){a.remove()},1000)};
 $("bkIn").onclick=function(){$("bkFile").click()};
 $("bkFile").onchange=function(){var f=this.files[0];if(!f)return;var r=new FileReader();r.onload=function(){try{var p=JSON.parse(r.result);if(!p.musicians||!p.events)throw 0;if(!confirm("לשחזר מהגיבוי? הנתונים הנוכחיים יוחלפו."))return;D=p;D.sent=D.sent||{};D.org=D.org||{};save();draw();toast("✓ שוחזר")}catch(x){toast("הקובץ לא נראה כמו גיבוי של האפליקציה")}};r.readAsText(f);this.value=""};

@@ -51,7 +51,7 @@ function evCard(e){var c=el("div","card");c.appendChild(el("div","d","יום "+e
  var l=el("div","l");l.appendChild(document.createTextNode("הגעה: "));l.appendChild(el("b","",e.time||"השעה תעודכן"));c.appendChild(l);if(e.note)c.appendChild(el("div","l",e.note));return c}
 
 function showForm(v){
- out.innerHTML="";out.appendChild(el("h1","","היי "+(v.musician||"")+" 👋"));out.appendChild(el("p","sub","סידור העבודה שלך לשבוע "+(v.week||"")+(v.org?" · מאת "+v.org:"")+". סמן לכל תאריך אם אתה מגיע."));
+ out.innerHTML="";out.appendChild(el("h1","","היי "+(v.musician||"")+" 👋"));var one=(v.events||[]).length===1;out.appendChild(el("p","sub",(one?"נסגרת לאירוע ב-"+(v.week||""):"סידור העבודה שלך לשבוע "+(v.week||""))+(v.org?" · מאת "+v.org:"")+(one?". אשר שאתה מגיע.":". סמן לכל תאריך אם אתה מגיע.")));
  var ans={},err=el("div","err");err.setAttribute("role","alert");
  (v.events||[]).forEach(function(e){var c=evCard(e),r=el("div","row");r.setAttribute("role","group");r.setAttribute("aria-label","יום "+e.day+" "+e.dm);
   var y=el("button","y","✓ מגיע"),n=el("button","n","✗ לא יכול");y.type=n.type="button";

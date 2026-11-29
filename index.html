@@ -279,6 +279,11 @@ li.inf{margin-inline-start:18px;border-inline-start:3px solid #6b5428}
 .arch{margin-top:22px;border-top:1px solid var(--line);padding-top:8px}.arch>summary{cursor:pointer;font-weight:800;color:#e9d39b;padding:10px 0;list-style:none}.arch>summary::-webkit-details-marker{display:none}.arch>summary:before{content:"◂ "}.arch[open]>summary:before{content:"▾ "}.armo{font-weight:800;color:var(--mute);margin:14px 0 6px}.arow{display:flex;align-items:center;gap:10px;flex-wrap:wrap;background:var(--surface);border:1px solid var(--line);border-inline-start:6px solid #158a43;border-radius:10px;padding:9px 12px;margin-bottom:6px}.arow b{flex:1;min-width:150px}.arow .evl{margin:0}.arow button{font:inherit;font-size:13px;border:1px solid var(--line);background:transparent;color:var(--mute);border-radius:8px;padding:5px 9px;cursor:pointer}
 .foot{display:flex;justify-content:space-between;margin-top:18px;color:var(--mute);font-size:15px}
 .foot button{border:0;background:none;color:var(--mute);font:inherit;text-decoration:underline;cursor:pointer;padding:4px 0}
+.gaov{position:fixed;inset:0;z-index:9999;background:rgba(0,0,0,.72);display:flex;align-items:center;justify-content:center;padding:20px}
+.gabox{background:var(--surface);color:var(--ink);border:1px solid var(--accent);border-radius:18px;padding:22px 20px;max-width:380px;width:100%;text-align:center;box-shadow:0 10px 40px rgba(0,0,0,.6)}
+.gabox h3{margin:0 0 4px;font-size:22px}.gabox .gav{font-size:19px;font-weight:700;color:var(--accent);margin:4px 0 12px}
+.gabox .gal{font-size:16px;margin:3px 0}.gabox .gal b{color:var(--ink)}.gabox .gaw{font-size:15px;color:var(--mute);margin:10px 0 0}
+.gabox .gabtns{display:flex;flex-direction:column;gap:10px;margin-top:16px}.gabox .gabtns a,.gabox .gabtns button{font-size:17px;padding:13px 14px;text-align:center}
 </style>
 </head>
 <body>
@@ -859,7 +864,7 @@ function onRemote(d){if(!d||!d.tasks)return;stampAll();var m=mergeData(localData
  if(sig(m)!==sig({tasks:d.tasks,events:d.events||[]})||JSON.stringify(m.del)!==JSON.stringify(mergeDel(d.del,{})))scheduleSync();else cst("☁️ מסונכרן בענן ✓")}
 function applyMerged(m){var openIds={};opened.forEach(function(t){if(t&&t.id)openIds[t.id]=1});var c=state.cur;state=plain(m.tasks);if(!state.lists.some(function(l){return l.id===c}))c=state.lists[0].id;state.cur=c;evs=plain(m.events||[]);DEL=m.del||DEL;
  snapPrev();persist();redrawSig();opened=new Set();state.lists.forEach(function(l){l.tasks.forEach(function(t){if(openIds[t.id])opened.add(t)})});focusT=null;render();drawEvents();fillSlots();
- if(!document.getElementById("freeView").hidden)drawFree();if(!document.getElementById("stv").hidden)drawStudio();cst("☁️ עודכן מהענן ✓")}
+ if(!document.getElementById("freeView").hidden)drawFree();if(!document.getElementById("stv").hidden)drawStudio();cst("☁️ עודכן מהענן ✓");setTimeout(gigAlert,400)}
 ensureIds();snapPrev();persist();
 (function(){
  var FB={apiKey:"AIzaSyBrswKruObHsT1kUFy9k2lw0PtGtTOPxUU",authDomain:"my-tasks-ac0ed.firebaseapp.com",projectId:"my-tasks-ac0ed",storageBucket:"my-tasks-ac0ed.firebasestorage.app",messagingSenderId:"162476834195",appId:"1:162476834195:web:b83fd4d9edd7eebc3b3c66"};
@@ -1084,7 +1089,7 @@ function shareIcs(s,name){
   var a=document.createElement("a");a.href=URL.createObjectURL(new Blob([s],{type:"text/calendar"}));a.download=name;document.body.appendChild(a);a.click();setTimeout(function(){URL.revokeObjectURL(a.href);a.remove()},2000)}
 
 /* ---- עדכון אוטומטי לגרסה חדשה ---- */
-var APP_VER="2026-11-16.1";
+var APP_VER="2026-11-29.1";
 function checkUpdate(){try{fetch(location.pathname+"?u="+Date.now(),{cache:"no-store"}).then(function(r){return r.text()}).then(function(t){var m=t.match(/var APP_VER="([^"]+)"/);if(m&&m[1]!==APP_VER&&!document.getElementById("updBar")){var b=el("button","go","🔄 יש גרסה חדשה לאפליקציה – לחץ לעדכון");b.id="updBar";b.type="button";b.style.cssText="position:fixed;bottom:16px;left:16px;right:16px;z-index:999;padding:14px";b.onclick=function(){location.replace(location.pathname+"?v="+m[1])};document.body.appendChild(b)}}).catch(function(){})}catch(e){}}
 setTimeout(checkUpdate,3000);document.addEventListener("visibilitychange",function(){if(!document.hidden)checkUpdate()});
 
@@ -1174,6 +1179,39 @@ document.getElementById("gAdd").onclick=function(){
  document.getElementById("gHall").value="";document.getElementById("gDrive").value=""};
 
 drawEvents();
+
+/* ---- התראה קופצת לפני יציאה להופעה ---- */
+var GA_BEFORE=60; /* כמה דקות לפני שעת היציאה מתחילים להקפיץ */
+function nowMin(){var d=new Date();return Date.UTC(d.getFullYear(),d.getMonth(),d.getDate(),d.getHours(),d.getMinutes())/60000}
+function gaKey(e){return "ga|"+e.date+"|"+(e.venue||"")+"|"+(e.stage||"")}
+function gaGet(k){try{return sessionStorage.getItem(k)||localStorage.getItem(k)}catch(x){return null}}
+function gigAlert(){
+ if(document.hidden||document.getElementById("gaOv"))return;
+ var n=nowMin(),hit=null;
+ evs.forEach(function(e){if(hit||e.type==="studio"||e.paid||!e.date)return;var b=gigBlock(e);if(!b)return;
+  var stage=b.b-180-(e.drive||0);
+  if(n>=b.a-GA_BEFORE&&n<=stage){var k=gaKey(e),snooze=+gaGet(k+"|snz")||0;if(gaGet(k+"|done")||n<snooze)return;hit={e:e,leave:b.a,stage:stage}}});
+ if(!hit)return;
+ var e=hit.e,k=gaKey(e),left=hit.leave-n;
+ var ov=el("div","gaov");ov.id="gaOv";var bx=el("div","gabox");bx.setAttribute("role","dialog");bx.setAttribute("aria-modal","true");
+ bx.appendChild(el("h3","",left>0?"🎤 יש לך הופעה היום":"🎤 הגיע הזמן לצאת!"));
+ bx.appendChild(el("div","gav",e.venue||"הופעה"));
+ function ln(a,b){var d=el("div","gal");d.appendChild(document.createTextNode(a+" "));d.appendChild(el("b","",b));bx.appendChild(d)}
+ if(e.leave)ln("יציאה מהבית:",e.leave+(e.drive?" (נסיעה "+e.drive+" דק׳)":""));
+ if(e.ready)ln("מוכן ב:",e.ready);if(e.stage)ln("עלייה לבמה:",e.stage);
+ bx.appendChild(el("div","gaw",left>0?"עוד "+(left>=60?Math.floor(left/60)+" ש׳ ו-":"")+(left%60)+" דק׳ ליציאה":left===0?"צריך לצאת עכשיו":"איחור של "+(-left)+" דק׳ ביציאה"));
+ bx.appendChild(el("div","gaw","לנווט ב-Waze לאולם?"));
+ var bt=el("div","gabtns"),q=encodeURIComponent(e.venue||""),web=e.waze||("https://waze.com/ul?q="+q+"&navigate=yes");
+ function close(){ov.remove()}
+ var nav=el("a","wabtn wzb","🚗 כן, נווט ב-Waze");nav.href=web;nav.target="_blank";nav.rel="noopener";
+ nav.onclick=function(ev){try{localStorage.setItem(k+"|done","1")}catch(x){}close();if(!e.waze){ev.preventDefault();openApp("waze://?q="+q+"&navigate=yes",web)}};
+ var later=el("button","go","⏰ תזכיר לי בעוד 10 דק׳");later.type="button";later.onclick=function(){try{sessionStorage.setItem(k+"|snz",String(nowMin()+10))}catch(x){}close()};
+ var no=el("button","tg","לא, אני כבר בדרך");no.type="button";no.onclick=function(){try{localStorage.setItem(k+"|done","1")}catch(x){}close()};
+ bt.appendChild(nav);bt.appendChild(later);bt.appendChild(no);bx.appendChild(bt);ov.appendChild(bx);
+ ov.onclick=function(ev){if(ev.target===ov)later.onclick()};
+ document.body.appendChild(ov)}
+document.addEventListener("visibilitychange",function(){if(!document.hidden)setTimeout(gigAlert,400)});
+setInterval(gigAlert,60000);setTimeout(gigAlert,800);
 fillSlots();
 render();
 </script>

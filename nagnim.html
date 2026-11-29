@@ -137,6 +137,11 @@ nav.tabs button{font-size:12px}
    <label for="oSign">שורת סיום להודעה</label><input id="oSign" placeholder="בהצלחה ❤️">
    <div class="row" style="margin-top:10px"><button type="button" class="pri" id="oSave">שמור</button><span id="oSt" class="hint"></span></div>
   </div>
+  <div class="card">
+   <b>🎼 ההרכב הבסיסי</b>
+   <p class="hint">כשבהסכם כתוב רק מספר, למשל "5 נגנים", אלה הכלים שהאפליקציה תשים. לחץ כדי לבחור.</p>
+   <div class="chips" id="baseChips"></div>
+  </div>
   <div class="card" id="loginCard">
    <b>🔐 אישור דיגיטלי מהנגנים</b>
    <p class="hint">כשאתה מחובר, כל נגן מקבל קישור אישי. הוא מסמן לכל תאריך אם הוא מגיע, וזה מתעדכן אצלך לבד. התחבר עם אותו מייל וסיסמה של "המשימות שלי".</p>
@@ -166,9 +171,10 @@ nav.tabs button{font-size:12px}
 <script>
 var KEY="nagnim-v1";
 var DEFCATS=["קלידים","תופים","דרבוקה","בגלמה","גיטרה","בס","כינור","סאונד","זמר"];
-var D={musicians:[],events:[],sent:{},cats:DEFCATS.slice(),org:{name:"",phone:"",sign:"בהצלחה ❤️"}};
+var DEFBASE=["קלידים","בגלמה","כינור","דרבוקה","תופים"];
+var D={musicians:[],events:[],sent:{},cats:DEFCATS.slice(),base:DEFBASE.slice(),org:{name:"",phone:"",sign:"בהצלחה ❤️"}};
 try{var raw=localStorage.getItem(KEY);if(raw){var p=JSON.parse(raw);for(var k in p)D[k]=p[k]}}catch(e){}
-if(!D.cats||!D.cats.length)D.cats=DEFCATS.slice();D.musicians.forEach(function(m){if(m.inst&&D.cats.indexOf(m.inst)<0)D.cats.push(m.inst)});
+if(!D.cats||!D.cats.length)D.cats=DEFCATS.slice();if(!D.base)D.base=DEFBASE.slice();D.musicians.forEach(function(m){if(m.inst&&D.cats.indexOf(m.inst)<0)D.cats.push(m.inst)});
 function byCat(){var g=[];D.cats.forEach(function(c){var l=D.musicians.filter(function(m){return(m.inst||"")===c});g.push({cat:c,list:l})});var other=D.musicians.filter(function(m){return D.cats.indexOf(m.inst||"")<0});if(other.length)g.push({cat:"ללא קטגוריה",list:other});return g}
 function save(){try{localStorage.setItem(KEY,JSON.stringify(D))}catch(e){toast("⚠️ השמירה נכשלה")}}
 function $(i){return document.getElementById(i)}
@@ -404,7 +410,11 @@ function parseAgreement(txt){
  if(out.generic){var named=0;for(var k2 in out.required)named+=out.required[k2];
   /* "5 נגנים פלוס X Y" = 5 בנוסף לכלים שנמנו. "7 נגנים: קלידים, כינור..." = הכלים חלק מה-7 */
   var plus=src.some(function(ln){return /נגנים\s*(פלוס|\+|ועוד|בנוסף)/.test(ln)});
-  var gen=plus?out.generic:Math.max(0,out.generic-named);if(gen)out.required[GEN]=gen}
+  var gen=plus?out.generic:Math.max(0,out.generic-named);
+  /* הרכב בסיסי: "5 נגנים" = קלידים, בגלמה, כינור, דרבוקה, תופים (ניתן לשינוי בהגדרות) */
+  var base=(D.base||[]).filter(function(c){return !(c in out.required)});
+  if(gen&&base.length&&gen>=base.length){var nr={};base.forEach(function(c){nr[c]=1});for(var q in out.required)nr[q]=out.required[q];out.required=nr;gen-=base.length;out.base=true}
+  if(gen)out.required[GEN]=gen}
  return out}
 function reqSummary(r){var tot=0,parts=[];for(var k in r){tot+=r[k];if(k!==GEN)parts.push(k+(r[k]>1?" ×"+r[k]:""))}if(r[GEN])parts.unshift(r[GEN]+" נגנים (כלי לא מפורט)");return{tot:tot,text:parts.join(" + ")}}
 $("agrBtn").onclick=function(){$("agrBox").hidden=false;$("pasteBox").hidden=true;$("agrIn").focus()};
@@ -551,7 +561,7 @@ function drawMus(){fillCats();var box=$("musList");box.innerHTML="";
   box.appendChild(c)})})}
 
 /* ---- הגדרות וגיבוי ---- */
-function drawSet(){$("loginIn").hidden=!!fbUser;$("loginOut").hidden=!fbUser;if(fbUser)$("lWho").textContent="✓ מחובר: "+(fbUser.email||"");$("oName").value=D.org.name||"";$("oPhone").value=D.org.phone||"";$("oSign").value=D.org.sign||""}
+function drawSet(){var bc=$("baseChips");bc.innerHTML="";D.cats.forEach(function(c){var on=D.base.indexOf(c)>=0,b=el("button","chip",(on?"✓ ":"")+c);b.type="button";b.setAttribute("aria-pressed",on);b.onclick=function(){var i=D.base.indexOf(c);if(i>=0)D.base.splice(i,1);else D.base.push(c);save();drawSet()};bc.appendChild(b)});var bn=el("span","hint"," = "+D.base.length+" נגנים");bc.appendChild(bn);$("loginIn").hidden=!!fbUser;$("loginOut").hidden=!fbUser;if(fbUser)$("lWho").textContent="✓ מחובר: "+(fbUser.email||"");$("oName").value=D.org.name||"";$("oPhone").value=D.org.phone||"";$("oSign").value=D.org.sign||""}
 $("lGo").onclick=function(){if(!fbOk){$("lSt").textContent="אין חיבור לענן כרגע";return}var em=$("lEmail").value.trim(),pw=$("lPass").value;if(!em||!pw){$("lSt").textContent="צריך מייל וסיסמה";return}$("lSt").textContent="מתחבר...";
  firebase.auth().signInWithEmailAndPassword(em,pw).then(function(){$("lSt").textContent="";$("lPass").value="";toast("✓ מחובר");draw()}).catch(function(e){$("lSt").textContent=/password|credential/i.test(e&&e.code||"")?"מייל או סיסמה לא נכונים":"ההתחברות נכשלה. בדוק אינטרנט ונסה שוב"})};
 $("lOut").onclick=function(){firebase.auth().signOut().then(function(){draw()})};

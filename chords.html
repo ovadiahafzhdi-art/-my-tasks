@@ -1,0 +1,329 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>אקורדים</title>
+<link rel="apple-touch-icon" href="chords-icon.png?v=1">
+<link rel="icon" href="chords-icon-192.png?v=1">
+<link rel="manifest" href="chords.webmanifest?v=1">
+<meta name="theme-color" content="#0d0b14">
+<meta name="apple-mobile-web-app-title" content="אקורדים">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link href="https://fonts.googleapis.com/css2?family=Heebo:wght@400;600;800&family=Rubik:wght@600;800&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#0d0b14;--surface:#171425;--surface2:#211d35;--ink:#f1eefb;--mute:#a29bbd;--line:#2e2949;--accent:#ff8a3d;--accent2:#ffb347;--on:#1b0d00;--now:#ff8a3d;color-scheme:dark}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:Heebo,system-ui,-apple-system,Arial,sans-serif;font-size:17px;line-height:1.45;padding:env(safe-area-inset-top,0) 0 calc(20px + env(safe-area-inset-bottom,0))}
+main{max-width:860px;margin:0 auto;padding:14px 14px 140px}
+h1{display:flex;align-items:center;gap:10px;font-family:Rubik,Heebo,sans-serif;font-size:26px;margin:6px 0 2px}
+h1 img{width:40px;height:40px;border-radius:10px}
+.sub{color:var(--mute);margin:0 0 14px;font-size:15px}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:14px;margin:10px 0}
+button,.btn{font:inherit;font-weight:600;border-radius:12px;padding:10px 14px;border:1px solid var(--line);background:var(--surface2);color:var(--ink);cursor:pointer;min-height:44px;display:inline-flex;align-items:center;justify-content:center;gap:6px}
+button.pri,.btn.pri{background:var(--accent);border:0;color:var(--on);font-weight:800}
+button:focus-visible,.btn:focus-visible,select:focus-visible{outline:3px solid var(--accent2);outline-offset:2px}
+button:disabled{opacity:.5}
+.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.sp{flex:1}
+.drop{display:block;border:2px dashed var(--line);border-radius:18px;padding:26px 14px;text-align:center;cursor:pointer;background:var(--surface)}
+.drop.over{border-color:var(--accent)}
+.drop b{font-size:20px;display:block;margin:6px 0}
+.hint{color:var(--mute);font-size:14px}
+.prog{height:10px;border-radius:99px;background:var(--line);overflow:hidden;margin-top:10px}.prog i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--accent),var(--accent2));transition:width .2s}
+.meta{display:flex;gap:10px;flex-wrap:wrap;margin-top:6px}
+.pill{background:var(--surface2);border:1px solid var(--line);border-radius:999px;padding:4px 12px;font-size:15px}
+.pill b{color:var(--accent2)}
+.ctl{display:flex;gap:6px;align-items:center}
+.ctl button{min-width:44px;padding:6px 10px}
+select{font:inherit;background:var(--surface2);color:var(--ink);border:1px solid var(--line);border-radius:10px;padding:8px 10px;min-height:44px}
+.grid{direction:ltr;display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-top:12px}
+.bar{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:0;display:grid;grid-template-columns:repeat(var(--bpb,4),1fr);min-height:58px;cursor:pointer;position:relative;overflow:hidden;color:var(--ink);font:inherit}
+.bar .bn{position:absolute;top:2px;left:6px;font-size:10px;color:var(--mute)}
+.beat{display:flex;align-items:center;justify-content:center;font-family:Rubik,Heebo,sans-serif;font-weight:800;font-size:18px;border-left:1px solid rgba(255,255,255,.04);direction:ltr;padding:12px 1px 4px}
+.beat.cont{color:transparent}
+.beat.now{background:var(--now);color:var(--on)!important;border-radius:6px}
+.bar.cur{border-color:var(--accent)}
+.beat .q{font-size:12px;opacity:.75}
+@media (max-width:520px){.grid{grid-template-columns:repeat(2,1fr)}.beat{font-size:17px}}
+.player{position:fixed;left:0;right:0;bottom:0;background:rgba(13,11,20,.97);border-top:1px solid var(--line);padding:10px 14px calc(10px + env(safe-area-inset-bottom,0));z-index:40;backdrop-filter:blur(8px)}
+.player .in{max-width:860px;margin:0 auto}
+.big{font-family:Rubik,Heebo,sans-serif;font-size:34px;font-weight:800;direction:ltr;min-width:90px;text-align:center}
+.nextc{color:var(--mute);direction:ltr;font-family:Rubik,sans-serif;font-weight:700}
+input[type=range]{width:100%;accent-color:var(--accent)}
+.piano{display:block;margin:10px auto 0;max-width:420px;width:100%}
+.lib .it{display:flex;align-items:center;gap:8px;padding:8px 0;border-bottom:1px solid var(--line)}
+.lib .it:last-child{border:0}
+.x{background:none;border:0;color:var(--mute);font-size:20px;min-height:36px}
+.toast{position:fixed;bottom:110px;left:50%;transform:translateX(-50%);background:var(--surface2);border:1px solid var(--accent);padding:10px 16px;border-radius:12px;z-index:60;font-size:15px}
+.empty{color:var(--mute);text-align:center;padding:14px}
+</style>
+</head>
+<body>
+<main>
+ <h1><img src="chords-icon-192.png?v=1" alt="">אקורדים</h1>
+ <p class="sub">מכניסים שיר ומקבלים את האקורדים לפי תיבות, כמו Chordify. הכול נעשה במכשיר שלך.</p>
+
+ <label class="drop" id="drop" tabindex="0">
+  <span style="font-size:34px">🎵</span>
+  <b>בחר שיר</b>
+  <span class="hint">MP3, M4A, WAV... אפשר גם לגרור לכאן קובץ</span>
+  <input type="file" id="file" accept="audio/*,.mp3,.m4a,.wav,.aac,.ogg,.flac" hidden>
+ </label>
+
+ <div class="card" id="work" hidden>
+  <b id="workT">מנתח...</b>
+  <div class="prog"><i id="bar"></i></div>
+  <p class="hint" id="workS"></p>
+ </div>
+
+ <section id="res" hidden>
+  <div class="card">
+   <div class="row"><b id="title" class="sp" style="font-size:19px"></b></div>
+   <div class="meta">
+    <span class="pill">סולם: <b id="key"></b></span>
+    <span class="pill">קצב: <b id="bpm"></b> BPM</span>
+    <span class="pill">תיבות: <b id="nbars"></b></span>
+   </div>
+   <div class="row" style="margin-top:10px">
+    <div class="ctl" role="group" aria-label="טרנספוזיציה"><button type="button" id="tDown" aria-label="חצי טון למטה">−</button><span class="pill">טרנספוזיציה <b id="tVal">0</b></span><button type="button" id="tUp" aria-label="חצי טון למעלה">+</button></div>
+    <label class="ctl">משקל <select id="bpbSel"><option value="4">4/4</option><option value="3">3/4</option><option value="6">6/8</option></select></label>
+    <label class="ctl">תצוגה <select id="simpSel"><option value="0">מלאה</option><option value="1">פשוטה</option></select></label>
+   </div>
+   <div class="row" style="margin-top:8px">
+    <button type="button" id="shiftL" aria-label="הזז את תחילת התיבה פעמה אחורה">⇠ תחילת תיבה</button>
+    <button type="button" id="shiftR" aria-label="הזז את תחילת התיבה פעמה קדימה">תחילת תיבה ⇢</button>
+    <span class="sp"></span>
+    <button type="button" id="copyBtn">📋 העתק אקורדים</button>
+   </div>
+   <p class="hint" style="margin-top:6px">לחיצה על תיבה מנגנת ממנה. לחיצה על אקורד מראה איך מנגנים אותו בקלידים.</p>
+  </div>
+  <div class="grid" id="grid"></div>
+ </section>
+
+ <div class="card lib" id="libCard">
+  <b>השירים שלי</b>
+  <div id="lib"></div>
+ </div>
+</main>
+
+<div class="player" id="player" hidden>
+ <div class="in">
+  <div class="row">
+   <button type="button" class="pri" id="play" aria-label="נגן" style="min-width:56px;font-size:20px">▶</button>
+   <div class="big" id="nowC" aria-live="off">–</div>
+   <div class="nextc">→ <span id="nextC">–</span></div>
+   <span class="sp"></span>
+   <span class="hint" id="tm" dir="ltr">0:00</span>
+  </div>
+  <input type="range" id="seek" min="0" max="1000" value="0" aria-label="מיקום בשיר">
+  <svg class="piano" id="piano" viewBox="0 0 420 70" hidden aria-label="תרשים קלידים"></svg>
+ </div>
+</div>
+<audio id="aud" preload="auto"></audio>
+
+<script>
+"use strict";
+function $(i){return document.getElementById(i)}
+function el(t,c,x){var n=document.createElement(t);if(c)n.className=c;if(x!=null)n.textContent=x;return n}
+function toast(t){var o=document.querySelector(".toast");if(o)o.remove();var n=el("div","toast",t);n.setAttribute("role","status");document.body.appendChild(n);setTimeout(function(){n.remove()},2600)}
+var NOTES_S=["C","C#","D","D#","E","F","F#","G","G#","A","A#","B"],NOTES_F=["C","Db","D","Eb","E","F","Gb","G","Ab","A","Bb","B"];
+var FLAT_KEYS={5:1,10:1,3:1,8:1,1:1};
+function nap(ms){return new Promise(function(r){setTimeout(r,ms||0)})}
+
+/* ===== FFT ===== */
+function makeFFT(n){var lev=Math.log2(n)|0,rev=new Uint32Array(n),cos=new Float32Array(n/2),sin=new Float32Array(n/2);
+ for(var i=0;i<n;i++){var r=0,x=i;for(var j=0;j<lev;j++){r=(r<<1)|(x&1);x>>=1}rev[i]=r}
+ for(i=0;i<n/2;i++){cos[i]=Math.cos(2*Math.PI*i/n);sin[i]=-Math.sin(2*Math.PI*i/n)}
+ return function(re,im){for(var i=0;i<n;i++){var j=rev[i];if(j>i){var t=re[i];re[i]=re[j];re[j]=t;t=im[i];im[i]=im[j];im[j]=t}}
+  for(var size=2;size<=n;size<<=1){var half=size>>1,step=n/size;for(var s=0;s<n;s+=size){for(var k=0;k<half;k++){var a=s+k,b=a+half,c=cos[k*step],d=sin[k*step],tr=re[b]*c-im[b]*d,ti=re[b]*d+im[b]*c;re[b]=re[a]-tr;im[b]=im[a]-ti;re[a]+=tr;im[a]+=ti}}}}}
+function hann(n){var w=new Float32Array(n);for(var i=0;i<n;i++)w[i]=0.5-0.5*Math.cos(2*Math.PI*i/(n-1));return w}
+
+/* ===== Analysis ===== */
+var SR=11025;
+async function decode(file,prog){
+ var buf=await file.arrayBuffer();var AC=window.AudioContext||window.webkitAudioContext;var ac=new AC();
+ var ab=await new Promise(function(res,rej){var p=ac.decodeAudioData(buf,res,rej);if(p&&p.then)p.then(res,rej)});try{ac.close()}catch(x){}
+ prog(8,"ממיר...");
+ var len=Math.ceil(ab.duration*SR),OAC=window.OfflineAudioContext||window.webkitOfflineAudioContext,oc=new OAC(1,len,SR),src=oc.createBufferSource();src.buffer=ab;src.connect(oc.destination);src.start(0);
+ var r=await new Promise(function(res){var p=oc.startRendering();if(p&&p.then)p.then(res);else oc.oncomplete=function(e){res(e.renderedBuffer)}});
+ return{x:r.getChannelData(0),dur:ab.duration}}
+
+async function onsetEnv(x,prog){
+ var N=1024,H=256,fft=makeFFT(N),w=hann(N),nF=Math.max(1,Math.floor((x.length-N)/H)),env=new Float32Array(nF),prev=new Float32Array(N/2),re=new Float32Array(N),im=new Float32Array(N);
+ for(var f=0;f<nF;f++){var o=f*H;for(var i=0;i<N;i++){re[i]=x[o+i]*w[i];im[i]=0}fft(re,im);var s=0;
+  for(var k=1;k<N/2;k++){var m=Math.log(1+100*Math.sqrt(re[k]*re[k]+im[k]*im[k])),d=m-prev[k];if(d>0)s+=d;prev[k]=m}env[f]=s;
+  if(f%800===0){prog(10+25*f/nF,"מזהה קצב...");await nap()}}
+ // detrend + normalize
+ var out=new Float32Array(nF),win=16;for(f=0;f<nF;f++){var a=0,c=0;for(var j=Math.max(0,f-win);j<Math.min(nF,f+win);j++){a+=env[j];c++}out[f]=Math.max(0,env[f]-a/c)}
+ var mx=0;for(f=0;f<nF;f++)mx=Math.max(mx,out[f]);if(mx>0)for(f=0;f<nF;f++)out[f]/=mx;
+ return{env:out,fps:SR/H}}
+
+function tempo(env,fps){
+ var minL=Math.round(fps*60/200),maxL=Math.round(fps*60/55),best=0,bl=minL,n=env.length,sc=[];
+ for(var L=minL;L<=maxL;L++){var s=0;for(var i=L;i<n;i++)s+=env[i]*env[i-L];s/=(n-L);var bpm=60*fps/L,wgt=Math.exp(-0.5*Math.pow(Math.log2(bpm/115)/0.9,2));sc[L]=s*wgt;if(sc[L]>best){best=sc[L];bl=L}}
+ // refine with parabolic interpolation
+ var y0=sc[bl-1]||0,y1=sc[bl],y2=sc[bl+1]||0,den=y0-2*y1+y2,off=den?0.5*(y0-y2)/den:0;if(Math.abs(off)>1)off=0;
+ return bl+off}
+
+function trackBeats(env,period){
+ var n=env.length,score=new Float32Array(n),back=new Int32Array(n),alpha=120,P=period;
+ for(var t=0;t<n;t++){var lo=Math.max(0,Math.round(t-2*P)),hi=Math.round(t-P/2),bs=-1e9,bp=-1;
+  for(var p=lo;p<=hi;p++){var v=score[p]-alpha*Math.pow(Math.log((t-p)/P),2);if(v>bs){bs=v;bp=p}}
+  if(bp>=0&&bs>0){score[t]=env[t]+bs;back[t]=bp}else{score[t]=env[t];back[t]=-1}}
+ // best end in last period
+ var e=n-1,m=-1e9;for(t=Math.max(0,Math.round(n-P));t<n;t++)if(score[t]>m){m=score[t];e=t}
+ var beats=[];while(e>=0){beats.push(e);e=back[e]}beats.reverse();
+ // fill leading gap back to start
+ while(beats.length&&beats[0]-P>P*0.5)beats.unshift(Math.round(beats[0]-P));
+ return beats}
+
+async function chroma(x,prog){
+ var N=4096,H=1024,fft=makeFFT(N),w=hann(N),nF=Math.max(1,Math.floor((x.length-N)/H)+1),re=new Float32Array(N),im=new Float32Array(N);
+ var map=new Int8Array(N/2).fill(-1),wt=new Float32Array(N/2),bass=new Uint8Array(N/2);
+ for(var k=1;k<N/2;k++){var f=k*SR/N;if(f<55||f>1760)continue;var midi=69+12*Math.log2(f/440),r=Math.round(midi),dev=Math.abs(midi-r);if(dev>0.4)continue;map[k]=((r%12)+12)%12;wt[k]=1-dev;if(f<200)bass[k]=1}
+ var C=[],B=[],E=[];
+ for(var fr=0;fr<nF;fr++){var o=fr*H;for(var i=0;i<N;i++){var v=x[o+i];re[i]=(v===undefined?0:v)*w[i];im[i]=0}fft(re,im);
+  var c=new Float32Array(12),b=new Float32Array(12),en=0;
+  for(k=1;k<N/2;k++){if(map[k]<0)continue;var mg=Math.sqrt(re[k]*re[k]+im[k]*im[k]);en+=mg;var lm=Math.log(1+mg)*wt[k];c[map[k]]+=lm;if(bass[k])b[map[k]]+=lm}
+  C.push(c);B.push(b);E.push(en);if(fr%300===0){prog(38+42*fr/nF,"מזהה אקורדים...");await nap()}}
+ return{C:C,B:B,E:E,fps:SR/H}}
+
+/* chord templates: maj, min, 7, m7, sus4, dim (weighted) */
+var QUAL=[["",[0,4,7],0],["m",[0,3,7],0],["7",[0,4,7,10],0.06],["m7",[0,3,7,10],0.06],["maj7",[0,4,7,11],0.08],["sus4",[0,5,7],0.1],["dim",[0,3,6],0.12]];
+var TPL=[];(function(){for(var r=0;r<12;r++)QUAL.forEach(function(q,qi){var v=new Float32Array(12);q[1].forEach(function(iv,j){v[(r+iv)%12]=j===0?1.2:1});var nn=0;for(var i=0;i<12;i++)nn+=v[i]*v[i];nn=Math.sqrt(nn);for(i=0;i<12;i++)v[i]/=nn;TPL.push({root:r,q:qi,v:v,pen:q[2]})})})();
+
+function beatChroma(ch,beats,fpsOn){
+ var out=[],ratio=ch.fps/fpsOn,maxE=0;ch.E.forEach(function(e){if(e>maxE)maxE=e});
+ for(var i=0;i<beats.length;i++){var a=Math.floor(beats[i]*ratio),b=i+1<beats.length?Math.floor(beats[i+1]*ratio):a+Math.max(1,Math.round(ratio*(beats[i]-(beats[i-1]||0))));
+  b=Math.max(a+1,Math.min(b,ch.C.length));var c=new Float32Array(12),bs=new Float32Array(12),e=0;
+  for(var f=a;f<b;f++){if(!ch.C[f])continue;for(var k=0;k<12;k++){c[k]+=ch.C[f][k];bs[k]+=ch.B[f][k]}e+=ch.E[f]}
+  var n=Math.max(1,b-a),mx=0;for(k=0;k<12;k++){c[k]/=n;bs[k]/=n}
+  // suppress harmonic noise: subtract mean
+  var mean=0;for(k=0;k<12;k++)mean+=c[k];mean/=12;for(k=0;k<12;k++)c[k]=Math.max(0,c[k]-mean*0.8);
+  var nn=0;for(k=0;k<12;k++)nn+=c[k]*c[k];nn=Math.sqrt(nn)||1;for(k=0;k<12;k++)c[k]/=nn;
+  var bn=0;for(k=0;k<12;k++)bn=Math.max(bn,bs[k]);for(k=0;k<12;k++)bs[k]=bn?bs[k]/bn:0;
+  out.push({c:c,b:bs,e:e/n/(maxE||1)})}
+ return out}
+
+function recognize(bc){
+ var S=TPL.length,NOCH=S,T=bc.length,em=[];
+ for(var t=0;t<T;t++){var row=new Float32Array(S+1);for(var s=0;s<S;s++){var tp=TPL[s],d=0;for(var k=0;k<12;k++)d+=tp.v[k]*bc[t].c[k];d+=0.18*bc[t].b[tp.root]-tp.pen;row[s]=d}
+  row[NOCH]=bc[t].e<0.04?0.9:0.15;em.push(row)}
+ // Viterbi with switching penalty
+ var SW=0.22,dp=new Float32Array(S+1),bp=[];for(s=0;s<=S;s++)dp[s]=em[0][s];
+ for(t=1;t<T;t++){var bestS=0;for(s=1;s<=S;s++)if(dp[s]>dp[bestS])bestS=s;var nd=new Float32Array(S+1),bb=new Int16Array(S+1);
+  for(s=0;s<=S;s++){var stay=dp[s],sw=dp[bestS]-SW;if(stay>=sw){nd[s]=stay+em[t][s];bb[s]=s}else{nd[s]=sw+em[t][s];bb[s]=bestS}}dp=nd;bp.push(bb)}
+ var cur=0;for(s=1;s<=S;s++)if(dp[s]>dp[cur])cur=s;var path=new Array(T);path[T-1]=cur;for(t=T-2;t>=0;t--){cur=bp[t][cur];path[t]=cur}
+ return path.map(function(s){return s===NOCH?null:{root:TPL[s].root,q:TPL[s].q}})}
+
+function detectKey(bc){
+ var maj=[6.35,2.23,3.48,2.33,4.38,4.09,2.52,5.19,2.39,3.66,2.29,2.88],min=[6.33,2.68,3.52,5.38,2.6,3.53,2.54,4.75,3.98,2.69,3.34,3.17],prof=new Float32Array(12);
+ bc.forEach(function(b){for(var k=0;k<12;k++)prof[k]+=b.c[k]});
+ function corr(a,b){var ma=0,mb=0,i;for(i=0;i<12;i++){ma+=a[i];mb+=b[i]}ma/=12;mb/=12;var n=0,da=0,db=0;for(i=0;i<12;i++){n+=(a[i]-ma)*(b[i]-mb);da+=(a[i]-ma)*(a[i]-ma);db+=(b[i]-mb)*(b[i]-mb)}return n/Math.sqrt(da*db||1)}
+ var best={s:-2};for(var r=0;r<12;r++){var rot=[];for(var i=0;i<12;i++)rot.push(prof[(i+r)%12]);var a=corr(rot,maj),m=corr(rot,min);if(a>best.s)best={s:a,r:r,m:false};if(m>best.s)best={s:m,r:r,m:true}}
+ return{root:best.r,minor:best.m}}
+
+function downbeatPhase(chords,bpb){
+ var best=0,bs=-1;for(var p=0;p<bpb;p++){var s=0;for(var i=1;i<chords.length;i++){var ch=!same(chords[i],chords[i-1]);if(ch&&((i-p)%bpb+bpb)%bpb===0)s+=1;else if(ch)s-=0.35}if(s>bs){bs=s;best=p}}return best}
+function same(a,b){return(!a&&!b)||(a&&b&&a.root===b.root&&a.q===b.q)}
+
+async function analyze(file){
+ var t0=Date.now();prog(2,"קורא את הקובץ...");
+ var d=await decode(file,prog);
+ var on=await onsetEnv(d.x,prog);
+ var per=tempo(on.env,on.fps),beatsF=trackBeats(on.env,per);prog(36,"מזהה אקורדים...");await nap();
+ var ch=await chroma(d.x,prog);prog(82,"מסדר לתיבות...");await nap();
+ var bc=beatChroma(ch,beatsF,on.fps),chords=recognize(bc),key=detectKey(bc);
+ var beats=beatsF.map(function(f){return+(f/on.fps).toFixed(3)});
+ var bpm=Math.round(60*on.fps/per);
+ // drop trailing silence beats
+ while(chords.length&&!chords[chords.length-1]){chords.pop();beats.pop()}
+ var song={id:Date.now().toString(36),name:file.name.replace(/\.[^.]+$/,""),dur:d.dur,bpm:bpm,key:key,beats:beats,chords:chords,bpb:4,phase:0,tr:0,simp:0,at:Date.now()};
+ song.phase=downbeatPhase(chords,4);
+ prog(100,"מוכן ("+((Date.now()-t0)/1000).toFixed(1)+" שנ׳)");
+ return song}
+
+/* ===== UI ===== */
+var song=null,objURL=null,aud=$("aud");
+function prog(p,t){$("bar").style.width=Math.min(100,p)+"%";if(t)$("workS").textContent=t}
+function nm(r,ff){return(ff?NOTES_F:NOTES_S)[((r%12)+12)%12]}
+function useFlats(){var k=(song.key.root+song.tr+12)%12;if(song.key.minor)k=(k+3)%12;return !!FLAT_KEYS[k]}
+function chordName(c){if(!c)return"N.C.";var q=QUAL[c.q][0];if(song.simp){q=q==="m"||q==="m7"||q==="dim"?"m":""}return nm(c.root+song.tr,useFlats())+q}
+function keyName(){return nm(song.key.root+song.tr,useFlats())+(song.key.minor?"m":"")+(song.key.minor?" (מינור)":" (מז׳ור)")}
+var cells=[];
+function render(){
+ if(!song)return;$("res").hidden=false;$("title").textContent=song.name;$("key").textContent=keyName();$("bpm").textContent=song.bpm;$("tVal").textContent=(song.tr>0?"+":"")+song.tr;
+ $("bpbSel").value=String(song.bpb);$("simpSel").value=String(song.simp);
+ var g=$("grid");g.innerHTML="";g.style.setProperty("--bpb",song.bpb);cells=[];
+ var bpb=song.bpb,ph=song.phase,n=song.chords.length,start=ph-bpb*(ph>0?1:0),barIdx=0,last=null;
+ for(var i=start;i<n;i+=bpb){var bar=el("button","bar");bar.type="button";bar.style.setProperty("--bpb",bpb);bar.appendChild(el("span","bn",String(++barIdx)));
+  (function(i0){bar.onclick=function(){var t=song.beats[Math.max(0,i0)];if(aud.src&&t!=null){aud.currentTime=t;aud.play();updPlay()}else toast("כדי לנגן, פתח שוב את קובץ השיר")}})(i);
+  var labels=[];for(var j=0;j<bpb;j++){var bi=i+j,c=bi>=0&&bi<n?song.chords[bi]:undefined,name=c===undefined?"":chordName(c),show=name&&(j===0||name!==last);
+   var b=el("span","beat"+(show?"":" cont"),name||"");if(name)last=name;if(bi>=0&&bi<n)cells[bi]=b;b.setAttribute("aria-hidden",show?"false":"true");if(show)labels.push(name);bar.appendChild(b)}
+  bar.setAttribute("aria-label","תיבה "+barIdx+": "+(labels.join(", ")||"המשך"));
+  g.appendChild(bar)}
+ $("nbars").textContent=barIdx;
+ if(aud.src)$("player").hidden=false}
+function curBeat(){var t=aud.currentTime,b=song.beats,lo=0,hi=b.length-1;if(!b.length||t<b[0])return-1;while(lo<hi){var m=(lo+hi+1)>>1;if(b[m]<=t)lo=m;else hi=m-1}return lo}
+var lastB=-2;
+function tick(){if(!song)return;var i=curBeat();if(i!==lastB){if(cells[lastB]){cells[lastB].classList.remove("now");cells[lastB].parentNode.classList.remove("cur")}
+  if(cells[i]){cells[i].classList.add("now");cells[i].parentNode.classList.add("cur");var r=cells[i].parentNode.getBoundingClientRect();if(!aud.paused&&(r.bottom>innerHeight-130||r.top<0))cells[i].parentNode.scrollIntoView({block:"center",behavior:"smooth"})}
+  lastB=i;var c=i>=0?song.chords[i]:null;$("nowC").textContent=i>=0?chordName(c):"–";
+  var nx="–";for(var k=i+1;k<song.chords.length;k++){if(!same(song.chords[k],c)){nx=chordName(song.chords[k]);break}}$("nextC").textContent=nx;if(!$("piano").hidden)drawPiano(c)}
+ var d=isFinite(aud.duration)&&aud.duration>0?aud.duration:(song.dur||1);$("seek").value=Math.round(1000*aud.currentTime/d);$("tm").textContent=fmt(aud.currentTime)+" / "+fmt(d)}
+function fmt(s){s=Math.max(0,s|0);return(s/60|0)+":"+("0"+s%60).slice(-2)}
+function loop(){tick();requestAnimationFrame(loop)}requestAnimationFrame(loop);
+function updPlay(){$("play").textContent=aud.paused?"▶":"⏸";$("play").setAttribute("aria-label",aud.paused?"נגן":"השהה")}
+$("play").onclick=function(){if(!aud.src){toast("פתח את קובץ השיר כדי לנגן");return}if(aud.paused)aud.play();else aud.pause();updPlay()};
+aud.onpause=aud.onplay=updPlay;
+$("seek").oninput=function(){var d=isFinite(aud.duration)&&aud.duration>0?aud.duration:song.dur;aud.currentTime=d*this.value/1000};
+$("nowC").onclick=function(){$("piano").hidden=!$("piano").hidden;tick();lastB=-2};$("nowC").style.cursor="pointer";$("nowC").title="לחץ להצגת התווים בקלידים";
+
+/* piano diagram */
+function drawPiano(c){var sv=$("piano");sv.innerHTML="";if(!c)return;var notes={},q=QUAL[c.q][1];if(song.simp)q=(c.q===1||c.q===3||c.q===6)?[0,3,7]:[0,4,7];
+ q.forEach(function(iv){notes[(c.root+song.tr+iv+1200)%12]=1});var ns="http://www.w3.org/2000/svg",W=420/14,whites=[0,2,4,5,7,9,11],x=0;
+ for(var o=0;o<2;o++)whites.forEach(function(pc){var r=document.createElementNS(ns,"rect");r.setAttribute("x",x);r.setAttribute("y",0);r.setAttribute("width",W-2);r.setAttribute("height",68);r.setAttribute("rx",4);r.setAttribute("fill",notes[pc]?"#ff8a3d":"#f1eefb");sv.appendChild(r);x+=W});
+ var blk={1:0,3:1,6:3,8:4,10:5};for(o=0;o<2;o++)for(var pc in blk){var r2=document.createElementNS(ns,"rect");r2.setAttribute("x",(o*7+blk[pc])*W+W*0.65);r2.setAttribute("y",0);r2.setAttribute("width",W*0.7);r2.setAttribute("height",42);r2.setAttribute("rx",3);r2.setAttribute("fill",notes[pc]?"#ff8a3d":"#1b1828");sv.appendChild(r2)}
+ sv.setAttribute("aria-label","קלידים: "+q.map(function(iv){return nm(c.root+song.tr+iv,useFlats())}).join(" "))}
+$("grid").addEventListener("click",function(e){var b=e.target.closest(".beat");if(!b||b.classList.contains("cont")||!b.textContent)return;var i=cells.indexOf(b);if(i>=0){$("piano").hidden=false;$("player").hidden=false;drawPiano(song.chords[i])}});
+
+/* controls */
+function saveSong(){try{var L=lib();var i=L.findIndex(function(s){return s.id===song.id});var copy=JSON.parse(JSON.stringify(song));if(i>=0)L[i]=copy;else L.unshift(copy);localStorage.setItem("chords-lib",JSON.stringify(L.slice(0,60)))}catch(x){toast("⚠ לא הצלחתי לשמור")}drawLib()}
+function lib(){try{return JSON.parse(localStorage.getItem("chords-lib")||"[]")}catch(x){return[]}}
+$("tUp").onclick=function(){song.tr=Math.min(11,song.tr+1);saveSong();render()};
+$("tDown").onclick=function(){song.tr=Math.max(-11,song.tr-1);saveSong();render()};
+$("bpbSel").onchange=function(){song.bpb=+this.value;song.phase=downbeatPhase(song.chords,song.bpb);saveSong();render()};
+$("simpSel").onchange=function(){song.simp=+this.value;saveSong();render()};
+$("shiftL").onclick=function(){song.phase=(song.phase-1+song.bpb)%song.bpb;saveSong();render()};
+$("shiftR").onclick=function(){song.phase=(song.phase+1)%song.bpb;saveSong();render()};
+$("copyBtn").onclick=function(){var out=[],bars=[].slice.call(document.querySelectorAll("#grid .bar"));bars.forEach(function(b){var t=[].slice.call(b.querySelectorAll(".beat")).map(function(x){return x.classList.contains("cont")||!x.textContent?"/":x.textContent}).join(" ");out.push("| "+t+" ")});
+ var lines=[];for(var i=0;i<out.length;i+=4)lines.push(out.slice(i,i+4).join("")+"|");var txt=song.name+"\nסולם: "+keyName()+" · "+song.bpm+" BPM\n\n"+lines.join("\n");
+ try{navigator.clipboard.writeText(txt).then(function(){toast("✓ האקורדים הועתקו")})}catch(x){toast("לא הצלחתי להעתיק")}};
+
+function drawLib(){var L=lib(),box=$("lib");box.innerHTML="";if(!L.length){box.appendChild(el("div","empty","עוד אין שירים. בחר שיר למעלה."));return}
+ L.forEach(function(s){var r=el("div","it"),b=el("button","sp",s.name);b.type="button";b.style.justifyContent="flex-start";b.style.background="none";b.style.border="0";
+  b.onclick=function(){song=s;if(song.tr==null)song.tr=0;lastB=-2;if(!(cur&&cur.id===s.id)){aud.removeAttribute("src");$("player").hidden=true}render();window.scrollTo(0,0);toast("לנגינה יחד עם השיר – בחר שוב את הקובץ")};
+  r.appendChild(b);r.appendChild(el("span","hint",(s.key?nm(s.key.root)+(s.key.minor?"m":""):"")+" · "+s.bpm+" BPM"));
+  var x=el("button","x","×");x.type="button";x.setAttribute("aria-label","מחק את "+s.name);x.onclick=function(){if(!confirm("למחוק את "+s.name+"?"))return;localStorage.setItem("chords-lib",JSON.stringify(lib().filter(function(o){return o.id!==s.id})));drawLib()};r.appendChild(x);box.appendChild(r)})}
+var cur=null;
+async function handle(file){if(!file)return;if(!/^audio\//.test(file.type)&&!/\.(mp3|m4a|wav|aac|ogg|flac|mp4)$/i.test(file.name)){toast("זה לא נראה כמו קובץ שמע");return}
+ $("work").hidden=false;$("res").hidden=true;$("workT").textContent="מנתח את \""+file.name+"\"";prog(0,"");
+ if(objURL)URL.revokeObjectURL(objURL);objURL=URL.createObjectURL(file);aud.src=objURL;
+ try{
+  // same file analyzed before? reuse
+  var ex=lib().filter(function(s){return s.name===file.name.replace(/\.[^.]+$/,"")&&Math.abs((s.size||0)-file.size)<2})[0];
+  if(ex){song=ex;prog(100,"נמצא בשירים שלי")}else{song=await analyze(file);song.size=file.size;saveSong()}
+  cur=song;lastB=-2;$("work").hidden=true;render();$("player").hidden=false;updPlay();
+ }catch(e){console.error(e);$("workT").textContent="⚠ לא הצלחתי לנתח את הקובץ";$("workS").textContent="נסה קובץ אחר (MP3 או M4A).";}
+}
+$("file").onchange=function(){handle(this.files[0]);this.value=""};
+var dr=$("drop");dr.addEventListener("keydown",function(e){if(e.key==="Enter"||e.key===" "){e.preventDefault();$("file").click()}});
+["dragenter","dragover"].forEach(function(t){dr.addEventListener(t,function(e){e.preventDefault();dr.classList.add("over")})});
+["dragleave","drop"].forEach(function(t){dr.addEventListener(t,function(e){e.preventDefault();dr.classList.remove("over")})});
+dr.addEventListener("drop",function(e){var f=e.dataTransfer&&e.dataTransfer.files[0];handle(f)});
+drawLib();
+window.__test={analyze:analyze,get song(){return song},chordName:function(c){return chordName(c)}};
+</script>
+</body>
+</html>

@@ -142,7 +142,7 @@ h1.brand{display:flex;align-items:center;gap:10px}h1.brand img{border-radius:10p
    <b>☁️ גיבוי וסנכרון בענן</b>
    <p class="hint">חשבון נפרד ל"סידור נגנים", לא קשור ל"המשימות שלי". בפעם הראשונה לחץ "צור חשבון חדש" עם מייל וסיסמה (לפחות 6 תווים). אחר כך מתחברים איתם מכל מכשיר, וכל הנגנים והאירועים יופיעו שם.</p>
    <div id="loginIn"><label for="lEmail">מייל</label><input id="lEmail" type="email" dir="ltr" autocomplete="email"><label for="lPass">סיסמה</label><input id="lPass" type="password" dir="ltr" autocomplete="current-password">
-   <div class="row" style="margin-top:10px"><button type="button" class="pri" id="lGo">התחבר</button><button type="button" id="lNew">צור חשבון חדש</button><span id="lSt" class="hint" role="status"></span></div></div>
+   <div class="row" style="margin-top:10px"><button type="button" class="pri" id="lGo">התחבר</button><button type="button" id="lNew">צור חשבון חדש</button></div><div class="row"><button type="button" class="lnk" id="lReset">שכחתי סיסמה</button><span id="lSt" class="hint" role="status"></span></div></div>
    <div id="loginOut" hidden><p id="lWho" class="st-full"></p><p id="cloudSt" class="hint" role="status"></p><button type="button" class="sm" id="lOut">התנתק</button></div>
   </div>
   <div class="card">
@@ -720,6 +720,9 @@ $("lGo").onclick=function(){if(!fbOk){$("lSt").textContent="אין חיבור ל
  NAPP.auth().signInWithEmailAndPassword(em,pw).then(function(){$("lSt").textContent="";$("lPass").value="";toast("✓ מחובר");draw()}).catch(function(e){$("lSt").textContent=/password|credential/i.test(e&&e.code||"")?"מייל או סיסמה לא נכונים":"ההתחברות נכשלה. בדוק אינטרנט ונסה שוב"})};
 $("lNew").onclick=function(){if(!fbOk){$("lSt").textContent="אין חיבור לענן כרגע";return}var em=$("lEmail").value.trim(),pw=$("lPass").value;if(!em||!pw){$("lSt").textContent="רשום מייל וסיסמה לחשבון החדש";return}if(pw.length<6){$("lSt").textContent="הסיסמה צריכה לפחות 6 תווים";return}$("lSt").textContent="יוצר חשבון...";
  NAPP.auth().createUserWithEmailAndPassword(em,pw).then(function(){$("lSt").textContent="";$("lPass").value="";toast("✓ החשבון נוצר והנתונים עולים לענן");draw()}).catch(function(e){var c=e&&e.code||"";$("lSt").textContent=/email-already-in-use/.test(c)?"למייל הזה כבר יש חשבון. לחץ התחבר":/invalid-email/.test(c)?"המייל לא תקין":/weak-password/.test(c)?"סיסמה חלשה מדי":"יצירת החשבון נכשלה. נסה שוב"})};
+$("lReset").onclick=function(){if(!fbOk){$("lSt").textContent="אין חיבור לענן כרגע";return}var em=$("lEmail").value.trim();if(!em){$("lSt").textContent="רשום למעלה את המייל של החשבון, ואז לחץ שוב";$("lEmail").focus();return}$("lSt").textContent="שולח...";
+ try{NAPP.auth().languageCode="he"}catch(x){}
+ NAPP.auth().sendPasswordResetEmail(em).then(function(){$("lSt").textContent="✓ נשלח מייל לאיפוס סיסמה ל-"+em+". בדוק גם בספאם."}).catch(function(e){var c=e&&e.code||"";$("lSt").textContent=/user-not-found/.test(c)?"אין חשבון עם המייל הזה":/invalid-email/.test(c)?"המייל לא תקין":"השליחה נכשלה. נסה שוב"})};
 $("lOut").onclick=function(){NAPP.auth().signOut().then(function(){draw()})};
 $("oSave").onclick=function(){D.org.name=$("oName").value.trim();D.org.phone=$("oPhone").value.trim();D.org.sign=$("oSign").value.trim()||"בהצלחה ❤️";D.org.askConfirm=$("oAsk").checked;D.org.arrive=$("oArr").value.trim().replace(/^\(|\)$/g,"");save();$("oSt").textContent="✓ נשמר";draw()};
 $("bkOut").onclick=function(){var a=document.createElement("a");a.href=URL.createObjectURL(new Blob([JSON.stringify(D,null,1)],{type:"application/json"}));a.download="sidur-nagnim-"+iso(new Date())+".json";document.body.appendChild(a);a.click();setTimeout(function(){a.remove()},1000)};

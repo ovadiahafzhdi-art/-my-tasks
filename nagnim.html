@@ -432,11 +432,18 @@ function evForm(e){
  box.appendChild(c);fHall.focus()}
 $("addEv").onclick=function(){evForm(null)};
 
-function reqEditor(init){var r={};for(var k in init)r[k]=+init[k]||0;var w=el("div","");w.appendChild(el("b","","🎼 הרכב נדרש (כמה נגנים מכל סוג)"));w.style.marginTop="12px";
- var list=el("div","");w.appendChild(list);
- function draw(){list.innerHTML="";var cats=D.cats.slice();for(var k in r)if(cats.indexOf(k)<0&&k!==GEN)cats.push(k);cats.push(GEN);
-  cats.forEach(function(cat){var row=el("div","row stp");row.appendChild(el("span","sp",cat));var mi=el("button","sm","−");mi.type="button";mi.setAttribute("aria-label","פחות "+cat);var v=el("b","",r[cat]||0);v.style.minWidth="26px";v.style.textAlign="center";var pl=el("button","sm","+");pl.type="button";pl.setAttribute("aria-label","עוד "+cat);
-   mi.onclick=function(){r[cat]=Math.max(0,(r[cat]||0)-1);draw()};pl.onclick=function(){r[cat]=(r[cat]||0)+1;draw()};row.appendChild(mi);row.appendChild(v);row.appendChild(pl);if(r[cat])row.classList.add("on");list.appendChild(row)})}
+function reqEditor(init){var r={};for(var k in init)if(+init[k])r[k]=+init[k];var w=el("div","");w.appendChild(el("b","","🎼 הנגנים שצריך"));w.style.marginTop="12px";
+ var list=el("div",""),add=el("div","");w.appendChild(list);w.appendChild(add);var picking=false;
+ function allCats(){var cats=D.cats.slice();for(var k in r)if(cats.indexOf(k)<0&&k!==GEN)cats.push(k);cats.push(GEN);return cats}
+ function draw(){list.innerHTML="";add.innerHTML="";var shown=allCats().filter(function(c){return r[c]>0});
+  if(!shown.length)list.appendChild(el("p","hint","עוד לא נבחרו נגנים. לחץ \"+ הוסף נגן\"."));
+  shown.forEach(function(cat){var row=el("div","row stp on");row.appendChild(el("span","sp",cat));var mi=el("button","sm",r[cat]>1?"−":"🗑");mi.type="button";mi.setAttribute("aria-label",r[cat]>1?"פחות "+cat:"הסר "+cat);var v=el("b","",r[cat]);v.style.minWidth="26px";v.style.textAlign="center";var pl=el("button","sm","+");pl.type="button";pl.setAttribute("aria-label","עוד "+cat);
+   mi.onclick=function(){r[cat]=r[cat]-1;if(r[cat]<=0)delete r[cat];draw()};pl.onclick=function(){r[cat]=(r[cat]||0)+1;draw()};row.appendChild(mi);row.appendChild(v);row.appendChild(pl);list.appendChild(row)});
+  var rest=allCats().filter(function(c){return !(r[c]>0)});
+  if(!picking){var b=el("button","sm","+ הוסף נגן");b.type="button";b.style.marginTop="10px";b.onclick=function(){picking=true;draw()};add.appendChild(b);return}
+  add.appendChild(el("p","hint","בחר איזה נגן להוסיף:"));var cc=el("div","chips");
+  rest.forEach(function(cat){var c=el("button","chip",cat===GEN?"נגן (כלי לא מפורט)":cat);c.type="button";c.onclick=function(){r[cat]=1;picking=false;draw()};cc.appendChild(c)});
+  var x=el("button","lnk","ביטול");x.type="button";x.onclick=function(){picking=false;draw()};cc.appendChild(x);add.appendChild(cc)}
  draw();return{node:w,get:function(){var o={};for(var k in r)if(r[k])o[k]=r[k];return o}}}
 
 /* ---- קריאת הסכם מהמארגן הראשי ---- */

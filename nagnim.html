@@ -62,7 +62,7 @@ nav.tabs button[aria-current=page]{color:var(--accent)}
 .cal{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;margin:8px 0}
 .cw{text-align:center;color:var(--mute);font-size:13px;padding:4px 0}
 .cd{flex-direction:column;gap:2px;min-height:52px;padding:4px 2px;border-radius:10px;background:var(--surface);border:1px solid var(--line)}
-.cd .dn{font-size:16px;font-weight:700}.cd.today{border-color:var(--accent)}.cd[aria-pressed=true]{background:rgba(62,199,176,.2);border-color:var(--accent)}
+.cd .dn{font-size:16px;font-weight:700}.cd .hd{font-size:11px;color:var(--mute);line-height:1}.hm{display:block;font-size:14px;font-weight:600;color:var(--accent)}.cd.today{border-color:var(--accent)}.cd[aria-pressed=true]{background:rgba(62,199,176,.2);border-color:var(--accent)}
 .dots{display:flex;gap:3px;justify-content:center;flex-wrap:wrap}
 .dot{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--mute)}.dot.full{background:var(--ok)}.dot.miss{background:var(--bad)}.dot.open,.dot.none{background:#6f7fa0}.dot.wait{background:var(--warn)}
 .st-wait{color:var(--warn);font-weight:700;margin-top:6px}.cf-ok{border-color:var(--ok);color:var(--ink)}.cf-no{border-color:var(--bad);color:var(--bad);text-decoration:line-through}.cf-wait{border-color:var(--warn);color:var(--ink)}
@@ -91,11 +91,9 @@ h1.brand{display:flex;align-items:center;gap:10px}h1.brand img{border-radius:10p
  <h1 class="brand"><img src="nagnim-icon-192.png?v=2" alt="" width="40" height="40">סידור נגנים</h1>
  <p class="sub" id="orgLine"></p>
 
- <section id="v-week">
-  <div id="mosh"></div>
-  <div id="wAlert"></div>
-  <div class="wk"><button type="button" id="wPrev" aria-label="שבוע קודם">→</button><b id="wTitle"></b><button type="button" id="wNext" aria-label="שבוע הבא">←</button></div>
-  <div class="row" style="margin:8px 0"><button type="button" class="pri" id="addEv">+ אירוע</button><button type="button" id="pasteBtn">📋 הדבק לו״ז</button><button type="button" id="agrBtn">📄 הסכם</button><span class="sp"></span><button type="button" id="goSend">📤 שליחה לנגנים</button></div>
+ <section id="v-cal">
+  <div id="cAlert"></div>
+  <div class="row" style="margin:8px 0"><button type="button" class="pri" id="addEv">+ אירוע</button><button type="button" id="pasteBtn">📋 הדבק לו״ז</button><button type="button" id="agrBtn">📄 הסכם</button></div>
   <div class="card" id="pasteBox" hidden>
    <b>הדבק את הלו״ז כמו שאתה מקבל אותו</b>
    <p class="hint">למשל: "29 לנובמבר יום ראשון / אולמי אקסייט אור יהודה / בשעה 22:30 עלייה". כל אירוע בפסקה נפרדת.</p>
@@ -110,11 +108,6 @@ h1.brand{display:flex;align-items:center;gap:10px}h1.brand img{border-radius:10p
   </div>
   <div id="agrRes"></div>
   <div id="evForm"></div>
-  <div id="evList"></div>
- </section>
-
- <section id="v-cal" hidden>
-  <div id="cAlert"></div>
   <div class="wk"><button type="button" id="cPrev" aria-label="חודש קודם">→</button><b id="cTitle"></b><button type="button" id="cNext" aria-label="חודש הבא">←</button></div>
   <div class="cal" id="calGrid"></div>
   <div class="legend"><span><i class="dot full"></i>הרכב סגור</span><span><i class="dot wait"></i>ממתין לאישור</span><span><i class="dot miss"></i>חסרים נגנים</span><span><i class="dot open"></i>בלי הרכב מוגדר</span></div>
@@ -122,6 +115,8 @@ h1.brand{display:flex;align-items:center;gap:10px}h1.brand img{border-radius:10p
  </section>
 
  <section id="v-send" hidden>
+  <h2>🌙 מוצאי שבת · סידור השבוע</h2>
+  <div id="mosh"></div>
   <div class="wk"><button type="button" id="sPrev" aria-label="שבוע קודם">→</button><b id="sTitle"></b><button type="button" id="sNext" aria-label="שבוע הבא">←</button></div>
   <div id="sendTop"></div>
   <div class="card"><div class="row"><b id="sCountLbl">נשלח לנגנים</b><span class="sp"></span><span id="sCount"></span></div><div class="prog"><i id="sBar" style="width:0"></i></div></div>
@@ -169,12 +164,12 @@ h1.brand{display:flex;align-items:center;gap:10px}h1.brand img{border-radius:10p
    <div class="row" style="margin-top:8px"><button type="button" id="bkOut">⬇️ הורד גיבוי</button><button type="button" id="bkIn">⬆️ שחזר מגיבוי</button><input type="file" id="bkFile" accept=".json,application/json" hidden></div>
   </div>
  </section>
+<div hidden><b id="wTitle"></b><div id="wAlert"></div><div id="evList"></div><button id="wPrev"></button><button id="wNext"></button><button id="goSend"></button></div>
 </main>
 
 <nav class="tabs" aria-label="מסכים">
- <button type="button" data-v="week" aria-current="page"><span>📅</span>השבוע</button>
- <button type="button" data-v="cal"><span>🗓️</span>יומן</button>
- <button type="button" data-v="send"><span>📤</span>שליחה</button>
+ <button type="button" data-v="cal" aria-current="page"><span>🗓️</span>יומן</button>
+ <button type="button" data-v="send"><span>🌙</span>מוצאי שבת</button>
  <button type="button" data-v="mus"><span>🎻</span>נגנים</button>
  <button type="button" data-v="set"><span>⚙️</span>הגדרות</button>
 </nav>
@@ -216,11 +211,12 @@ function waUrl(phone,text){var p=phone?intlPhone(phone):"";return"https://api.wh
 function waze(e){return"https://waze.com/ul?q="+encodeURIComponent(e.hall||"")+"&navigate=yes"}
 
 /* ---- ניווט ---- */
-var view="week";
-function show(v){view=v;["week","cal","send","mus","set"].forEach(function(n){$("v-"+n).hidden=n!==v});
+var view="cal";
+function show(v){if(v==="week")v="cal";if(v==="send"&&view!=="send")wk=targetWeek();view=v;["cal","send","mus","set"].forEach(function(n){$("v-"+n).hidden=n!==v});
  document.querySelectorAll("nav.tabs button").forEach(function(b){if(b.dataset.v===v)b.setAttribute("aria-current","page");else b.removeAttribute("aria-current")});
  draw();window.scrollTo(0,0)}
 document.querySelectorAll("nav.tabs button").forEach(function(b){b.onclick=function(){show(b.dataset.v)}});
+function goDay(ds){selDay=ds;var d=fromIso(ds);cm=new Date(d.getFullYear(),d.getMonth(),1);wk=weekStart(d)}
 function moveWk(n){wk.setDate(wk.getDate()+7*n);draw()}
 $("wPrev").onclick=$("sPrev").onclick=function(){moveWk(-1)};
 $("wNext").onclick=$("sNext").onclick=function(){moveWk(1)};
@@ -229,7 +225,7 @@ $("cPrev").onclick=function(){cm.setMonth(cm.getMonth()-1);drawCal()};$("cNext")
 
 function draw(){
  $("orgLine").textContent=(D.org.name?"המארגן: "+D.org.name:"⚙️ כדאי להתחיל בהגדרות: שם וטלפון שלך")+(fbOk&&!fbUser?" · ☁️ לא מגובה – התחבר בהגדרות":"");
- if(view==="week")drawWeek();if(view==="cal")drawCal();if(view==="send")drawSend();if(view==="mus")drawMus();if(view==="set")drawSet()}
+ if(view==="cal")drawCal();if(view==="send")drawSend();if(view==="mus")drawMus();if(view==="set")drawSet()}
 
 /* ---- סטטוס שליחה לנגן ---- */
 function stKey(mid){return wkKey()+"|"+mid}
@@ -280,7 +276,7 @@ var openEv={};
 function evCard(e,redraw){
   var c=el("div","card ev"),stt=evState(e);c.setAttribute("data-ev",e.id);if(stt==="miss")c.classList.add("ev-miss");if(stt==="full")c.classList.add("ev-full");
   var top=el("div","row");top.appendChild(el("div","t sp",e.hall||"אולם לא צוין"));
-  var ed=el("button","sm","✎ ערוך");ed.type="button";ed.onclick=function(){show("week");wk=weekStart(fromIso(e.date));draw();evForm(e)};top.appendChild(ed);c.appendChild(top);
+  var ed=el("button","sm","✎ ערוך");ed.type="button";ed.onclick=function(){goDay(e.date);show("cal");evForm(e);$("evForm").scrollIntoView({behavior:"smooth",block:"start"})};top.appendChild(ed);c.appendChild(top);
   var l=el("div","l");l.appendChild(document.createTextNode("שעה: "));l.appendChild(el("b","",e.time?(e.approx?"בערך ":"")+e.time:"תעודכן"));if(e.duration)l.appendChild(document.createTextNode(" · "+e.duration));if(e.type){l.appendChild(document.createTextNode(" · "+e.type))}c.appendChild(l);
   if(e.note)c.appendChild(el("div","l",e.note));
   var sr=el("div","row snd");sr.appendChild(el("span","l","🔊 הגברה:"));
@@ -371,7 +367,7 @@ function drawAlerts(box){box.innerHTML="";
   var when=d===0?"היום":d===1?"מחר":d<=ALERT_DAYS?"בעוד "+d+" ימים":"";
   b.appendChild(el("div","olt",(when?when+" · ":"")+"יום "+DAYS[dd.getDay()]+" "+dm(e.date)+" · "+(e.hall||"")));
   b.appendChild(el("div","old",(e.musicians||[]).length||reqTotal(e)?gapText(e)||"אין נגנים סגורים":"אין נגנים סגורים · לא הוגדר הרכב"));
-  b.onclick=function(){openEv[e.id]=true;wk=weekStart(fromIso(e.date));show("week");setTimeout(function(){var n=document.querySelector('[data-ev="'+e.id+'"]');if(n)n.scrollIntoView({behavior:"smooth",block:"start"})},50)};c.appendChild(b)});
+  b.onclick=function(){openEv[e.id]=true;goDay(e.date);show("cal");setTimeout(function(){var n=document.querySelector('#calDay [data-ev="'+e.id+'"]');if(n)n.scrollIntoView({behavior:"smooth",block:"start"})},50)};c.appendChild(b)});
  box.appendChild(c)}
 function gapText(e){var a=missing(e),b=waiting(e),o=[];if(a.length)o.push("חסר: "+missText(a));if(b.length)o.push("ממתין לאישור: "+missText(b));return o.join(" · ")}
 function moshCheck(){if(!isMosh())return;var tw=targetWeek();if(!weekEventsOf(tw).length)return;var k="nag-mosh-"+iso(tw);try{if(localStorage.getItem(k))return;localStorage.setItem(k,"1")}catch(x){}wk=tw;show("send");toast("🌙 שבוע טוב! הנה סידור השבוע – לחץ \"שלח לכל הנגנים\"")}
@@ -391,25 +387,31 @@ function remindIcs(e){
  if(/iPhone|iPad/i.test(navigator.userAgent)){location.href="data:text/calendar;charset=utf-8,"+encodeURIComponent(ics);return}
  var a=document.createElement("a");a.href=URL.createObjectURL(new Blob([ics],{type:"text/calendar"}));a.download="nagnim-"+e.date+".ics";document.body.appendChild(a);a.click();setTimeout(function(){a.remove()},1500)}
 
+/* ---- תאריך עברי ---- */
+function gem(n){var L=[[400,"ת"],[300,"ש"],[200,"ר"],[100,"ק"],[90,"צ"],[80,"פ"],[70,"ע"],[60,"ס"],[50,"נ"],[40,"מ"],[30,"ל"],[20,"כ"],[10,"י"],[9,"ט"],[8,"ח"],[7,"ז"],[6,"ו"],[5,"ה"],[4,"ד"],[3,"ג"],[2,"ב"],[1,"א"]],o="";n=n%1000;
+ while(n>0){if(n===15){o+="טו";break}if(n===16){o+="טז";break}for(var i=0;i<L.length;i++)if(n>=L[i][0]){o+=L[i][1];n-=L[i][0];break}}
+ return o.length>1?o.slice(0,-1)+"״"+o.slice(-1):o+"׳"}
+var HEBN=null,HEBM=null;try{HEBN=new Intl.DateTimeFormat("en-u-ca-hebrew",{day:"numeric",year:"numeric"});HEBM=new Intl.DateTimeFormat("he-u-ca-hebrew",{month:"long"})}catch(x){}
+function heb(d){if(!HEBN)return null;try{var p={};HEBN.formatToParts(d).forEach(function(x){p[x.type]=x.value});return{d:gem(+p.day),m:HEBM.format(d).replace(/^ב/,""),y:gem(+String(p.year).replace(/\D/g,""))}}catch(x){return null}}
 /* ---- יומן חודשי ---- */
 var cm=new Date();cm=new Date(cm.getFullYear(),cm.getMonth(),1);var selDay=iso(new Date());
 function drawCal(){
- drawAlerts($("cAlert"));
- $("cTitle").textContent=MONTHS[cm.getMonth()]+" "+cm.getFullYear();
+ drawNewBanner();drawAlerts($("cAlert"));
+ var h1=heb(cm),h2=heb(new Date(cm.getFullYear(),cm.getMonth()+1,0));$("cTitle").textContent=MONTHS[cm.getMonth()]+" "+cm.getFullYear();if(h1){var hs=el("span","hm",h1.m===h2.m?h1.m+" "+h1.y:h1.m+"–"+h2.m+" "+h2.y);$("cTitle").appendChild(hs)}
  var g=$("calGrid");g.innerHTML="";
  ["א׳","ב׳","ג׳","ד׳","ה׳","ו׳","ש׳"].forEach(function(d,i){var c=el("div","cw",d);c.setAttribute("aria-label","יום "+DAYS[i]);g.appendChild(c)});
  var first=new Date(cm),y=cm.getFullYear(),mo=cm.getMonth(),n=new Date(y,mo+1,0).getDate(),today=iso(new Date());
  for(var i=0;i<first.getDay();i++)g.appendChild(el("div",""));
  for(var dd=1;dd<=n;dd++){(function(dd){var ds=iso(new Date(y,mo,dd)),evs=D.events.filter(function(e){return e.date===ds}),b=el("button","cd");b.type="button";
-  b.appendChild(el("span","dn",dd));
+  b.appendChild(el("span","dn",dd));var hd0=heb(new Date(y,mo,dd));if(hd0)b.appendChild(el("span","hd",hd0.d));
   if(evs.length){var dots=el("span","dots");evs.forEach(function(e){dots.appendChild(el("i","dot "+evState(e)))});b.appendChild(dots)}
   var lab=dd+" ב"+MONTHS[mo]+(evs.length?", "+evs.length+" אירועים":"");var ms=evs.filter(function(e){return evState(e)==="miss"}).length;if(ms)lab+=", חסרים נגנים";b.setAttribute("aria-label",lab);
   if(ds===today)b.classList.add("today");if(ds===selDay)b.setAttribute("aria-pressed","true");
-  b.onclick=function(){selDay=ds;drawCal()};g.appendChild(b)})(dd)}
+  b.onclick=function(){goDay(ds);drawCal()};g.appendChild(b)})(dd)}
  var box=$("calDay");box.innerHTML="";var d0=fromIso(selDay);
- box.appendChild(el("div","day","יום "+DAYS[d0.getDay()]+" · "+dm(selDay)));
+ var hh=heb(d0);box.appendChild(el("div","day","יום "+DAYS[d0.getDay()]+" · "+dm(selDay)+(hh?" · "+hh.d+" ב"+hh.m:"")));
  var evs=D.events.filter(function(e){return e.date===selDay}).sort(function(a,b){return(a.time||"99").localeCompare(b.time||"99")});
- if(!evs.length){box.appendChild(el("div","empty","אין אירועים ביום הזה."));var ad=el("button","pri","+ אירוע ביום הזה");ad.type="button";ad.onclick=function(){wk=weekStart(d0);show("week");evForm({date:selDay,time:"",hall:"",_new:true})};box.appendChild(ad);return}
+ if(!evs.length){box.appendChild(el("div","empty","אין אירועים ביום הזה."));var ad=el("button","pri","+ אירוע ביום הזה");ad.type="button";ad.onclick=function(){wk=weekStart(d0);evForm({date:selDay,time:"",hall:"",_new:true})};box.appendChild(ad);return}
  evs.forEach(function(e){box.appendChild(evCard(e,drawCal))})}
 
 
@@ -429,7 +431,7 @@ function evForm(e){
  sv.onclick=function(){if(!fDate.value){toast("צריך תאריך");fDate.focus();return}if(!fHall.value.trim()){toast("צריך אולם");fHall.focus();return}
   e.date=fDate.value;e.time=fTime.value;e.hall=fHall.value.trim();e.type=fType.value.trim();e.note=fNote.value.trim();e.client=fCl.value.trim();e.clientPhone=fClP.value.trim();e.contact=fCo.value.trim();e.contactPhone=fCoP.value.trim();e.required=reqW.get();
   if(isNew){e.id=uid();e.musicians=D.musicians.filter(function(m){return m.fixed}).map(function(m){return m.id});D.events.push(e)}
-  save();box.innerHTML="";wk=weekStart(fromIso(e.date));draw();toast(isNew?"✓ האירוע נוסף":"✓ נשמר")};
+  save();box.innerHTML="";goDay(e.date);draw();toast(isNew?"✓ האירוע נוסף":"✓ נשמר")};
  box.appendChild(c);fHall.focus()}
 $("addEv").onclick=function(){evForm(null)};
 
@@ -523,7 +525,7 @@ $("agrGo").onclick=function(){var txt=$("agrIn").value;if(!txt.trim()){toast("ה
   var req=rq.get(),hall=fHall.value.trim(),ex=D.events.filter(function(o){return o.date===fDate.value&&hall&&o.hall===hall})[0],e=ex||{id:uid(),musicians:D.musicians.filter(function(m){return m.fixed}).map(function(m){return m.id})};
   e.date=fDate.value;e.time=fTime.value||e.time||"";e.approx=a.approx&&fTime.value===a.time;e.hall=hall||e.hall||"";e.type=fType.value.trim()||e.type||"";e.client=fCl.value.trim()||e.client||"";e.price=fPr.value.trim();e.duration=a.duration||e.duration||"";e.required=req;if(a.sound)e.sound=a.sound;e.agreement=txt.slice(0,4000);
   for(var k in req)if(k!==GEN&&D.cats.indexOf(k)<0)D.cats.push(k);
-  if(!ex)D.events.push(e);save();$("agrBox").hidden=true;$("agrIn").value="";openEv[e.id]=true;wk=weekStart(fromIso(e.date));lastNew=e.id;draw();window.scrollTo(0,0)};
+  if(!ex)D.events.push(e);save();$("agrBox").hidden=true;$("agrIn").value="";openEv[e.id]=true;goDay(e.date);lastNew=e.id;draw();window.scrollTo(0,0)};
  box.appendChild(c);c.scrollIntoView({behavior:"smooth",block:"start"})};
 var lastNew=null;
 function drawNewBanner(){var box=$("agrRes");if(!lastNew){return}var e=D.events.filter(function(o){return o.id===lastNew})[0];box.innerHTML="";if(!e){lastNew=null;return}
@@ -623,7 +625,7 @@ function wz4(body,nav){
  var lb=el("label","");lb.style.cssText="display:flex;gap:8px;align-items:center;color:var(--ink);margin-top:14px";var cb=document.createElement("input");cb.type="checkbox";cb.checked=true;cb.style.cssText="width:22px;height:22px;flex:none";lb.appendChild(cb);lb.appendChild(document.createTextNode("📅 להוסיף גם ליומן בטלפון"));body.appendChild(lb);
  body.appendChild(el("p","hint","האירוע נשמר גם במסך 🗓️ יומן של האפליקציה. אחרי השמירה האשף ייסגר."));
  wzBtn(nav,"→ חזור","",function(){wzGo(3)});
- wzBtn(nav,"✓ שמור וסגור","pri",function(){var id=e.id;e.done=true;save();if(cb.checked)evIcs(e);wzClose();openEv[id]=false;wk=weekStart(fromIso(e.date));show("week");toast("✓ האירוע נשמר"+(miss.length?" · עוד חסר: "+missText(miss):" · ההרכב סגור"))})}
+ wzBtn(nav,"✓ שמור וסגור","pri",function(){var id=e.id;e.done=true;save();if(cb.checked)evIcs(e);wzClose();openEv[id]=false;show("cal");toast("✓ האירוע נשמר"+(miss.length?" · עוד חסר: "+missText(miss):" · ההרכב סגור"))})}
 
 /* אירוע ליומן בטלפון (.ics) */
 function evIcs(e){
@@ -673,7 +675,7 @@ $("pasteGo").onclick=function(){
   var dup=D.events.filter(function(o){return o.date===e.date&&o.hall===e.hall})[0];
   if(dup){dup.time=e.time||dup.time;if(e.note)dup.note=e.note}else{e.id=uid();e.musicians=fixed.slice();D.events.push(e);add++}
   if(!first||e.date<first)first=e.date});
- save();if(first)wk=weekStart(fromIso(first));
+ save();if(first)goDay(first);
  $("pasteBox").hidden=!!add;$("pasteIn").value=add?"":$("pasteIn").value;draw();
  $("pasteSt").textContent=add?"":"לא זיהיתי אירועים. בדוק שיש תאריך בכל פסקה.";
  if(add)toast("✓ נוספו "+add+" אירועים"+(skip?" ("+skip+" לא זוהו)":""))};
@@ -792,12 +794,13 @@ function drawSendTop(act){var box=$("sendTop");box.innerHTML="";var evs=weekEven
  box.appendChild(c)}
 
 function drawSend(){
+ drawMosh();
  $("sTitle").textContent=wkTitle();var box=$("sendList");box.innerHTML="";
  var act=D.musicians.filter(function(m){return myEvs(m).length});
  drawSendTop(act);$("sCountLbl").textContent=askOn()?"אישרו קבלה":"נשלח לנגנים";
  var ok=act.filter(function(m){var st=status(m.id);return askOn()?st==="ok":(st==="ok"||st==="sent")}).length;$("sCount").textContent=ok+" מתוך "+act.length;$("sBar").style.width=(act.length?ok/act.length*100:0)+"%";
  if(askOn()&&!fbUser)box.appendChild(el("div","card hint",fbOk?"🔐 כדי שהנגנים יאשרו דיגיטלית בקישור ויסומנו אצלך אוטומטית, התחבר בהגדרות ⚙️.":"⚠️ אין חיבור לענן כרגע. ההודעות יישלחו עם קישור אישור בווצאפ במקום אישור דיגיטלי."));
- if(!act.length){box.appendChild(el("div","empty",D.musicians.length?"אף נגן לא משובץ השבוע. שבץ נגנים במסך 📅 השבוע.":"עוד אין נגנים. הוסף אותם במסך 🎻 נגנים."));return}
+ if(!act.length){box.appendChild(el("div","empty",D.musicians.length?"אף נגן לא משובץ השבוע. שבץ נגנים במסך 🗓️ יומן.":"עוד אין נגנים. הוסף אותם במסך 🎻 נגנים."));return}
  act.forEach(function(m){
   var c=el("div","card"),hd=el("div","mus");var t=el("div","sp");t.appendChild(el("div","nm",m.name));t.appendChild(el("div","in",(m.inst||"")+(m.inst?" · ":"")+myEvs(m).length+" אירועים"));hd.appendChild(t);hd.appendChild(badge(m.id));c.appendChild(hd);
   var dl=el("div","chips");myEvs(m).forEach(function(e){var st=confOf(e,m.id);dl.appendChild(el("span","chip cf-"+st,({ok:"✅",wait:"⏳",no:"❌"})[st]+" "+dm(e.date)+" "+(e.hall||"").split(" ").slice(0,2).join(" ")))});c.appendChild(dl);

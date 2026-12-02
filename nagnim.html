@@ -268,8 +268,9 @@ function daysTo(date){var t=new Date();t=new Date(t.getFullYear(),t.getMonth(),t
 var ALERT_DAYS=10;
 
 function drawWeek(){
- drawNewBanner();drawMosh();$("wTitle").textContent=wkTitle();drawAlerts($("wAlert"));var box=$("evList");box.innerHTML="";var evs=weekEvents();
- if(!evs.length){box.appendChild(el("div","empty","אין אירועים בשבוע הזה. לחץ \"+ אירוע\", \"📋 הדבק לו״ז\" או \"📄 הסכם\"."));return}
+ drawNewBanner();drawMosh();$("wTitle").textContent=wkTitle();drawAlerts($("wAlert"));var box=$("evList");box.innerHTML="";var all=weekEvents(),evs=all.filter(function(e){return !e.done}),dn=all.length-evs.length;
+ if(dn){var lk=el("button","alrow","✓ "+(dn===1?"אירוע אחד נשמר":dn+" אירועים נשמרו")+" השבוע · לצפייה ביומן ←");lk.type="button";lk.onclick=function(){var f=all.filter(function(e){return e.done})[0];selDay=f.date;cm=new Date(fromIso(f.date).getFullYear(),fromIso(f.date).getMonth(),1);show("cal")};box.appendChild(lk)}
+ if(!evs.length){if(dn)return;box.appendChild(el("div","empty","אין אירועים בשבוע הזה. לחץ \"+ אירוע\", \"📋 הדבק לו״ז\" או \"📄 הסכם\"."));return}
  var last="";
  evs.forEach(function(e){
   if(e.date!==last){last=e.date;var d=fromIso(e.date);box.appendChild(el("div","day","יום "+DAYS[d.getDay()]+" · "+dm(e.date)))}
@@ -622,7 +623,7 @@ function wz4(body,nav){
  var lb=el("label","");lb.style.cssText="display:flex;gap:8px;align-items:center;color:var(--ink);margin-top:14px";var cb=document.createElement("input");cb.type="checkbox";cb.checked=true;cb.style.cssText="width:22px;height:22px;flex:none";lb.appendChild(cb);lb.appendChild(document.createTextNode("📅 להוסיף גם ליומן בטלפון"));body.appendChild(lb);
  body.appendChild(el("p","hint","האירוע נשמר גם במסך 🗓️ יומן של האפליקציה. אחרי השמירה האשף ייסגר."));
  wzBtn(nav,"→ חזור","",function(){wzGo(3)});
- wzBtn(nav,"✓ שמור וסגור","pri",function(){var id=e.id;save();if(cb.checked)evIcs(e);wzClose();openEv[id]=false;wk=weekStart(fromIso(e.date));show("week");toast("✓ האירוע נשמר"+(miss.length?" · עוד חסר: "+missText(miss):" · ההרכב סגור"))})}
+ wzBtn(nav,"✓ שמור וסגור","pri",function(){var id=e.id;e.done=true;save();if(cb.checked)evIcs(e);wzClose();openEv[id]=false;wk=weekStart(fromIso(e.date));show("week");toast("✓ האירוע נשמר"+(miss.length?" · עוד חסר: "+missText(miss):" · ההרכב סגור"))})}
 
 /* אירוע ליומן בטלפון (.ics) */
 function evIcs(e){

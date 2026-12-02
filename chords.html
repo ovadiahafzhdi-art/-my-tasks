@@ -57,6 +57,7 @@ input[type=range]{width:100%;accent-color:var(--accent)}
 .x{background:none;border:0;color:var(--mute);font-size:20px;min-height:36px}
 .toast{position:fixed;bottom:110px;left:50%;transform:translateX(-50%);background:var(--surface2);border:1px solid var(--accent);padding:10px 16px;border-radius:12px;z-index:60;font-size:15px}
 .empty{color:var(--mute);text-align:center;padding:14px}
+#recBtn.on{background:#e5484d;color:#fff}
 </style>
 </head>
 <body>
@@ -68,8 +69,12 @@ input[type=range]{width:100%;accent-color:var(--accent)}
   <span style="font-size:34px">🎵</span>
   <b>בחר שיר</b>
   <span class="hint">MP3, M4A, WAV... אפשר גם לגרור לכאן קובץ</span>
-  <input type="file" id="file" accept="audio/*,.mp3,.m4a,.wav,.aac,.ogg,.flac" hidden>
+  <input type="file" id="file" accept="audio/*,video/*,.mp3,.m4a,.wav,.aac,.ogg,.flac,.mp4,.mov" hidden>
  </label>
+ <div class="card rec" id="recCard">
+  <div class="row"><button type="button" class="pri" id="recBtn">🎙️ הקלט שיר מיוטיוב</button><span class="sp"></span><b id="recT" class="big" style="font-size:22px" hidden>0:00</b></div>
+  <p class="hint" id="recH">מנגנים את השיר ביוטיוב ממחשב, טלוויזיה או רמקול, ולוחצים כאן. הטלפון מקשיב, וכשעוצרים, האקורדים מופיעים. עדיף להקליט את כל השיר, בשקט מסביב.</p>
+ </div>
 
  <div class="card" id="work" hidden>
   <b id="workT">מנתח...</b>
@@ -307,7 +312,7 @@ function drawLib(){var L=lib(),box=$("lib");box.innerHTML="";if(!L.length){box.a
   r.appendChild(b);r.appendChild(el("span","hint",(s.key?nm(s.key.root)+(s.key.minor?"m":""):"")+" · "+s.bpm+" BPM"));
   var x=el("button","x","×");x.type="button";x.setAttribute("aria-label","מחק את "+s.name);x.onclick=function(){if(!confirm("למחוק את "+s.name+"?"))return;localStorage.setItem("chords-lib",JSON.stringify(lib().filter(function(o){return o.id!==s.id})));drawLib()};r.appendChild(x);box.appendChild(r)})}
 var cur=null;
-async function handle(file){if(!file)return;if(!/^audio\//.test(file.type)&&!/\.(mp3|m4a|wav|aac|ogg|flac|mp4)$/i.test(file.name)){toast("זה לא נראה כמו קובץ שמע");return}
+async function handle(file){if(!file)return;if(!/^(audio|video)\//.test(file.type)&&!/\.(mp3|m4a|wav|aac|ogg|flac|mp4|mov|webm)$/i.test(file.name)){toast("זה לא נראה כמו קובץ שמע");return}
  $("work").hidden=false;$("res").hidden=true;$("workT").textContent="מנתח את \""+file.name+"\"";prog(0,"");
  if(objURL)URL.revokeObjectURL(objURL);objURL=URL.createObjectURL(file);aud.src=objURL;
  try{
@@ -322,6 +327,21 @@ var dr=$("drop");dr.addEventListener("keydown",function(e){if(e.key==="Enter"||e
 ["dragenter","dragover"].forEach(function(t){dr.addEventListener(t,function(e){e.preventDefault();dr.classList.add("over")})});
 ["dragleave","drop"].forEach(function(t){dr.addEventListener(t,function(e){e.preventDefault();dr.classList.remove("over")})});
 dr.addEventListener("drop",function(e){var f=e.dataTransfer&&e.dataTransfer.files[0];handle(f)});
+/* ---- הקלטה מהמיקרופון (ליוטיוב, רדיו, הופעה) ---- */
+var rec=null,recChunks=[],recStart=0,recTimer=null,recStream=null;
+$("recBtn").onclick=async function(){
+ if(rec&&rec.state==="recording"){rec.stop();return}
+ if(!navigator.mediaDevices||!window.MediaRecorder){toast("הדפדפן הזה לא תומך בהקלטה");return}
+ try{recStream=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:false,noiseSuppression:false,autoGainControl:false}})}catch(e){toast("צריך לאשר גישה למיקרופון");return}
+ var mt=["audio/mp4","audio/webm;codecs=opus","audio/webm"].filter(function(t){return MediaRecorder.isTypeSupported&&MediaRecorder.isTypeSupported(t)})[0];
+ rec=new MediaRecorder(recStream,mt?{mimeType:mt}:undefined);recChunks=[];
+ rec.ondataavailable=function(e){if(e.data&&e.data.size)recChunks.push(e.data)};
+ rec.onstop=function(){clearInterval(recTimer);recStream.getTracks().forEach(function(t){t.stop()});$("recBtn").textContent="🎙️ הקלט שיר מיוטיוב";$("recBtn").classList.remove("on");$("recT").hidden=true;
+  var secs=(Date.now()-recStart)/1000;if(secs<8){toast("ההקלטה קצרה מדי. הקלט לפחות 20 שניות");return}
+  var type=rec.mimeType||mt||"audio/webm",ext=/mp4/.test(type)?"m4a":"webm",name=prompt("שם לשיר:","הקלטה "+new Date().toLocaleDateString("he-IL"))||"הקלטה";
+  handle(new File([new Blob(recChunks,{type:type})],name+"."+ext,{type:type}))};
+ rec.start(1000);recStart=Date.now();$("recBtn").textContent="⏹ עצור וזהה אקורדים";$("recBtn").classList.add("on");$("recT").hidden=false;$("recT").textContent="0:00";
+ recTimer=setInterval(function(){$("recT").textContent=fmt((Date.now()-recStart)/1000)},500)};
 drawLib();
 window.__test={analyze:analyze,get song(){return song},chordName:function(c){return chordName(c)}};
 </script>

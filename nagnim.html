@@ -169,7 +169,7 @@ h1.brand{display:flex;align-items:center;gap:10px}h1.brand img{border-radius:10p
    <b>גיבוי לקובץ</b>
    <p class="hint">בנוסף לענן, אפשר להוריד עותק לקובץ.</p>
    <div class="row" style="margin-top:8px"><button type="button" id="bkOut">⬇️ הורד גיבוי</button><button type="button" id="bkIn">⬆️ שחזר מגיבוי</button><input type="file" id="bkFile" accept=".json,application/json" hidden></div>
-   <p class="hint" style="text-align:center;margin-top:14px">גרסה: 10.12 · 18:35</p>
+   <p class="hint" style="text-align:center;margin-top:14px">גרסה: 10.12 · 18:45</p>
   </div>
  </section>
 <div hidden><b id="wTitle"></b><div id="wAlert"></div><div id="evList"></div><button id="wPrev"></button><button id="wNext"></button><button id="goSend"></button></div>
@@ -434,6 +434,7 @@ function heb(d){if(!HEBN)return null;try{var p={};HEBN.formatToParts(d).forEach(
 /* ---- יומן חודשי ---- */
 var cm=new Date();cm=new Date(cm.getFullYear(),cm.getMonth(),1);var selDay=iso(new Date());
 function drawCal(){
+ var y0=window.scrollY,dh=document.body.style.minHeight;document.body.style.minHeight=document.body.scrollHeight+"px";
  drawNewBanner();drawAlerts($("cAlert"));
  var h1=heb(cm),h2=heb(new Date(cm.getFullYear(),cm.getMonth()+1,0));$("cTitle").textContent=MONTHS[cm.getMonth()]+" "+cm.getFullYear();if(h1){var hs=el("span","hm",h1.m===h2.m?h1.m+" "+h1.y:h1.m+"–"+h2.m+" "+h2.y);$("cTitle").appendChild(hs)}
  var g=$("calGrid");g.innerHTML="";
@@ -449,8 +450,7 @@ function drawCal(){
  var box=$("calDay");box.innerHTML="";var d0=fromIso(selDay);
  var hh=heb(d0);box.appendChild(el("div","day","יום "+DAYS[d0.getDay()]+" · "+dm(selDay)+(hh?" · "+hh.d+" ב"+hh.m:"")));
  var evs=D.events.filter(function(e){return e.date===selDay}).sort(function(a,b){return(a.time||"99").localeCompare(b.time||"99")});
- if(!evs.length){box.appendChild(el("div","empty","אין אירועים ביום הזה."));var ad=el("button","pri","+ אירוע ביום הזה");ad.type="button";ad.onclick=function(){wk=weekStart(d0);evForm({date:selDay,time:"",hall:"",_new:true})};box.appendChild(ad);return}
- var y0=window.scrollY;
+ if(!evs.length){document.body.style.minHeight=dh;box.appendChild(el("div","empty","אין אירועים ביום הזה."));var ad=el("button","pri","+ אירוע ביום הזה");ad.type="button";ad.onclick=function(){wk=weekStart(d0);evForm({date:selDay,time:"",hall:"",_new:true})};box.appendChild(ad);return}
  evs.forEach(function(e){var st=evState(e),ms=missing(e),op=calOpen[e.id]||evs.length===1&&calOpen[e.id]!==false;
   var hb=el("button","evrow st-"+st);hb.type="button";hb.setAttribute("aria-expanded",op);
   var t=el("div","sp");t.appendChild(el("div","t",(e.time?"🕘 "+e.time+" · ":"")+(e.hall||"אולם לא צוין")));
@@ -458,7 +458,7 @@ function drawCal(){
   hb.appendChild(el("span","chev",op?"▲":"▼"));
   hb.onclick=function(){calOpen[e.id]=!op;if(op)delete editEv[e.id];drawCal()};box.appendChild(hb);
   if(op)box.appendChild(evCard(e,drawCal))});
- window.scrollTo(0,y0)}
+ window.scrollTo(0,y0);document.body.style.minHeight=dh}
 
 
 function fld(g,lbl,val,type,wide){var w=el("div","");if(wide)w.style.gridColumn="1 / -1";var id="f"+uid(),l=el("label","",lbl);l.htmlFor=id;var i=document.createElement("input");i.id=id;i.type=type||"text";i.value=val||"";if(type==="tel"){i.dir="ltr";i.inputMode="tel"}w.appendChild(l);w.appendChild(i);g.appendChild(w);return i}

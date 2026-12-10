@@ -168,6 +168,7 @@ h1.brand{display:flex;align-items:center;gap:10px}h1.brand img{border-radius:10p
    <b>גיבוי לקובץ</b>
    <p class="hint">בנוסף לענן, אפשר להוריד עותק לקובץ.</p>
    <div class="row" style="margin-top:8px"><button type="button" id="bkOut">⬇️ הורד גיבוי</button><button type="button" id="bkIn">⬆️ שחזר מגיבוי</button><input type="file" id="bkFile" accept=".json,application/json" hidden></div>
+   <p class="hint" style="text-align:center;margin-top:14px">גרסה: 10.12 · 18:00</p>
   </div>
  </section>
 <div hidden><b id="wTitle"></b><div id="wAlert"></div><div id="evList"></div><button id="wPrev"></button><button id="wNext"></button><button id="goSend"></button></div>
@@ -240,7 +241,7 @@ function draw(){
 
 /* ---- סטטוס שליחה לנגן ---- */
 function stKey(mid){return wkKey()+"|"+mid}
-function sig(mid){return JSON.stringify(weekEvents().filter(function(e){return(e.musicians||[]).indexOf(mid)>=0}).map(function(e){return[e.date,e.time,e.hall,e.note,e.type,(e.mtime||{})[mid]||"",(e.mnote||{})[mid]||""]}))}
+function sig(mid){return JSON.stringify(weekEvents().filter(function(e){return(e.musicians||[]).indexOf(mid)>=0}).map(function(e){return[e.date,e.time,e.hall,e.note,e.type,(e.mtime||{})[mid]||"",(e.mnote||{})[mid]||"",e.tUp||"",e.tMus||""]}))}
 function status(mid){var s=D.sent[stKey(mid)];if(!s)return"new";if(s.sig!==sig(mid))return"upd";if(s.answered&&s.no)return"part";return s.ok?"ok":"sent"}
 var ST={new:["b-new","טרם נשלח"],sent:["b-sent","נשלח · ממתין לאישור"],ok:["b-ok","✓ אישר"],part:["b-upd","❗ לא יכול לחלק מהתאריכים"],upd:["b-upd","⚠ יש שינוי – שלח עדכון"]};
 function badge(mid){var s=ST[status(mid)];return el("span","badge "+s[0],s[1])}
@@ -359,21 +360,29 @@ var openAsk={};
 
 /* ---- שליחת אירוע שנסגר לכל נגן ---- */
 function evKey(e,mid){return"ev|"+e.id+"|"+mid}
+function timesBox(e,after){var w=el("div","");w.style.marginTop="8px";var g=el("div","grid2");
+ function f(lbl,val,ph){var d=el("div",""),l=el("label","",lbl),i=document.createElement("input");i.type="time";i.id="tm"+uid();l.htmlFor=i.id;i.value=val||"";d.appendChild(l);d.appendChild(i);g.appendChild(d);return i}
+ var a=f("🕘 שעת עלייה",e.time),b=f("🎹 השעה שלי (באלאנס?)",e.tUp||e.time),c=f("🎻 שעה לשאר הנגנים",e.tMus||musDef(e));w.appendChild(g);
+ w.appendChild(el("p","hint","ברירת מחדל: אתה מקבל את שעת העלייה, ושאר הנגנים "+early()+" דקות לפני. כשיש באלאנס, שנה כאן."));
+ a.onchange=function(){e.time=a.value;if(!e.tUp)b.value=e.time;if(!e.tMus)c.value=musDef(e);save();if(after)after()};
+ b.onchange=function(){if(b.value&&b.value!==e.time)e.tUp=b.value;else delete e.tUp;save();if(after)after()};
+ c.onchange=function(){if(c.value&&c.value!==musDef(e))e.tMus=c.value;else delete e.tMus;save();if(after)after()};
+ return w}
 function evSendPanel(e,box,redraw){box.innerHTML="";var w=el("div","card");w.style.background="#0e1626";
  var ms=(e.musicians||[]).map(mus).filter(Boolean);
- w.appendChild(el("b","","מה כל נגן יקבל"));
- w.appendChild(el("p","hint",(isNaN(tmin(e.time))||!e.time?"":"עלייה "+e.time+" · ")+"מי שמקבל שעת עלייה מקבל אותה, ושאר הנגנים מקבלים "+early()+" דקות לפני. אפשר לשנות לכל נגן שעה ולהוסיף לו הערה."));
+ w.appendChild(el("b","","מה כל נגן יקבל"));w.appendChild(timesBox(e,function(){evSendPanel(e,box,redraw)}));
+ w.appendChild(el("p","hint","אפשר גם לשנות שעה לנגן מסוים ולהוסיף לו הערה."));
  if(askOn()&&!fbUser)w.appendChild(el("p","hint","🔐 כדי שהאישור יסומן אוטומטית, התחבר בהגדרות. בלי חיבור, הנגן יאשר בהודעת ווצאפ אליך."));
  ms.forEach(function(m){var k=evKey(e,m.id),s0=D.sent[k],st=confOf(e,m.id),c=el("div","");c.style.cssText="border-top:1px solid var(--line);padding-top:10px;margin-top:10px";
   var r=el("div","row");r.appendChild(el("span","sp",({ok:"✅",wait:"⏳",no:"❌"})[st]+" "+m.name+(m.inst?" · "+m.inst:"")+(s0?(s0.sig!==evSig([e])?" · יש שינוי":s0.answered||st==="ok"?"":" · נשלח"):"")));
   var b=el("button","wa sm",s0?(s0.sig!==evSig([e])?"🔁 עדכון":"↻ שוב"):(m.sms?"💬 שלח SMS":"🟢 שלח"));b.type="button";
   b.onclick=function(){if(!m.phone){toast("אין טלפון ל"+m.name+". אפשר לסמן ידנית בלחיצה על השם שלו.");return}if(b.getAttribute("aria-disabled"))return;sendTo(m,b,[e],k,function(){evSendPanel(e,box,redraw)})};
-  r.appendChild(b);c.appendChild(r);
+  r.appendChild(b);if(s0){var un=el("button","lnk","↩ לא נשלח");un.type="button";un.onclick=function(){delete D.sent[k];save();evSendPanel(e,box,redraw)};r.appendChild(un)}c.appendChild(r);
   var g=el("div","grid2");g.style.marginTop="6px";
   var tw=el("div",""),tl=el("label","",isUp(m)&&!(e.mtime||{})[m.id]?"🕘 שעה (עלייה)":"🕘 שעה שהוא מקבל"),ti=document.createElement("input");ti.type="time";ti.id="t"+uid();tl.htmlFor=ti.id;ti.value=timeFor(e,m);tw.appendChild(tl);tw.appendChild(ti);g.appendChild(tw);
   var nw=el("div",""),nl=el("label","","📝 הערה רק לו"),ni=document.createElement("input");ni.id="n"+uid();nl.htmlFor=ni.id;ni.placeholder="לא חובה";ni.value=(e.mnote||{})[m.id]||"";nw.appendChild(nl);nw.appendChild(ni);g.appendChild(nw);c.appendChild(g);
   var pre=el("pre","msg",evBlock(e,m));pre.style.marginTop="6px";c.appendChild(pre);
-  function upd(){var def=(isUp(m)||!e.time)?(e.time||""):minus(e.time,early());e.mtime=e.mtime||{};e.mnote=e.mnote||{};
+  function upd(){var def=isUp(m)?(e.tUp||e.time||""):(e.tMus||musDef(e));e.mtime=e.mtime||{};e.mnote=e.mnote||{};
    if(ti.value&&ti.value!==def)e.mtime[m.id]=ti.value;else delete e.mtime[m.id];
    if(ni.value.trim())e.mnote[m.id]=ni.value.trim();else delete e.mnote[m.id];save();pre.textContent=evBlock(e,m)}
   ti.onchange=upd;ni.oninput=upd;w.appendChild(c)});
@@ -443,8 +452,7 @@ function drawCal(){
  evs.forEach(function(e){var st=evState(e),ms=missing(e),op=calOpen[e.id]||evs.length===1&&calOpen[e.id]!==false;
   var hb=el("button","evrow st-"+st);hb.type="button";hb.setAttribute("aria-expanded",op);
   var t=el("div","sp");t.appendChild(el("div","t",(e.time?"🕘 "+e.time+" · ":"")+(e.hall||"אולם לא צוין")));
-  var who=(e.musicians||[]).map(mus).filter(Boolean).filter(function(m){return confOf(e,m.id)!=="no"});
-  t.appendChild(el("div","l",(e.type?e.type+" · ":"")+who.length+" סגורים"+(ms.length?" · ⚠ חסר: "+missText(ms):reqTotal(e)?" · ✓ ההרכב סגור":"")));hb.appendChild(t);
+  t.appendChild(el("div","l",(e.type?e.type+" · ":"")+lineupCount(e)+(ms.length?" · ⚠ חסר: "+missText(ms):reqTotal(e)?" · ✓ ההרכב סגור":"")));hb.appendChild(t);
   hb.appendChild(el("span","chev",op?"▲":"▼"));
   hb.onclick=function(){calOpen[e.id]=!op;if(op)delete editEv[e.id];drawCal()};box.appendChild(hb);
   if(op)box.appendChild(evCard(e,drawCal))});
@@ -542,6 +550,7 @@ function parseAgreement(txt){
   if(gen)out.required[GEN]=gen}
  return out}
 function isSnd(c){return c===SND_BIG||c===SND_SMALL}
+function lineupCount(e){var ms=(e.musicians||[]).map(mus).filter(Boolean).filter(function(m){return confOf(e,m.id)!=="no"}),n=ms.filter(function(m){return!isSnd(m.inst)}).length,sd=ms.length-n;return n+" נגנים"+(sd?" + הגברה":"")}
 function reqSummary(r){var tot=0,parts=[],snd="";for(var k in r){if(isSnd(k)){snd=k;continue}tot+=r[k];if(k!==GEN)parts.push(k+(r[k]>1?" ×"+r[k]:""))}if(r[GEN])parts.unshift(r[GEN]+" נגנים (כלי לא מפורט)");return{tot:tot,text:parts.join(" + ")+(snd?" · 🔊 "+snd:"")}}
 $("agrBtn").onclick=function(){$("agrBox").hidden=false;$("pasteBox").hidden=true;$("agrIn").focus()};
 $("agrCancel").onclick=function(){$("agrBox").hidden=true;$("agrRes").innerHTML=""};
@@ -724,14 +733,16 @@ function isUp(m){return!!m&&(m.up===true||(m.up!==false&&/עובדיה/.test(m.n
 function early(){var v=+D.org.early;return isNaN(v)||D.org.early==null||D.org.early===""?30:v}
 function minus(t,mn){var x=tmin(t);if(x==null)return t;x=(x-mn+1440)%1440;return pad(Math.floor(x/60))+":"+pad(x%60)}
 /* השעה שנגן מקבל: עובדיה – שעת העלייה; שאר הנגנים – חצי שעה לפני (אפשר לשנות לכל נגן) */
-function timeFor(e,m){var o=(e.mtime||{})[m&&m.id];if(o)return o;if(!e.time||!m||isUp(m))return e.time||"";return minus(e.time,early())}
+function musDef(e){return e.time?minus(e.time,early()):""}
+function timeFor(e,m){var o=(e.mtime||{})[m&&m.id];if(o)return o;if(!m)return e.time||"";if(isUp(m))return e.tUp||e.time||"";return e.tMus||musDef(e)}
 function evBlock(e,m){var d=fromIso(e.date),L=[];
  L.push(d.getDate()+" ל"+MONTHS[d.getMonth()]+" יום "+DAYS[d.getDay()]);
  if(e.type)L.push(e.type);
  if(e.note)L.push(e.note);
  L.push(e.hall||"");
- var up=!m||isUp(m),t=m?timeFor(e,m):e.time,ov=m&&(e.mtime||{})[m.id];
+ var up=!m||isUp(m),t=m?timeFor(e,m):e.time,ov=m&&((e.mtime||{})[m.id]||(isUp(m)&&e.tUp&&e.tUp!==e.time));
  if(!t)L.push("בשעה אעדכן מדוייק");
+ else if(up&&ov&&e.time&&t!==e.time)L.push("בשעה "+t+" (עלייה "+e.time+")");
  else if(up&&!ov)L.push(e.approx?"בסביבות "+t+" עלייה (אעדכן מדוייק)":"בשעה "+t+" עלייה");
  else L.push((e.approx?"בסביבות ":"בשעה ")+t+(e.approx?" (אעדכן מדוייק)":""));
  var mn=m&&(e.mnote||{})[m.id];if(mn)L.push(mn);
@@ -775,7 +786,7 @@ try{NAPP=firebase.initializeApp(FB,"nagnim");fbOk=true;NAPP.auth().onAuthStateCh
 function col(){return NAPP.firestore().collection("signs")}
 function newId(){var a=new Uint8Array(16);crypto.getRandomValues(a);return Array.prototype.map.call(a,function(b){return("0"+b.toString(16)).slice(-2)}).join("")}
 function confirmUrl(id){return location.origin+location.pathname.replace(/[^\/]*$/,"")+"confirm.html?t="+id}
-function evSig(evs){return JSON.stringify(evs.map(function(e){return[e.date,e.time,e.hall,e.note,e.type,e.mtime||{},e.mnote||{}]}))}
+function evSig(evs){return JSON.stringify(evs.map(function(e){return[e.date,e.time,e.hall,e.note,e.type,e.mtime||{},e.mnote||{},e.tUp||"",e.tMus||""]}))}
 function sendTo(m,btn,evs,k,after){
  k=k||stKey(m.id);evs=evs||myEvs(m);after=after||drawSend;var old=D.sent[k],r=wkRange(),mobile=/iPhone|iPad|Android/i.test(navigator.userAgent),win=null;
  if(!mobile){try{win=window.open("","_blank")}catch(x){}}
@@ -839,11 +850,13 @@ function moshReminderIcs(){
 /* ---- שליחה לכולם ---- */
 var queue=null;
 function groupMsg(){var evs=weekEvents();return evs.map(function(e){var who=(e.musicians||[]).map(mus).filter(Boolean).filter(function(m){return confOf(e,m.id)!=="no"}).map(function(m){return m.name+(m.inst?" ("+m.inst+")":"")});return evBlock(e).replace(/\n([^\n]*)$/,(who.length?"\n🎶 "+who.join(", "):"")+"\n$1")}).join("\n\n\n")}
+var openMosh={};
 function drawSendTop(act){var box=$("sendTop");box.innerHTML="";var evs=weekEvents();if(!evs.length)return;
  var c=el("div","card");c.appendChild(el("b","","📋 אירועי השבוע ("+evs.length+")"));
- evs.forEach(function(e){var d=fromIso(e.date),dt=el("details");var who=(e.musicians||[]).map(mus).filter(Boolean).filter(function(m){return confOf(e,m.id)!=="no"}).length,ms=missing(e);
-  dt.appendChild(el("summary","","יום "+DAYS[d.getDay()]+" "+dm(e.date)+" · "+(e.hall||"")+" · "+who+" נגנים"+(ms.length?" · ⚠ חסר "+missText(ms):"")));
-  dt.appendChild(el("pre","msg",evBlock(e)));if(e.agreement){var ag=el("details");ag.appendChild(el("summary","","📄 ההסכם"));ag.appendChild(el("pre","msg",e.agreement));dt.appendChild(ag)}c.appendChild(dt)});
+ evs.forEach(function(e){var d=fromIso(e.date),dt=el("details"),ms=missing(e);dt.open=!!openMosh[e.id];dt.ontoggle=function(){openMosh[e.id]=dt.open};
+  dt.appendChild(el("summary","","יום "+DAYS[d.getDay()]+" "+dm(e.date)+" · "+(e.hall||"")+" · "+lineupCount(e)+(ms.length?" · ⚠ חסר "+missText(ms):"")));
+  dt.appendChild(timesBox(e,function(){drawSend()}));
+  var eb=el("button","sm","✎ ערוך את האירוע");eb.type="button";eb.onclick=function(){goDay(e.date);calOpen[e.id]=true;show("cal");evForm(e);$("evForm").scrollIntoView({behavior:"smooth",block:"start"})};dt.appendChild(eb);if(e.agreement){var ag=el("details");ag.appendChild(el("summary","","📄 ההסכם"));ag.appendChild(el("pre","msg",e.agreement));dt.appendChild(ag)}c.appendChild(dt)});
  var todo=act.filter(function(m){return m.phone&&(status(m.id)==="new"||status(m.id)==="upd")});
  if(queue&&queue.length){var m=mus(queue[0]);if(!m){queue.shift();return drawSendTop(act)}
   var q=el("div","queue");q.appendChild(el("div","agrn","שולח לכולם · נשאר "+queue.length));
@@ -876,6 +889,7 @@ function drawSend(){
   send.onclick=function(){if(!m.phone){toast("אין טלפון לנגן הזה. אפשר לסמן ידנית.");return}if(send.getAttribute("aria-disabled"))return;sendTo(m,send)};
   r.appendChild(send);
   var okb=el("button","",status(m.id)==="ok"?"↩ בטל סימון":"✓ סמן ידנית שאישר");okb.type="button";okb.onclick=function(){var k=stKey(m.id),cur=D.sent[k]||{at:Date.now()},on=status(m.id)!=="ok";cur.ok=on;cur.sig=sig(m.id);cur.manual=true;D.sent[k]=cur;myEvs(m).forEach(function(e){setConf(e,m.id,on?"ok":"wait")});save();drawSend();toast(on?"✓ "+m.name+" מסומן כסגור":"הסימון בוטל")};r.appendChild(okb);
+  if(s!=="new"){var un=el("button","lnk","↩ לא נשלח בפועל");un.type="button";un.onclick=function(){delete D.sent[stKey(m.id)];myEvs(m).forEach(function(e){delete D.sent[evKey(e,m.id)]});save();drawSend();toast("סומן כלא נשלח – "+m.name)};r.appendChild(un)}
   var pv=el("button","lnk","הצג הודעה");pv.type="button";var pre=el("pre","msg");pre.hidden=true;pv.onclick=function(){pre.hidden=!pre.hidden;pre.textContent=msgFor(m,fbUser?"(קישור אישי ייווצר בשליחה)":null).text;pv.textContent=pre.hidden?"הצג הודעה":"הסתר"};r.appendChild(pv);
   c.appendChild(r);c.appendChild(pre);box.appendChild(c)})}
 

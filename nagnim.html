@@ -112,6 +112,7 @@ h1.brand{display:flex;align-items:center;gap:10px}h1.brand img{border-radius:10p
   <div id="agrRes"></div>
   <div id="evForm"></div>
   <div class="wk"><button type="button" id="cPrev" aria-label="חודש קודם">→</button><b id="cTitle"></b><button type="button" id="cNext" aria-label="חודש הבא">←</button></div>
+  <div style="text-align:center;margin:-4px 0 8px"><button type="button" id="cToday" class="sm">📍 היום</button></div>
   <div class="cal" id="calGrid"></div>
   <div class="legend"><span><i class="dot full"></i>הרכב סגור</span><span><i class="dot wait"></i>ממתין לאישור</span><span><i class="dot miss"></i>חסרים נגנים</span><span><i class="dot open"></i>בלי הרכב מוגדר</span></div>
   <div id="calDay"></div>
@@ -168,7 +169,7 @@ h1.brand{display:flex;align-items:center;gap:10px}h1.brand img{border-radius:10p
    <b>גיבוי לקובץ</b>
    <p class="hint">בנוסף לענן, אפשר להוריד עותק לקובץ.</p>
    <div class="row" style="margin-top:8px"><button type="button" id="bkOut">⬇️ הורד גיבוי</button><button type="button" id="bkIn">⬆️ שחזר מגיבוי</button><input type="file" id="bkFile" accept=".json,application/json" hidden></div>
-   <p class="hint" style="text-align:center;margin-top:14px">גרסה: 10.12 · 18:15</p>
+   <p class="hint" style="text-align:center;margin-top:14px">גרסה: 10.12 · 18:20</p>
   </div>
  </section>
 <div hidden><b id="wTitle"></b><div id="wAlert"></div><div id="evList"></div><button id="wPrev"></button><button id="wNext"></button><button id="goSend"></button></div>
@@ -233,6 +234,7 @@ function moveWk(n){wk.setDate(wk.getDate()+7*n);draw()}
 $("wPrev").onclick=$("sPrev").onclick=function(){moveWk(-1)};
 $("wNext").onclick=$("sNext").onclick=function(){moveWk(1)};
 $("goSend").onclick=function(){show("send")};
+$("cToday").onclick=function(){goDay(iso(new Date()));drawCal();var d=$("calDay");if(d)d.scrollIntoView({behavior:"smooth",block:"start"})};
 $("cPrev").onclick=function(){cm.setMonth(cm.getMonth()-1);drawCal()};$("cNext").onclick=function(){cm.setMonth(cm.getMonth()+1);drawCal()};
 
 function draw(){

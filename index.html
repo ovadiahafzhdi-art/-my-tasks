@@ -690,12 +690,12 @@ var sDate=document.getElementById("sDate"),sFrom=document.getElementById("sFrom"
 function fillSlots(){
  var d=sDate.value;if(!d)return;var a0=toMin(d,"00:00"),keep=sFrom.value,first="",keepOk=false;
  sFrom.innerHTML="";
- for(var i=0;i<48;i++){var m=a0+i*30,o=document.createElement("option"),b=!!overl(m,m+30);o.value=hm(m);o.disabled=b;o.textContent=hm(m)+(b?" · הופעה":"");sFrom.appendChild(o);if(!b&&!first&&i>=20)first=o.value;if(!b&&o.value===keep)keepOk=true}
+ for(var i=0;i<48;i++){var m=a0+i*30,o=document.createElement("option"),b=!!overl(m,m+30);o.value=hm(m);o.disabled=b;var bk=b?overl(m,m+30):null;o.textContent=hm(m)+(b?(bk.e.date<d?" · הופעה מאתמול":" · הופעה"):"");sFrom.appendChild(o);if(!b&&!first&&i>=20)first=o.value;if(!b&&o.value===keep)keepOk=true}
  if(!first){for(var j=0;j<sFrom.options.length;j++)if(!sFrom.options[j].disabled){first=sFrom.options[j].value;break}}
  sFrom.value=keepOk?keep:first;
  fillTo();
  var bx=document.getElementById("sBusy");bx.innerHTML="";
- var day=blocks().filter(function(k){return k.a<a0+1440&&k.b>a0});
+ var day=blocks().filter(function(k){return k.e.date===d});
  day.forEach(function(k){bx.appendChild(el("div","","🚫 חסום "+hm(k.a)+"–"+hm(k.b)+": הופעה"+(k.e.venue?" ב"+k.e.venue:"")+" (כולל נסיעה)"))});
  bx.hidden=!day.length}
 function fillTo(){
@@ -1089,7 +1089,7 @@ function shareIcs(s,name){
   var a=document.createElement("a");a.href=URL.createObjectURL(new Blob([s],{type:"text/calendar"}));a.download=name;document.body.appendChild(a);a.click();setTimeout(function(){URL.revokeObjectURL(a.href);a.remove()},2000)}
 
 /* ---- עדכון אוטומטי לגרסה חדשה ---- */
-var APP_VER="2026-11-29.2";
+var APP_VER="2026-12-12.1";
 function checkUpdate(){try{fetch(location.pathname+"?u="+Date.now(),{cache:"no-store"}).then(function(r){return r.text()}).then(function(t){var m=t.match(/var APP_VER="([^"]+)"/);if(m&&m[1]!==APP_VER&&!document.getElementById("updBar")){var b=el("button","go","🔄 יש גרסה חדשה לאפליקציה – לחץ לעדכון");b.id="updBar";b.type="button";b.style.cssText="position:fixed;bottom:16px;left:16px;right:16px;z-index:999;padding:14px";b.onclick=function(){location.replace(location.pathname+"?v="+m[1])};document.body.appendChild(b)}}).catch(function(){})}catch(e){}}
 setTimeout(checkUpdate,3000);document.addEventListener("visibilitychange",function(){if(!document.hidden)checkUpdate()});
 

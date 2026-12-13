@@ -70,6 +70,7 @@ h2{font-size:17px;margin:0 0 10px}
     <input id="em" type="email" autocomplete="username" placeholder="מייל" dir="ltr">
     <input id="pw" type="password" autocomplete="current-password" placeholder="סיסמה" dir="ltr">
     <button type="submit">כניסה</button>
+    <button type="button" class="ghost" id="forgot">שכחתי סיסמה</button>
     <p id="lerr" style="color:#ff7a7a"></p>
   </form>
 
@@ -157,6 +158,13 @@ h2{font-size:17px;margin:0 0 10px}
     auth.signInWithEmailAndPassword($('em').value.trim(),$('pw').value).catch(()=>$('lerr').textContent='מייל או סיסמה לא נכונים');
   });
   $('logout').onclick=()=>auth.signOut();
+  $('forgot').onclick=()=>{
+    const em=$('em').value.trim();
+    if(!/^\S+@\S+\.\S+$/.test(em)){$('lerr').textContent='כתוב קודם את המייל שלך למעלה, ואז לחץ שוב "שכחתי סיסמה"';$('em').focus();return}
+    auth.languageCode='he';
+    auth.sendPasswordResetEmail(em).then(()=>{$('lerr').style.color='#3ccf7a';$('lerr').textContent='נשלח מייל לאיפוס סיסמה ל-'+em+'. בדוק גם בספאם.'})
+      .catch(e=>{$('lerr').style.color='#ff7a7a';$('lerr').textContent=/user-not-found|invalid-email/.test(e&&e.code||'')?'המייל הזה לא רשום. נסה מייל אחר.':'לא הצלחתי לשלוח, נסה שוב בעוד רגע.'})
+  };
 
   auth.onAuthStateChanged(u=>{
     if(unsub){unsub();unsub=null}

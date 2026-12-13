@@ -1,0 +1,251 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>נרשמים לסדנה</title>
+<meta name="robots" content="noindex">
+<link rel="icon" href="sadna-icon.png">
+<link rel="apple-touch-icon" href="sadna-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="נרשמים">
+<link href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;700;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#0b0b0c;--card:#17171a;--line:#2a2a30;--ink:#f3f3f5;--mute:#a3a3ad;--gold:#d4ad62;--btn:#b08a45;--ok:#3ccf7a}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Rubik,"Segoe UI",Arial,sans-serif;overflow-x:clip}
+header{background:#030303;text-align:center;padding:8px 16px 14px;border-bottom:1px solid #2a2418}
+header img{width:100%;max-width:320px;display:block;margin:0 auto}
+header h1{margin:4px 0 0;font-size:26px;line-height:1.1}
+.wrap{max-width:980px;margin:0 auto;padding:18px 16px 60px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px}
+input,select{width:100%;font:inherit;font-size:16px;color:var(--ink);background:#0f0f11;border:2px solid var(--line);border-radius:10px;padding:10px 12px;min-height:46px}
+button,.btn{font:inherit;font-weight:600;border:0;border-radius:10px;min-height:44px;padding:10px 16px;cursor:pointer;background:var(--btn);color:#fff;text-decoration:none;display:inline-flex;align-items:center;justify-content:center;gap:6px}
+.ghost{background:transparent;border:2px solid var(--line);color:var(--ink)}
+:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+#login{max-width:420px;margin:30px auto;display:grid;gap:12px}
+#login p{margin:0;color:var(--mute)}
+#app{display:none}
+.kpis{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-bottom:14px}
+.kpi b{display:block;font-size:40px;line-height:1;color:var(--gold);font-weight:800}
+.kpi span{color:var(--mute);font-size:14px}
+.grid3{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:12px;margin-bottom:14px}
+h2{font-size:17px;margin:0 0 10px}
+.bar{display:grid;grid-template-columns:7.5em minmax(0,1fr) 2.2em;gap:8px;align-items:center;margin:6px 0;cursor:pointer;border-radius:6px;padding:2px 4px}
+.bar:hover,.bar.sel{background:#232329}
+.bar i{display:block;height:14px;background:var(--gold);border-radius:4px}
+.bar em{font-style:normal;color:var(--mute);font-size:14px;text-align:left}
+.bar s{text-decoration:none;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tools{display:flex;flex-wrap:wrap;gap:10px;margin:6px 0 12px;align-items:center}
+.tools input{flex:1 1 220px}
+.chipf{background:#2a2418;color:var(--gold);border-radius:999px;padding:6px 12px;font-size:14px;cursor:pointer;border:0;min-height:36px}
+.list{display:grid;gap:10px}
+.p{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 12px}
+.p h3{margin:0;font-size:18px}
+.p .meta{color:var(--mute);font-size:14px}
+.p .st{display:flex;flex-wrap:wrap;gap:6px;margin-top:4px}
+.p .st span{background:#222228;border-radius:999px;padding:2px 10px;font-size:13px}
+.p .notes{grid-column:1/-1;color:#d6d6dc;font-size:15px;border-right:3px solid var(--line);padding-right:10px}
+.p .act{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:8px}
+.p .act a,.p .act button{min-height:40px;padding:8px 12px;font-size:14px}
+.p.done{opacity:.6}
+.p.done h3::after{content:" ✓ טופל";color:var(--ok);font-size:14px;font-weight:500}
+.empty{color:var(--mute);text-align:center;padding:30px}
+.share{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:14px}
+.share code{background:#0f0f11;border:1px solid var(--line);border-radius:8px;padding:8px 10px;font-size:14px;direction:ltr;overflow-wrap:anywhere;flex:1 1 260px}
+#rule{display:none;border-color:#6b5222}
+#rule pre{background:#0f0f11;border-radius:8px;padding:10px;overflow-x:auto;direction:ltr;text-align:left;font-size:13px}
+.toast{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);background:#222;border:1px solid var(--line);padding:10px 16px;border-radius:10px;display:none}
+@media(max-width:520px){.kpi b{font-size:30px}.bar{grid-template-columns:6em minmax(0,1fr) 2em}}
+</style>
+</head>
+<body>
+<header>
+  <img src="fanan-logo.webp" alt="FANAN">
+  <h1>נרשמים לסדנת קלידים</h1>
+</header>
+<div class="wrap">
+  <form id="login" class="card">
+    <p>התחבר עם אותו מייל וסיסמה של "המשימות שלי".</p>
+    <input id="em" type="email" autocomplete="username" placeholder="מייל" dir="ltr">
+    <input id="pw" type="password" autocomplete="current-password" placeholder="סיסמה" dir="ltr">
+    <button type="submit">כניסה</button>
+    <p id="lerr" style="color:#ff7a7a"></p>
+  </form>
+
+  <div id="app">
+    <div class="card" id="rule">
+      <h2>צעד אחרון של הגדרה (פעם אחת בלבד)</h2>
+      <p>כדי שהטופס יוכל לשמור הרשמות ורק אתה תוכל לראות אותן, צריך להוסיף חוק אחד ב-Firebase:</p>
+      <ol>
+        <li>היכנס ל-<a href="https://console.firebase.google.com/project/my-tasks-ac0ed/firestore/rules" style="color:var(--gold)">Firebase ← Firestore ← Rules</a></li>
+        <li>הדבק את הקטע הזה <b>לפני שני הסוגריים <code>}</code> האחרונים</b> בקובץ (בלי למחוק כלום ממה שיש שם)</li>
+        <li>לחץ Publish, וחזור לכאן ורענן</li>
+      </ol>
+      <pre id="ruleTxt"></pre>
+      <button id="copyRule" type="button">העתקת החוק</button>
+    </div>
+
+    <div class="share">
+      <code id="formUrl"></code>
+      <button type="button" id="copyUrl">העתקת קישור לטופס</button>
+      <a class="btn ghost" id="waShare" href="#">שיתוף בוואטסאפ</a>
+    </div>
+
+    <div class="kpis">
+      <div class="card kpi"><b id="kTotal">0</b><span>נרשמים</span></div>
+      <div class="card kpi"><b id="kWeek">0</b><span>השבוע</span></div>
+      <div class="card kpi"><b id="kOpen">0</b><span>עוד לא טופלו</span></div>
+    </div>
+
+    <div class="grid3">
+      <div class="card"><h2>סגנון מוזיקה</h2><div id="bStyle"></div></div>
+      <div class="card"><h2>גילאים</h2><div id="bAge"></div></div>
+      <div class="card"><h2>איפה גרים</h2><div id="bCity"></div></div>
+    </div>
+
+    <div class="tools">
+      <input id="q" placeholder="חיפוש לפי שם, טלפון או עיר">
+      <select id="show" style="flex:0 1 190px">
+        <option value="all">כולם</option>
+        <option value="open">רק מי שלא טופל</option>
+        <option value="done">רק מי שטופל</option>
+      </select>
+      <button type="button" class="ghost" id="csv">הורדה לאקסל</button>
+      <button type="button" class="ghost" id="logout">יציאה</button>
+    </div>
+    <div id="filters" class="tools"></div>
+    <div class="list" id="list"></div>
+  </div>
+</div>
+<div class="toast" id="toast"></div>
+
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
+<script>
+{
+  const FB={apiKey:"AIzaSyBrswKruObHsT1kUFy9k2lw0PtGtTOPxUU",authDomain:"my-tasks-ac0ed.firebaseapp.com",projectId:"my-tasks-ac0ed",storageBucket:"my-tasks-ac0ed.firebasestorage.app",messagingSenderId:"162476834195",appId:"1:162476834195:web:b83fd4d9edd7eebc3b3c66"};
+  const $=id=>document.getElementById(id);
+  const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  const FORM_URL=location.href.replace(/sadna-admin\.html.*$/,'sadna.html');
+  $('formUrl').textContent=FORM_URL;
+  $('waShare').href='https://wa.me/?text='+encodeURIComponent('🎹 נפתחת סדנת קלידים! להרשמה: '+FORM_URL);
+
+  const toast=t=>{const e=$('toast');e.textContent=t;e.style.display='block';clearTimeout(toast.h);toast.h=setTimeout(()=>e.style.display='none',2200)};
+  const copy=async(t,msg)=>{try{await navigator.clipboard.writeText(t);toast(msg)}catch(_){toast('לא הצלחתי להעתיק')}};
+  $('copyUrl').onclick=()=>copy(FORM_URL,'הקישור הועתק ✓');
+
+  const app=firebase.initializeApp(FB);
+  const auth=app.auth(), db=app.firestore();
+  let rows=[], unsub=null, flt={style:null,age:null,city:null};
+
+  const ruleFor=email=>`    match /sadna/{id} {
+      allow create: if request.resource.data.keys().hasOnly(['name','phone','city','age','styles','notes','createdAt'])
+        && request.resource.data.name is string && request.resource.data.name.size() < 80
+        && request.resource.data.phone is string && request.resource.data.phone.size() < 25
+        && request.resource.data.city is string && request.resource.data.city.size() < 60
+        && request.resource.data.age is int && request.resource.data.age >= 3 && request.resource.data.age <= 120
+        && request.resource.data.styles is list && request.resource.data.styles.size() <= 10
+        && request.resource.data.notes is string && request.resource.data.notes.size() < 600
+        && request.resource.data.createdAt == request.time;
+      allow read, update, delete: if request.auth != null && request.auth.token.email == "${email}";
+    }`;
+
+  $('login').addEventListener('submit',e=>{
+    e.preventDefault(); $('lerr').textContent='';
+    auth.signInWithEmailAndPassword($('em').value.trim(),$('pw').value).catch(()=>$('lerr').textContent='מייל או סיסמה לא נכונים');
+  });
+  $('logout').onclick=()=>auth.signOut();
+
+  auth.onAuthStateChanged(u=>{
+    if(unsub){unsub();unsub=null}
+    $('login').style.display=u?'none':'grid';
+    $('app').style.display=u?'block':'none';
+    if(!u) return;
+    $('ruleTxt').textContent=ruleFor(u.email);
+    $('copyRule').onclick=()=>copy(ruleFor(u.email),'החוק הועתק ✓');
+    unsub=db.collection('sadna').orderBy('createdAt','desc').onSnapshot(s=>{
+      $('rule').style.display='none';
+      rows=s.docs.map(d=>({id:d.id,...d.data()}));
+      draw();
+    },err=>{
+      if(err&&err.code==='permission-denied'){$('rule').style.display='block'}
+      else toast('בעיה בטעינה, בדוק אינטרנט');
+      rows=[];draw();
+    });
+  });
+
+  const AGES=[['עד 12',0,12],['\u200E13–17\u200E',13,17],['\u200E18–30\u200E',18,30],['\u200E31–50\u200E',31,50],['\u200E51+\u200E',51,200]];
+  const ageG=a=>(AGES.find(g=>a>=g[1]&&a<=g[2])||['?'])[0];
+  const dt=r=>r.createdAt&&r.createdAt.toDate?r.createdAt.toDate():new Date();
+  const fmt=d=>d.toLocaleDateString('he-IL',{day:'numeric',month:'numeric'})+' '+d.toLocaleTimeString('he-IL',{hour:'2-digit',minute:'2-digit'});
+  const cityN=c=>String(c||'').trim().replace(/\s+/g,' ');
+  const styleBase=s=>String(s).startsWith('אחר')?'אחר':s;
+
+  function bars(el,counts,key,order){
+    const ent=order?order.map(k=>[k,counts[k]||0]):Object.entries(counts).sort((a,b)=>b[1]-a[1]).slice(0,8);
+    const max=Math.max(1,...ent.map(e=>e[1]));
+    el.innerHTML=ent.length?ent.map(([k,n])=>`<div class="bar${flt[key]===k?' sel':''}" data-k="${esc(key)}" data-v="${esc(k)}"><s>${esc(k)}</s><span><i style="width:${n/max*100}%"></i></span><em>${n}</em></div>`).join(''):'<div class="empty" style="padding:10px">אין עדיין</div>';
+  }
+  function draw(){
+    const wk=Date.now()-7*864e5;
+    $('kTotal').textContent=rows.length;
+    $('kWeek').textContent=rows.filter(r=>dt(r).getTime()>=wk).length;
+    $('kOpen').textContent=rows.filter(r=>!r.handled).length;
+    const cs={},ca={},cc={};
+    rows.forEach(r=>{(r.styles||[]).forEach(s=>{s=styleBase(s);cs[s]=(cs[s]||0)+1});const g=ageG(r.age);ca[g]=(ca[g]||0)+1;const c=cityN(r.city);if(c)cc[c]=(cc[c]||0)+1});
+    bars($('bStyle'),cs,'style');bars($('bAge'),ca,'age',AGES.map(a=>a[0]));bars($('bCity'),cc,'city');
+    $('filters').innerHTML=Object.entries(flt).filter(e=>e[1]).map(([k,v])=>`<button class="chipf" data-k="${esc(k)}">${esc(v)} ✕</button>`).join('');
+    const q=$('q').value.trim().toLowerCase(), show=$('show').value;
+    const list=view(q,show);
+    $('list').innerHTML=list.length?list.map(r=>{
+      const ph=String(r.phone||'').replace(/\D/g,''), intl=ph.startsWith('0')?'972'+ph.slice(1):ph;
+      return `<div class="card p${r.handled?' done':''}">
+        <div><h3>${esc(r.name)}</h3><div class="meta">גיל ${esc(r.age)} · ${esc(r.city)} · ${esc(r.phone)}</div>
+        <div class="st">${(r.styles||[]).map(s=>'<span>'+esc(s)+'</span>').join('')}</div></div>
+        <div class="meta">${esc(fmt(dt(r)))}</div>
+        ${r.notes?'<div class="notes">'+esc(r.notes)+'</div>':''}
+        <div class="act">
+          <a class="btn" href="https://wa.me/${esc(intl)}?text=${encodeURIComponent('היי '+(r.name||'')+', כאן עובדיה מסדנת הקלידים 🎹 ')}">וואטסאפ</a>
+          <a class="btn ghost" href="tel:${esc(ph)}">התקשר</a>
+          <button class="ghost" data-h="${esc(r.id)}">${r.handled?'החזר ללא טופל':'סמן שטופל'}</button>
+          <button class="ghost" data-d="${esc(r.id)}">מחיקה</button>
+        </div></div>`}).join(''):'<div class="empty">'+(rows.length?'אין תוצאות לסינון הזה':'עדיין אין נרשמים. שלח את הקישור לטופס ותראה אותם כאן ברגע שהם נרשמים.')+'</div>';
+  }
+  function view(q,show){
+    return rows.filter(r=>{
+      if(show==='open'&&r.handled)return false;
+      if(show==='done'&&!r.handled)return false;
+      if(flt.style&&!(r.styles||[]).some(s=>styleBase(s)===flt.style))return false;
+      if(flt.age&&ageG(r.age)!==flt.age)return false;
+      if(flt.city&&cityN(r.city)!==flt.city)return false;
+      if(q&&!(String(r.name)+' '+r.phone+' '+r.city).toLowerCase().includes(q))return false;
+      return true;
+    });
+  }
+  document.addEventListener('click',e=>{
+    const b=e.target.closest('.bar');
+    if(b){const k=b.dataset.k,v=b.dataset.v;flt[k]=flt[k]===v?null:v;draw();return}
+    const f=e.target.closest('.chipf');
+    if(f){flt[f.dataset.k]=null;draw();return}
+    const h=e.target.closest('[data-h]');
+    if(h){const r=rows.find(x=>x.id===h.dataset.h);db.collection('sadna').doc(h.dataset.h).update({handled:!(r&&r.handled)}).catch(()=>toast('לא נשמר'));return}
+    const d=e.target.closest('[data-d]');
+    if(d){
+      if(d.dataset.sure){db.collection('sadna').doc(d.dataset.d).delete().then(()=>toast('נמחק')).catch(()=>toast('לא נמחק'))}
+      else{d.dataset.sure='1';d.textContent='בטוח? לחץ שוב';setTimeout(()=>{if(d.isConnected){delete d.dataset.sure;d.textContent='מחיקה'}},3000)}
+    }
+  });
+  $('q').addEventListener('input',draw);$('show').addEventListener('change',draw);
+  $('csv').onclick=()=>{
+    const list=view($('q').value.trim().toLowerCase(),$('show').value);
+    const c=v=>'"'+String(v==null?'':v).replace(/"/g,'""')+'"';
+    const lines=[['תאריך','שם','טלפון','עיר','גיל','סגנון','הערות','טופל'].map(c).join(',')].concat(list.map(r=>[fmt(dt(r)),r.name,r.phone,r.city,r.age,(r.styles||[]).join(' / '),r.notes,r.handled?'כן':'לא'].map(c).join(',')));
+    const blob=new Blob(['﻿'+lines.join('\r\n')],{type:'text/csv;charset=utf-8'});
+    const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='נרשמים-לסדנה.csv';document.body.appendChild(a);a.click();a.remove();
+  };
+}
+</script>
+</body>
+</html>

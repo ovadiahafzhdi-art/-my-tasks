@@ -238,8 +238,9 @@ header p{margin:6px 0 18px;color:#bfe0d4}
   <div class="card">
     <p style="margin-top:0">מעבירים את כל המדרגות וההיסטוריה למכשיר או לקישור אחר: לוחצים "העתק גיבוי", ובצד השני מדביקים כאן ולוחצים "שחזר".</p>
     <div class="row"><button class="pri" id="bkCopy">העתק גיבוי</button><span class="mute" id="bkMsg"></span></div>
-    <textarea id="bkIn" rows="3" style="margin-top:12px" placeholder="הדבק כאן את הגיבוי" aria-label="הדבקת גיבוי"></textarea>
-    <div class="row" style="margin-top:8px"><button id="bkRestore">שחזר</button></div>
+    <textarea id="bkIn" rows="3" style="margin-top:12px" placeholder="הדבק כאן את הגיבוי (לחיצה ארוכה ← הדבק)" aria-label="הדבקת גיבוי"></textarea>
+    <div class="row" style="margin-top:8px"><button class="pri" id="bkPaste">הדבק מהלוח ושחזר</button><button id="bkRestore">שחזר מהתיבה</button></div>
+    <p id="bkMsg2" style="font-weight:600;margin:10px 0 0"></p>
   </div>
 </section>
 
@@ -412,22 +413,31 @@ $('copyBtn').onclick=async()=>{
 };
 
 // backup
+const bkText=()=>'SULAM1:'+JSON.stringify({steps:S.steps,logs:S.logs,settings:S.settings});
 $('bkCopy').onclick=async()=>{
-  const t='SULAM1:'+JSON.stringify({steps:S.steps,logs:S.logs,settings:S.settings});
-  try{await navigator.clipboard.writeText(t);$('bkMsg').textContent='הגיבוי הועתק ✓ עכשיו הדבק אותו באפליקציה החדשה'}catch(e){$('bkIn').value=t;$('bkIn').select();$('bkMsg').textContent='סמן את הטקסט בתיבה והעתק אותו ידנית'}
+  const t=bkText();$('bkIn').value=t;
+  try{await navigator.clipboard.writeText(t);$('bkMsg').textContent='הועתק ✓ ('+S.steps.length+' מדרגות, '+S.logs.length+' תרגולים). עכשיו פתח את האפליקציה החדשה ולחץ שם "הדבק מהלוח ושחזר".'}
+  catch(e){$('bkIn').focus();$('bkIn').select();$('bkMsg').textContent='ההעתקה האוטומטית נחסמה. הגיבוי מופיע בתיבה: סמן הכול והעתק.'}
 };
-$('bkRestore').onclick=()=>{
-  let v=$('bkIn').value.trim();
+function restore(v){
+  const m=$('bkMsg2');v=String(v||'');const k=v.indexOf('SULAM1:');
+  if(k<0){m.textContent=v.trim()?'מה שהודבק הוא לא גיבוי של הסולם. חזור לקישור הקודם ולחץ שוב "העתק גיבוי".':'התיבה ריקה – לא הודבק כלום.';return}
   try{
-    if(!v.startsWith('SULAM1:'))throw 0;
-    v=JSON.parse(v.slice(7));
+    let j=v.slice(k+7).trim();j=JSON.parse(j.slice(0,j.lastIndexOf('}')+1));
     const ids=new Set(S.steps.map(s=>s.id)),lids=new Set(S.logs.map(l=>l.id));
-    let n=0;
-    for(const s of v.steps||[])if(s&&s.id&&!ids.has(s.id)){S.steps.push(s);put('steps',s);n++}
-    for(const l of v.logs||[])if(l&&l.id&&!lids.has(l.id)){S.logs.push(l);put('logs',l);n++}
-    if(v.settings&&v.settings.delay){S.settings.delay=Math.max(S.settings.delay||0,v.settings.delay);putSettings()}
-    $('bkIn').value='';$('bkMsg').textContent=n?'שוחזרו '+n+' פריטים ✓':'הכול כבר היה כאן';render();
-  }catch(e){$('bkMsg').textContent='זה לא נראה כמו גיבוי של הסולם. נסה להעתיק שוב.'}
+    let a=0,b=0;
+    for(const s of j.steps||[])if(s&&s.id&&!ids.has(s.id)){S.steps.push(s);put('steps',s);a++}
+    for(const l of j.logs||[])if(l&&l.id&&!lids.has(l.id)){S.logs.push(l);put('logs',l);b++}
+    if(j.settings&&j.settings.delay){S.settings.delay=Math.max(S.settings.delay||0,j.settings.delay);putSettings()}
+    $('bkIn').value='';render();
+    m.textContent=(a||b)?'שוחזרו '+a+' מדרגות ו־'+b+' תרגולים ✓':'הגיבוי תקין, וכל מה שבו כבר נמצא כאן.';
+    if(a||b)document.querySelector('.today').scrollIntoView({behavior:'smooth'});
+  }catch(e){m.textContent='הגיבוי נקטע בהעתקה. חזור לקישור הקודם ולחץ שוב "העתק גיבוי".'}
+}
+$('bkRestore').onclick=()=>restore($('bkIn').value);
+$('bkPaste').onclick=async()=>{
+  try{const t=await navigator.clipboard.readText();if(t){$('bkIn').value=t;restore(t);return}}catch(e){}
+  $('bkMsg2').textContent='הדפדפן לא נותן לקרוא את הלוח. לחץ לחיצה ארוכה בתוך התיבה, בחר "הדבק", ואז "שחזר מהתיבה".';$('bkIn').focus();
 };
 
 init();

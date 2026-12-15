@@ -1,0 +1,408 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<link rel="apple-touch-icon" href="sulam-icon.png?v=1">
+<link rel="manifest" href="sulam.webmanifest?v=1">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="theme-color" content="#6f8db3">
+<link rel="icon" type="image/png" href="sulam-icon-192.png?v=1">
+<meta name="apple-mobile-web-app-title" content="הסולם שלי">
+<title>הסולם שלי</title>
+<meta name="claude:search" content="A personal daily exposure-practice tracker in Hebrew. The person builds a ladder of steps ranked by difficulty, gets a daily task that grows gradually, logs how each practice went on 0–10 sliders, and sees progress bars, a streak and a summary to copy. Looks like a calm mobile habit app with a drawn sunrise-over-the-sea header and coral accent.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Rubik:wght@500;800&family=Heebo:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#f3f6f4,#0c1714);--card:light-dark(#ffffff,#13231f);--ink:light-dark(#10221d,#e6f0ec);--mute:light-dark(#53665f,#9db3ab);--pine:#1d5a48;--pine2:light-dark(#dcebe5,#1d3a31);--acc:#ff6a48;--line:light-dark(#dbe4e0,#24392f)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Heebo,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Rubik,Heebo,sans-serif;line-height:1.1;margin:0}
+h2{font-size:22px;margin-bottom:12px}
+main{max-width:720px;margin:0 auto;padding:0 16px 48px}
+section{margin-top:28px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:18px}
+button{font:600 16px Heebo,sans-serif;min-height:44px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--ink);padding:0 16px;cursor:pointer}
+button.pri{background:var(--acc);border-color:var(--acc);color:#fff}
+button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+input,textarea,select{font:16px Heebo,sans-serif;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:10px;width:100%}
+.mute{color:var(--mute);font-size:14px}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+[hidden]{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+header{background:#12305a;color:#f2fbf7;padding:calc(28px + env(safe-area-inset-top)) 16px 34px;position:relative;overflow:hidden;isolation:isolate}
+header .bg{position:absolute;inset:0;width:100%;height:100%;z-index:-1}
+header .in{max-width:720px;margin:0 auto;position:relative}
+header h1,header p,.stats{text-shadow:0 1px 10px #0a1a33aa}
+header h1{font-size:40px;font-weight:800}
+header p{margin:6px 0 18px;color:#bfe0d4}
+.rungs{display:flex;gap:6px;align-items:flex-end;height:96px}
+.rung{flex:1;border-radius:6px 6px 2px 2px;background:#ffffff26;position:relative}
+.rung.ok{background:#9fe0c6}
+.rung.cur{background:var(--acc)}
+.stats{display:flex;gap:22px;margin-top:16px;flex-wrap:wrap}
+.stats b{display:block;font:800 30px Rubik,sans-serif}
+.stats span{font-size:14px;color:#bfe0d4}
+</style>
+<header>
+  <svg class="bg" viewBox="0 0 400 360" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+    <defs>
+      <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0" stop-color="#6f8db3"/><stop offset=".5" stop-color="#b9c8d8"/><stop offset=".82" stop-color="#efc9a4"/><stop offset=".95" stop-color="#ee9c6e"/><stop offset="1" stop-color="#b86e5c"/>
+      </linearGradient>
+      <linearGradient id="sea" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0" stop-color="#d9ab7c"/><stop offset=".35" stop-color="#a6a3a6"/><stop offset="1" stop-color="#4f607a"/>
+      </linearGradient>
+      <radialGradient id="glow"><stop offset="0" stop-color="#fff0c8" stop-opacity=".95"/><stop offset=".25" stop-color="#ffc98a" stop-opacity=".5"/><stop offset="1" stop-color="#ffc98a" stop-opacity="0"/></radialGradient>
+      <linearGradient id="refl" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffd27a" stop-opacity=".95"/><stop offset="1" stop-color="#ffd27a" stop-opacity="0"/></linearGradient>
+      <filter id="soft"><feGaussianBlur stdDeviation="2.2"/></filter>
+      <linearGradient id="shade" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0e2140" stop-opacity=".55"/><stop offset=".42" stop-color="#0e2140" stop-opacity="0"/><stop offset=".62" stop-color="#0e2140" stop-opacity="0"/><stop offset="1" stop-color="#0e2140" stop-opacity=".6"/></linearGradient>
+    </defs>
+    <rect width="400" height="200" fill="url(#sky)"/>
+    <g filter="url(#soft)" fill="#fff4ea" opacity=".55">
+      <ellipse cx="120" cy="40" rx="110" ry="5" transform="rotate(-6 120 40)"/>
+      <ellipse cx="300" cy="70" rx="95" ry="4" transform="rotate(-10 300 70)"/>
+      <ellipse cx="60" cy="110" rx="70" ry="3.5"/>
+      <ellipse cx="250" cy="125" rx="120" ry="3"/>
+    </g>
+    <g filter="url(#soft)" fill="#f4a77a" opacity=".6">
+      <ellipse cx="160" cy="165" rx="170" ry="4"/>
+      <ellipse cx="330" cy="150" rx="90" ry="3"/>
+      <ellipse cx="60" cy="180" rx="90" ry="3"/>
+    </g>
+    <circle cx="200" cy="200" r="70" fill="url(#glow)"/>
+    <circle cx="200" cy="200" r="5" fill="#fff3d0"/>
+    <rect y="200" width="400" height="160" fill="url(#sea)"/>
+    <rect x="195" y="200" width="10" height="70" fill="url(#refl)" filter="url(#soft)"/>
+    <g stroke="#ffffff" stroke-opacity=".12" stroke-width=".8">
+      <line x1="0" y1="212" x2="400" y2="212"/><line x1="0" y1="226" x2="400" y2="226"/><line x1="0" y1="244" x2="400" y2="244"/><line x1="0" y1="268" x2="400" y2="268"/>
+    </g>
+    <rect y="199.6" width="400" height=".8" fill="#5a4a5a" opacity=".5"/>
+    <rect width="400" height="360" fill="url(#shade)"/>
+  </svg>
+  <div class="in">
+    <h1>הסולם שלי</h1>
+    <p>כל יום מדרגה קטנה. גם הצלחה חלקית נחשבת.</p>
+    <div class="rungs" id="rungs" aria-label="התקדמות בסולם"></div>
+    <div class="stats">
+      <div><b id="stStep">–</b><span>מדרגה נוכחית</span></div>
+      <div><b id="stStreak">0</b><span>ימים ברצף</span></div>
+      <div><b id="stTotal">0</b><span>חשיפות סה״כ</span></div>
+      <div><b id="stDelay">5</b><span>דקות דחיית טקס</span></div>
+    </div>
+  </div>
+</header>
+
+<main>
+<p class="mute" id="status" style="margin-top:12px">טוען…</p>
+
+<style>
+.today h2{color:var(--pine)}
+:root[data-theme=dark] .today h2{color:#9fe0c6}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]) .today h2{color:#9fe0c6}}
+.task{font:500 22px/1.3 Rubik,sans-serif;margin:6px 0 12px}
+.chips{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px}
+.chip{background:var(--pine2);border-radius:99px;padding:6px 12px;font-size:14px}
+.chip.done{background:var(--acc);color:#fff}
+.sub{border-top:1px solid var(--line);padding-top:12px;margin-top:12px}
+.warn{background:light-dark(#fff1ec,#3a1d16);border:1px solid var(--acc);border-radius:14px;padding:14px;margin-top:14px}
+</style>
+<section class="today">
+  <h2>המשימה של היום</h2>
+  <div class="card" id="todayCard">
+    <div id="emptyLadder" hidden>
+      <p class="task">בוא נבנה את הסולם</p>
+      <p>כתוב למטה 5–10 מצבים שמפעילים אצלך את ה־OCD, ודרג כל אחד מ־1 (כמעט לא מפחיד) עד 10 (הכי קשה). האפליקציה תתחיל מהקל ותעלה לאט.</p>
+      <button class="pri" id="goAdd">להוספת מדרגה</button>
+    </div>
+    <div id="allDone" hidden>
+      <p class="task">עברת את כל המדרגות 🎉</p>
+      <p>זה הזמן להוסיף מדרגות קשות יותר, או להמשיך לחזור על הישנות כדי לשמור על ההישג.</p>
+    </div>
+    <div id="hasTask" hidden>
+      <div class="mute" id="tLevel"></div>
+      <p class="task" id="tText"></p>
+      <div class="chips" id="tReps"></div>
+      <div class="row"><button class="pri" id="logMain">רשום חשיפה</button></div>
+      <div class="sub">
+        <b>מניעת תגובה:</b> כשמגיע הדחף לטקס, דחה אותו לפחות <b id="tDelay">5</b> דקות. אם הדחף נחלש בינתיים, מעולה.
+      </div>
+      <div class="sub" id="reviewBox" hidden>
+        <b>חזרה לשימור:</b> <span id="rText"></span>
+        <div class="row" style="margin-top:8px"><button id="logReview">רשום חזרה</button></div>
+      </div>
+      <div class="warn" id="stuck" hidden>
+        <b>נראה שהמדרגה הזאת גבוהה מדי כרגע.</b> זה לא כישלון, זה מידע. הוסף מדרגת ביניים קלה יותר ותחזור לזו אחר כך.
+        <div class="row" style="margin-top:10px"><button class="pri" id="splitBtn">הוסף מדרגת ביניים</button></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<style>
+.lg label{display:block;font-weight:600;margin:14px 0 6px}
+.seg{display:flex;gap:6px;flex-wrap:wrap}
+.seg input{position:absolute;opacity:0;width:1px}
+.seg label{margin:0;font-weight:600;border:1px solid var(--line);border-radius:10px;padding:10px 12px;cursor:pointer;flex:1;text-align:center;min-height:44px}
+.seg input:checked+label{background:var(--pine);color:#fff;border-color:var(--pine)}
+.seg input:focus-visible+label{outline:3px solid var(--acc)}
+.sl{display:flex;gap:12px;align-items:center}
+.sl input{padding:0;accent-color:var(--acc);height:32px}
+.sl output{font:800 22px Rubik,sans-serif;width:2ch;text-align:center}
+</style>
+<section id="logSec" hidden>
+  <h2 id="logTitle">איך הלך?</h2>
+  <form class="card lg" id="logForm">
+    <div class="mute" id="logFor"></div>
+    <label>ביצעת?</label>
+    <div class="seg">
+      <input type="radio" name="st" id="st1" value="full" checked><label for="st1">עד הסוף</label>
+      <input type="radio" name="st" id="st2" value="partial"><label for="st2">חלקית</label>
+      <input type="radio" name="st" id="st3" value="skip"><label for="st3">לא הצלחתי</label>
+    </div>
+    <label for="fb">חרדה לפני (0–10)</label>
+    <div class="sl"><input type="range" min="0" max="10" value="5" id="fb"><output id="ob">5</output></div>
+    <label for="fp">שיא החרדה</label>
+    <div class="sl"><input type="range" min="0" max="10" value="7" id="fp"><output id="op">7</output></div>
+    <label for="fa">בסוף</label>
+    <div class="sl"><input type="range" min="0" max="10" value="4" id="fa"><output id="oa">4</output></div>
+    <label>הטקס</label>
+    <div class="seg">
+      <input type="radio" name="cp" id="c1" value="no" checked><label for="c1">לא עשיתי</label>
+      <input type="radio" name="cp" id="c2" value="delayed"><label for="c2">דחיתי</label>
+      <input type="radio" name="cp" id="c3" value="yes"><label for="c3">עשיתי מיד</label>
+    </div>
+    <label for="fn">הערה (לא חובה)</label>
+    <textarea id="fn" rows="2" placeholder="מה עזר? מה היה הכי קשה?"></textarea>
+    <div class="row" style="margin-top:16px"><button class="pri" type="submit">שמור</button><button type="button" id="logCancel">ביטול</button></div>
+  </form>
+</section>
+
+<style>
+.bars{display:grid;gap:8px}
+.bar{display:grid;grid-template-columns:4.5em minmax(0,1fr);gap:10px;align-items:center;font-size:14px}
+.track{background:var(--pine2);border-radius:6px;height:22px;position:relative;overflow:hidden}
+.fill{position:absolute;inset-block:0;inset-inline-start:0;background:var(--acc);border-radius:6px}
+.fill.b{background:var(--pine);opacity:.55;height:8px;top:auto}
+</style>
+<section>
+  <h2>החרדה יורדת?</h2>
+  <div class="card">
+    <p class="mute" id="chartNote" style="margin-top:0">שיא החרדה בכל פעם שתרגלת את המדרגה הנוכחית. כשהפסים מתקצרים, המוח לומד.</p>
+    <div class="bars" id="bars"></div>
+  </div>
+</section>
+
+<style>
+.steps{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.steps li{display:grid;grid-template-columns:2.6em minmax(0,1fr) auto;gap:10px;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:10px 12px}
+.steps li.cur{border-color:var(--acc);border-width:2px}
+.steps li.ok .tx{text-decoration:line-through;color:var(--mute)}
+.d{font:800 18px Rubik,sans-serif;width:2.4em;height:2.4em;border-radius:50%;display:grid;place-items:center;background:var(--pine2)}
+.ok .d{background:#9fe0c6;color:#10221d}
+.cur .d{background:var(--acc);color:#fff}
+.steps button{min-height:40px;padding:0 10px;font-size:14px}
+.add{display:grid;grid-template-columns:minmax(0,1fr) 5.5em auto;gap:8px;margin-top:12px}
+@media(max-width:480px){.add{grid-template-columns:minmax(0,1fr) 5.5em}.add button{grid-column:1/-1}}
+</style>
+<section id="ladderSec">
+  <h2>המדרגות</h2>
+  <ul class="steps" id="steps"></ul>
+  <form class="add" id="addForm">
+    <input id="addText" placeholder="מצב שמפעיל אותי, למשל: לגעת בידית ולא לשטוף ידיים" aria-label="תיאור המדרגה">
+    <select id="addDiff" aria-label="קושי"></select>
+    <button class="pri" type="submit">הוסף</button>
+  </form>
+  <p class="mute">מדרגה עוברת אוטומטית כשתרגלת אותה עד הסוף פעמיים, עם שיא חרדה של 3 ומטה.</p>
+</section>
+
+<style>
+.hist{list-style:none;margin:0;padding:0}
+.hist li{border-bottom:1px solid var(--line);padding:10px 0;font-size:15px}
+.hist li:last-child{border:0}
+</style>
+<section>
+  <h2>היסטוריה</h2>
+  <div class="card"><ul class="hist" id="hist"></ul></div>
+</section>
+
+<section>
+  <h2>סיכום למטפל</h2>
+  <div class="card">
+    <p style="margin-top:0">העתק ושלח לפסיכולוג לפני הפגישה, כדי שתעבדו ביחד על המקום שבו נתקעת.</p>
+    <button class="pri" id="copyBtn">העתק סיכום</button> <span class="mute" id="copyMsg"></span>
+  </div>
+  <p class="mute">הכלי הזה משלים את הטיפול ולא מחליף אותו.</p>
+</section>
+</main>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const pad=n=>String(n).padStart(2,'0');
+const dstr=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
+const today=()=>dstr(new Date());
+const uid=p=>p+Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+const S={steps:[],logs:[],settings:{delay:5}};
+let DB=null,base='',loaded=false;
+const LK='ocd-ladder-v1';
+
+for(let i=1;i<=10;i++)$('addDiff').insertAdjacentHTML('beforeend',`<option value="${i}">${i}</option>`);
+$('addDiff').value='3';
+
+function sorted(){return [...S.steps].sort((a,b)=>a.diff-b.diff||a.created-b.created)}
+function current(){return sorted().find(s=>!s.done)}
+function mainLogs(id){return S.logs.filter(l=>l.stepId===id&&l.kind==='main').sort((a,b)=>a.ts-b.ts)}
+function repsFor(s){return Math.min(3,1+mainLogs(s.id).filter(l=>l.status==='full').length)}
+function isStuck(s){const m=mainLogs(s.id).slice(-2);return m.length===2&&m.every(l=>l.status!=='full'||l.peak>=9)}
+function streak(){
+  const days=new Set(S.logs.filter(l=>l.status!=='skip').map(l=>l.date));
+  const d=new Date();if(!days.has(dstr(d)))d.setDate(d.getDate()-1);
+  let n=0;while(days.has(dstr(d))){n++;d.setDate(d.getDate()-1)}return n;
+}
+function reviewStep(){
+  const m=sorted().filter(s=>s.done);if(!m.length)return null;
+  const day=Math.floor(Date.now()/864e5);if(day%2)return null;
+  return m[day%m.length];
+}
+const stName={full:'עד הסוף',partial:'חלקית',skip:'לא הצלחתי'};
+const cpName={no:'בלי טקס',delayed:'דחיתי טקס',yes:'עשיתי טקס'};
+
+function render(){
+  const st=sorted(),cur=current(),delay=S.settings.delay||5;
+  $('status').hidden=loaded;
+  $('rungs').innerHTML=st.length?st.map(s=>`<div class="rung ${s.done?'ok':s===cur?'cur':''}" style="height:${30+s.diff*7}%" title="${esc(s.text)}"></div>`).join(''):'<div class="rung" style="height:30%"></div><div class="rung" style="height:50%"></div><div class="rung" style="height:70%"></div>';
+  $('stStep').textContent=cur?(st.indexOf(cur)+1)+'/'+st.length:(st.length?'✓':'–');
+  $('stStreak').textContent=streak();
+  $('stTotal').textContent=S.logs.filter(l=>l.status!=='skip').length;
+  $('stDelay').textContent=delay;$('tDelay').textContent=delay;
+
+  $('emptyLadder').hidden=!!st.length||!loaded;
+  $('allDone').hidden=!(st.length&&!cur);
+  $('hasTask').hidden=!cur;
+  if(cur){
+    const reps=repsFor(cur),doneToday=mainLogs(cur.id).filter(l=>l.date===today()&&l.status!=='skip').length;
+    $('tLevel').textContent=`מדרגה ${st.indexOf(cur)+1} · קושי ${cur.diff}`;
+    $('tText').textContent=cur.text;
+    let ch='';for(let i=0;i<reps;i++)ch+=`<span class="chip ${i<doneToday?'done':''}">חשיפה ${i+1}${i<doneToday?' ✓':''}</span>`;
+    if(doneToday>=reps)ch+=`<span class="chip">המנה של היום הושלמה 💪</span>`;
+    $('tReps').innerHTML=ch;
+    $('logMain').textContent=doneToday>=reps?'עוד חשיפה (בונוס)':'רשום חשיפה';
+    $('stuck').hidden=!isStuck(cur);
+    const r=reviewStep();$('reviewBox').hidden=!r;if(r){$('rText').textContent=r.text;$('logReview').dataset.id=r.id}
+  }
+
+  const ml=cur?mainLogs(cur.id).slice(-8):[];
+  $('chartNote').hidden=false;
+  $('bars').innerHTML=ml.length?ml.map(l=>`<div class="bar"><span>${esc(l.date.slice(5).split('-').reverse().join('/'))}</span><div class="track"><div class="fill" style="width:${Math.max(4,l.peak*10)}%"></div><div class="fill b" style="width:${Math.max(2,l.before*10)}%"></div></div></div>`).join('')+'<p class="mute" style="margin:4px 0 0">כתום: שיא החרדה · פס ירוק דק: לפני</p>':'<p class="mute" style="margin:0">עוד אין תרגולים במדרגה הזאת.</p>';
+
+  $('steps').innerHTML=st.map(s=>`<li class="${s.done?'ok':s===cur?'cur':''}"><span class="d">${esc(s.diff)}</span><span class="tx">${esc(s.text)}</span><span class="row" style="gap:6px"><button data-tog="${esc(s.id)}">${s.done?'החזר':'עברתי'}</button><button data-del="${esc(s.id)}">מחק</button></span></li>`).join('');
+
+  const h=[...S.logs].sort((a,b)=>b.ts-a.ts).slice(0,20);
+  const nm=id=>(S.steps.find(s=>s.id===id)||{}).text||'מדרגה שנמחקה';
+  $('hist').innerHTML=h.length?h.map(l=>`<li><b>${esc(l.date.split('-').reverse().join('/'))}</b> · ${esc(nm(l.stepId))}${l.kind==='review'?' (חזרה)':''}<br><span class="mute">${stName[l.status]} · לפני ${l.before} · שיא ${l.peak} · סוף ${l.after} · ${cpName[l.comp]}${l.note?' · '+esc(l.note):''}</span></li>`).join(''):'<li class="mute">כאן יופיעו התרגולים שלך.</li>';
+}
+
+function saveLocal(){try{localStorage.setItem(LK,JSON.stringify(S))}catch(e){}}
+function put(col,o){if(DB)DB.doc(base+col+'/'+o.id).set(o).catch(()=>{$('status').hidden=false;$('status').textContent='השמירה נכשלה, נסה שוב.'});else saveLocal()}
+function del(col,id){if(DB)DB.doc(base+col+'/'+id).delete().catch(()=>{});else saveLocal()}
+function putSettings(){if(DB)DB.doc(base+'settings/main').set(S.settings).catch(()=>{});else saveLocal()}
+
+function useLocal(note){
+  try{const v=JSON.parse(localStorage.getItem(LK)||'null');if(v){S.steps=v.steps||[];S.logs=v.logs||[];S.settings=v.settings||S.settings}}catch(e){}
+  loaded=true;render();
+  if(note){$('status').hidden=false;$('status').textContent=note}
+}
+
+async function init(){
+  render();
+  if(!window.claude){useLocal();return}
+  const t=setTimeout(()=>{if(!loaded)useLocal('לא הצלחתי להתחבר לשמירה בענן, הנתונים נשמרים במכשיר הזה.')},10000);
+  try{
+    const db=await claude.use('db'),u=await claude.use('user');
+    if(!db||!u){clearTimeout(t);useLocal('הנתונים נשמרים במכשיר הזה בלבד.');return}
+    const id=await u.id();DB=db;base='data/users/'+id+'/lists/';
+    let got=0;const ready=()=>{if(++got>=2&&!loaded){loaded=true;clearTimeout(t)}render()};
+    DB.collection(base+'steps').onSnapshot(s=>{S.steps=s.docs.map(d=>({...d.data()}));ready()},()=>{});
+    DB.collection(base+'logs').onSnapshot(s=>{S.logs=s.docs.map(d=>({...d.data()}));ready()},()=>{});
+    DB.doc(base+'settings/main').onSnapshot(s=>{if(s.exists)S.settings={...S.settings,...s.data()};render()},()=>{});
+  }catch(e){clearTimeout(t);useLocal('הנתונים נשמרים במכשיר הזה בלבד.')}
+}
+
+// add / split
+let splitOf=null;
+$('goAdd').onclick=()=>{$('ladderSec').scrollIntoView({behavior:'smooth'});$('addText').focus()};
+$('splitBtn').onclick=()=>{const c=current();if(!c)return;splitOf=c;$('addText').value='';$('addText').placeholder='גרסה קלה יותר של: '+c.text;$('ladderSec').scrollIntoView({behavior:'smooth'});$('addText').focus()};
+$('addForm').onsubmit=e=>{
+  e.preventDefault();const tx=$('addText').value.trim();if(!tx)return;
+  let diff=+$('addDiff').value;
+  if(splitOf){diff=Math.max(0.5,splitOf.diff-0.5);splitOf=null;$('addText').placeholder='מצב שמפעיל אותי, למשל: לגעת בידית ולא לשטוף ידיים'}
+  const s={id:uid('s'),text:tx,diff,done:false,created:Date.now()};
+  S.steps.push(s);put('steps',s);$('addText').value='';render();
+};
+let armed=null;
+$('steps').onclick=e=>{
+  const b=e.target.closest('button');if(!b)return;
+  if(b.dataset.tog){const s=S.steps.find(x=>x.id===b.dataset.tog);if(!s)return;s.done=!s.done;put('steps',s);render()}
+  if(b.dataset.del){
+    if(armed!==b.dataset.del){armed=b.dataset.del;b.textContent='בטוח?';return}
+    S.steps=S.steps.filter(x=>x.id!==armed);del('steps',armed);armed=null;render();
+  }
+};
+
+// log
+let logCtx=null;
+function openLog(kind,id){
+  const s=S.steps.find(x=>x.id===id);if(!s)return;logCtx={kind,id};
+  $('logTitle').textContent=kind==='review'?'איך הלכה החזרה?':'איך הלך?';
+  $('logFor').textContent=s.text;$('logSec').hidden=false;$('fn').value='';
+  $('logSec').scrollIntoView({behavior:'smooth'});
+}
+$('logMain').onclick=()=>{const c=current();if(c)openLog('main',c.id)};
+$('logReview').onclick=e=>openLog('review',e.currentTarget.dataset.id);
+$('logCancel').onclick=()=>{$('logSec').hidden=true;logCtx=null};
+for(const [i,o] of [['fb','ob'],['fp','op'],['fa','oa']])$(i).oninput=()=>$(o).textContent=$(i).value;
+$('logForm').onsubmit=e=>{
+  e.preventDefault();if(!logCtx)return;
+  const f=new FormData($('logForm'));
+  const l={id:uid('l'),ts:Date.now(),date:today(),stepId:logCtx.id,kind:logCtx.kind,status:f.get('st'),comp:f.get('cp'),before:+$('fb').value,peak:+$('fp').value,after:+$('fa').value,note:$('fn').value.trim()};
+  S.logs.push(l);put('logs',l);
+  const d=S.settings.delay||5;
+  S.settings.delay=l.comp==='no'?Math.min(60,d+3):l.comp==='delayed'?Math.min(60,d+2):Math.max(3,d-2);
+  putSettings();
+  if(l.kind==='main'){
+    const s=S.steps.find(x=>x.id===l.stepId),m=mainLogs(l.stepId).slice(-2);
+    if(s&&m.length===2&&m.every(x=>x.status==='full'&&x.peak<=3)){s.done=true;s.doneDate=today();put('steps',s)}
+  }
+  $('logSec').hidden=true;logCtx=null;render();
+  document.querySelector('.today').scrollIntoView({behavior:'smooth'});
+};
+
+// summary
+$('copyBtn').onclick=async()=>{
+  const st=sorted(),cur=current();
+  const since=new Date();since.setDate(since.getDate()-14);const sd=dstr(since);
+  const rec=S.logs.filter(l=>l.date>=sd).sort((a,b)=>a.ts-b.ts);
+  const nm=id=>(S.steps.find(s=>s.id===id)||{}).text||'?';
+  let t='סיכום תרגול ERP – שבועיים אחרונים\n';
+  t+=`מדרגות שעברתי: ${st.filter(s=>s.done).length} מתוך ${st.length}\n`;
+  t+=`מדרגה נוכחית: ${cur?cur.text+' (קושי '+cur.diff+')':'סיימתי את כל הסולם'}\n`;
+  t+=`ימים ברצף: ${streak()} · יעד דחיית טקס: ${S.settings.delay||5} דקות\n\n`;
+  t+=rec.length?rec.map(l=>`${l.date.split('-').reverse().join('/')} – ${nm(l.stepId)}: ${stName[l.status]}, לפני ${l.before}, שיא ${l.peak}, סוף ${l.after}, ${cpName[l.comp]}${l.note?' – '+l.note:''}`).join('\n'):'אין תרגולים בשבועיים האחרונים.';
+  if(cur&&isStuck(cur))t+='\n\nנתקעתי במדרגה הנוכחית – אשמח לעבוד עליה ביחד.';
+  try{await navigator.clipboard.writeText(t);$('copyMsg').textContent='הועתק ✓'}catch(e){$('copyMsg').textContent='ההעתקה נחסמה בדפדפן הזה'}
+};
+
+init();
+}
+</script>
+</body>
+</html>

@@ -234,6 +234,16 @@ header p{margin:6px 0 18px;color:#bfe0d4}
 </section>
 
 <section>
+  <h2>גיבוי והעברה</h2>
+  <div class="card">
+    <p style="margin-top:0">מעבירים את כל המדרגות וההיסטוריה למכשיר או לקישור אחר: לוחצים "העתק גיבוי", ובצד השני מדביקים כאן ולוחצים "שחזר".</p>
+    <div class="row"><button class="pri" id="bkCopy">העתק גיבוי</button><span class="mute" id="bkMsg"></span></div>
+    <textarea id="bkIn" rows="3" style="margin-top:12px" placeholder="הדבק כאן את הגיבוי" aria-label="הדבקת גיבוי"></textarea>
+    <div class="row" style="margin-top:8px"><button id="bkRestore">שחזר</button></div>
+  </div>
+</section>
+
+<section>
   <h2>סיכום למטפל</h2>
   <div class="card">
     <p style="margin-top:0">העתק ושלח לפסיכולוג לפני הפגישה, כדי שתעבדו ביחד על המקום שבו נתקעת.</p>
@@ -399,6 +409,25 @@ $('copyBtn').onclick=async()=>{
   t+=rec.length?rec.map(l=>`${l.date.split('-').reverse().join('/')} – ${nm(l.stepId)}: ${stName[l.status]}, לפני ${l.before}, שיא ${l.peak}, סוף ${l.after}, ${cpName[l.comp]}${l.note?' – '+l.note:''}`).join('\n'):'אין תרגולים בשבועיים האחרונים.';
   if(cur&&isStuck(cur))t+='\n\nנתקעתי במדרגה הנוכחית – אשמח לעבוד עליה ביחד.';
   try{await navigator.clipboard.writeText(t);$('copyMsg').textContent='הועתק ✓'}catch(e){$('copyMsg').textContent='ההעתקה נחסמה בדפדפן הזה'}
+};
+
+// backup
+$('bkCopy').onclick=async()=>{
+  const t='SULAM1:'+JSON.stringify({steps:S.steps,logs:S.logs,settings:S.settings});
+  try{await navigator.clipboard.writeText(t);$('bkMsg').textContent='הגיבוי הועתק ✓ עכשיו הדבק אותו באפליקציה החדשה'}catch(e){$('bkIn').value=t;$('bkIn').select();$('bkMsg').textContent='סמן את הטקסט בתיבה והעתק אותו ידנית'}
+};
+$('bkRestore').onclick=()=>{
+  let v=$('bkIn').value.trim();
+  try{
+    if(!v.startsWith('SULAM1:'))throw 0;
+    v=JSON.parse(v.slice(7));
+    const ids=new Set(S.steps.map(s=>s.id)),lids=new Set(S.logs.map(l=>l.id));
+    let n=0;
+    for(const s of v.steps||[])if(s&&s.id&&!ids.has(s.id)){S.steps.push(s);put('steps',s);n++}
+    for(const l of v.logs||[])if(l&&l.id&&!lids.has(l.id)){S.logs.push(l);put('logs',l);n++}
+    if(v.settings&&v.settings.delay){S.settings.delay=Math.max(S.settings.delay||0,v.settings.delay);putSettings()}
+    $('bkIn').value='';$('bkMsg').textContent=n?'שוחזרו '+n+' פריטים ✓':'הכול כבר היה כאן';render();
+  }catch(e){$('bkMsg').textContent='זה לא נראה כמו גיבוי של הסולם. נסה להעתיק שוב.'}
 };
 
 init();

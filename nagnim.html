@@ -68,7 +68,7 @@ nav.tabs button[aria-current=page]{color:var(--accent)}
 .evrow{display:flex;align-items:center;gap:10px;width:100%;text-align:right;margin-top:8px;padding:12px;border-radius:12px;background:var(--surface);border:1px solid var(--line);border-inline-start:5px solid #6f7fa0;color:var(--ink);font:inherit}
 .evrow.st-full{border-inline-start-color:var(--ok)}.evrow.st-miss{border-inline-start-color:var(--bad)}.evrow.st-wait{border-inline-start-color:var(--warn)}
 .evrow .t{font-weight:700}.evrow .chev{color:var(--mute)}
-.st-wait{color:var(--warn);font-weight:700;margin-top:6px}.cf-ok{border-color:var(--ok);color:var(--ink)}.cf-no{border-color:var(--bad);color:var(--bad);text-decoration:line-through}.cf-wait{border-color:var(--warn);color:var(--ink)}
+.st-wait{color:var(--warn);font-weight:700;margin-top:6px}.cf-ok{border-color:var(--ok);color:var(--ink)}.cf-no{border-color:var(--bad);color:var(--bad);text-decoration:line-through}.cf-wait{border-color:var(--warn);color:var(--ink)}.cf-res{border-color:#8fa8ff;color:var(--ink)}.cfrow{border-top:1px solid var(--line);padding:8px 0 2px;margin-top:6px}.cfn{font-weight:700}.cfrow.cf-no .cfn{color:var(--bad);text-decoration:line-through}.cfrow.cf-wait .cfn{color:var(--warn)}.cfrow.cf-res .cfn{color:#8fa8ff}.chip.sm2{padding:4px 9px;font-size:13px;min-height:32px}.chip.sm2.cf-ok[aria-pressed=true]{background:rgba(80,200,120,.18)}.chip.sm2.cf-res[aria-pressed=true]{background:rgba(143,168,255,.18)}.chip.sm2.cf-wait[aria-pressed=true]{background:rgba(255,190,80,.18)}.chip.sm2.cf-no[aria-pressed=true]{background:rgba(255,90,90,.15);text-decoration:none}
 .legend{display:flex;gap:14px;flex-wrap:wrap;color:var(--mute);font-size:13px;margin:4px 2px 6px}.legend span{display:inline-flex;align-items:center;gap:5px}
 .st-miss{color:var(--bad);font-weight:700;margin-top:6px}.st-full{color:var(--ok);font-weight:700;margin-top:6px}
 .ev-miss{border-color:rgba(229,100,92,.55)}.ev-full{border-color:rgba(76,194,122,.45)}
@@ -169,7 +169,7 @@ h1.brand{display:flex;align-items:center;gap:10px}h1.brand img{border-radius:10p
    <b>גיבוי לקובץ</b>
    <p class="hint">בנוסף לענן, אפשר להוריד עותק לקובץ.</p>
    <div class="row" style="margin-top:8px"><button type="button" id="bkOut">⬇️ הורד גיבוי</button><button type="button" id="bkIn">⬆️ שחזר מגיבוי</button><input type="file" id="bkFile" accept=".json,application/json" hidden></div>
-   <p class="hint" style="text-align:center;margin-top:14px">גרסה: 10.12 · 18:45</p>
+   <p class="hint" style="text-align:center;margin-top:14px">גרסה: 20.12 · 21:15</p>
   </div>
  </section>
 <div hidden><b id="wTitle"></b><div id="wAlert"></div><div id="evList"></div><button id="wPrev"></button><button id="wNext"></button><button id="goSend"></button></div>
@@ -262,7 +262,11 @@ function askOn(){return !!D.org.askConfirm}
 function confOf(e,mid){var v=(e.conf||{})[mid];if(v)return v;return askOn()?"wait":"ok"}
 function setConf(e,mid,v){e.conf=e.conf||{};if(v==="wait"&&askOn())delete e.conf[mid];else if(v==="ok"&&!askOn())delete e.conf[mid];else e.conf[mid]=v}
 var GEN="נגנים נוספים (לא מפורט)";
-function rawCat(e,cat,st){return(e.musicians||[]).map(mus).filter(function(m){return m&&(m.inst||"")===cat&&(!st||confOf(e,m.id)===st)}).length}
+function rawCat(e,cat,st){return(e.musicians||[]).map(mus).filter(function(m){var c=m&&confOf(e,m.id);return m&&(m.inst||"")===cat&&(!st||c===st||(st==="ok"&&c==="res"))}).length}
+var CI={ok:["✅","סגור"],res:["🔒","שריון"],wait:["❓","ממתין לתשובה"],no:["❌","לא יכול"]};
+function cfIcon(e,id){var c=confOf(e,id);return c==="wait"?"❓ ":c==="res"?"🔒 ":c==="no"?"❌ ":"✓ "}
+function confRow(e,m,re){var st=confOf(e,m.id),r=el("div","cfrow cf-"+st);r.appendChild(el("div","cfn",(st==="wait"?"❓ ":st==="res"?"🔒 ":"")+m.name+(m.inst?" · "+m.inst:"")));var cc=el("div","chips");cc.style.marginTop="4px";
+ ["ok","res","wait","no"].forEach(function(k){var on=st===k,b=el("button","chip sm2 cf-"+k,CI[k][0]+" "+(k==="wait"?"ממתין":CI[k][1]));b.type="button";b.setAttribute("aria-pressed",on);b.setAttribute("aria-label",m.name+": "+CI[k][1]);b.onclick=function(){if(st===k)return;setConf(e,m.id,k);save();re();toast(m.name+": "+CI[k][1])};cc.appendChild(b)});r.appendChild(cc);return r}
 function genFill(e){var r=reqOf(e),cats={},okS=0,allS=0;(e.musicians||[]).map(mus).filter(Boolean).forEach(function(m){cats[m.inst||""]=1});
  for(var c in cats){if(c===GEN)continue;var need=+r[c]||0,ok=rawCat(e,c,"ok"),w=rawCat(e,c,"wait");okS+=Math.max(0,ok-need);allS+=Math.max(0,ok+w-need)}
  var g=+r[GEN]||0,o=Math.min(g,okS);return{ok:o,wait:Math.min(g-o,allS-okS)}}
@@ -295,30 +299,28 @@ function evCard(e,redraw){
   var ed=el("button","sm","✎ ערוך");ed.type="button";ed.onclick=function(){goDay(e.date);show("cal");evForm(e);$("evForm").scrollIntoView({behavior:"smooth",block:"start"})};top.appendChild(ed);c.appendChild(top);
   var l=el("div","l");l.appendChild(document.createTextNode("שעה: "));l.appendChild(el("b","",e.time?(e.approx?"בערך ":"")+e.time:"תעודכן"));if(e.duration)l.appendChild(document.createTextNode(" · "+e.duration));if(e.type){l.appendChild(document.createTextNode(" · "+e.type))}c.appendChild(l);
   if(e.note)c.appendChild(el("div","l",e.note));
+  if(!(e.hall||"").trim())c.appendChild(el("div","st-miss","⚠ עוד אין אולם – לחץ ✎ ערוך כשתדע"));
   var sr=el("div","row snd");sr.appendChild(el("span","l","🔊 הגברה:"));
   [["big","גדולה"],["small","קטנה"],["none","בלי"]].forEach(function(o){var on=soundOf(e)===o[0],b=el("button","chip",(on?"✓ ":"")+o[1]);b.type="button";b.setAttribute("aria-pressed",on);
    b.onclick=function(){e.sound=o[0]===soundAuto(e)?undefined:o[0];if(e.sound===undefined)delete e.sound;save();redraw()};sr.appendChild(b)});
   var why=soundOf(e)==="big"?"מיקסר, ליין-ארי וסאבים":soundOf(e)==="small"?"2 רמקולים RCF":"";if(why)sr.appendChild(el("span","hint",why+(e.sound?"":hasDrums(e)?" · כי יש תופים":" · אוטומטי")));
   c.appendChild(sr);
   if(reqTotal(e)){var r=reqOf(e),parts=[];for(var k in r)if(+r[k])parts.push(k+" "+assignedIn(e,k)+"/"+r[k]);c.appendChild(el("div","l","🎼 סגורים מתוך ההרכב: "+parts.join(" · ")));
-   var wt=waiting(e);if(wt.length)c.appendChild(el("div","st-wait","⏳ ממתין לאישור: "+missText(wt)));
+   var wt=waiting(e);if(wt.length)c.appendChild(el("div","st-wait","❓ ממתין לתשובה: "+missText(wt)));
    var ms=missing(e);if(ms.length){var mm=el("div","st-miss","⚠ חסר: "+missText(ms));c.appendChild(mm);
     var dd=daysTo(e.date);if(dd>=0&&dd<=ALERT_DAYS)mm.textContent+=" · "+(dd===0?"האירוע היום!":dd===1?"האירוע מחר!":"עוד "+dd+" ימים")}
    else if(!wt.length)c.appendChild(el("div","st-full","✓ ההרכב סגור"))}
   var ch=el("div","");
   if(!D.musicians.length)c.appendChild(el("p","hint","הוסף נגנים במסך 🎻 נגנים כדי לשבץ אותם."));
   var cnt=(e.musicians||[]).filter(function(i){return mus(i)}).length;
-  if(cnt){var who=el("div","chips");var CI={ok:["✅","אישר"],wait:["⏳","ממתין"],no:["❌","לא יכול"]};
-   (e.musicians||[]).map(mus).filter(Boolean).forEach(function(m){var st=confOf(e,m.id),b=el("button","chip cf-"+st,CI[st][0]+" "+m.name+(m.inst?" · "+m.inst:""));b.type="button";b.setAttribute("aria-label",m.name+": "+CI[st][1]+". לחץ כדי לשנות ידנית");
-    b.onclick=function(){var nx=askOn()?{wait:"ok",ok:"no",no:"wait"}[confOf(e,m.id)]:{ok:"no",no:"ok",wait:"no"}[confOf(e,m.id)];setConf(e,m.id,nx);save();redraw();toast(m.name+": "+CI[nx][1])};who.appendChild(b)});
-   c.appendChild(who);c.appendChild(el("p","hint",askOn()?"⏳ ממתין · ✅ אישר · ❌ לא יכול. נגן בלי אינטרנט? לחץ על השם שלו כדי לסמן ידנית.":"✅ סגור · ❌ לא יכול (לחץ על שם כדי לשנות)"))}
+  if(cnt){var who=el("div","");(e.musicians||[]).map(mus).filter(Boolean).forEach(function(m){who.appendChild(confRow(e,m,redraw))});c.appendChild(who)}
   var full=reqTotal(e)>0&&!missing(e).length,mcats=missing(e).map(function(x){return x.cat}),onlyMiss=!editEv[e.id]&&mcats.length&&mcats.indexOf(GEN)<0;
   if(D.musicians.length&&full&&!editEv[e.id]){var chg=el("button","sm","✎ שנה הרכב (מישהו ביטל?)");chg.type="button";chg.style.marginTop="8px";chg.onclick=function(){editEv[e.id]=true;openEv[e.id]=true;redraw()};c.appendChild(chg)}
   else if(D.musicians.length){
   var dt0=el("details");dt0.open=!!openEv[e.id]||(!cnt&&!reqTotal(e));dt0.ontoggle=function(){openEv[e.id]=dt0.open};dt0.appendChild(el("summary","",cnt?"סגור / שנה נגנים":"סגור נגנים לאירוע"));
   var need=reqOf(e);
   byCat().filter(function(g){return g.list.length&&!hideCat(e,g.cat)&&(!onlyMiss||mcats.indexOf(g.cat)>=0)}).forEach(function(g){var row=el("div","");var lbl=g.cat;if(+need[g.cat])lbl+=" (צריך "+need[g.cat]+", סגורים "+assignedIn(e,g.cat)+")";row.appendChild(el("div","l",lbl));var cc=el("div","chips");cc.style.marginTop="4px";
-  g.list.forEach(function(m){var on=(e.musicians||[]).indexOf(m.id)>=0,b=el("button","chip",(on?"✓ ":"")+m.name);b.type="button";b.setAttribute("aria-pressed",on);
+  g.list.forEach(function(m){var on=(e.musicians||[]).indexOf(m.id)>=0,b=el("button","chip",(on?cfIcon(e,m.id):"")+m.name);b.type="button";b.setAttribute("aria-pressed",on);
    var busy=busyFor(e,m);if(busy&&!on){b.textContent+=" (תפוס)";b.title="משובץ באותו יום ב"+(busy.hall||"")}
    b.onclick=function(){e.musicians=e.musicians||[];var i=e.musicians.indexOf(m.id);if(i<0&&busy&&!confirm(m.name+" כבר סגור באותו יום ב"+(busy.hall||"אירוע אחר")+". לסגור גם כאן?"))return;if(i>=0)e.musicians.splice(i,1);else e.musicians.push(m.id);openEv[e.id]=true;save();redraw()};cc.appendChild(b)});row.appendChild(cc);ch.appendChild(row)});
   if(onlyMiss){var allb=el("button","lnk","הצג את כל הנגנים");allb.type="button";allb.onclick=function(){editEv[e.id]=true;openEv[e.id]=true;redraw()};ch.appendChild(allb)}
@@ -391,7 +393,7 @@ function evSendPanel(e,box,redraw){box.innerHTML="";var w=el("div","card");w.sty
  box.appendChild(w)}
 
 /* ---- התראות על חוסרים ---- */
-function openEvents(){return D.events.filter(function(e){var st=evState(e);return daysTo(e.date)>=0&&(st==="miss"||st==="wait"||(st==="none"&&!(e.musicians||[]).length))}).sort(function(a,b){return a.date.localeCompare(b.date)})}
+function openEvents(){return D.events.filter(function(e){var st=evState(e);return daysTo(e.date)>=0&&(st==="miss"||st==="wait"||(st==="none"&&!(e.musicians||[]).length)||!(e.hall||"").trim())}).sort(function(a,b){return a.date.localeCompare(b.date)})}
 var openCollapsed=false;try{openCollapsed=localStorage.getItem("nag-open-col")==="1"}catch(x){}
 function drawAlerts(box){box.innerHTML="";
  var list=openEvents();
@@ -403,11 +405,12 @@ function drawAlerts(box){box.innerHTML="";
  hd.onclick=function(){openCollapsed=!openCollapsed;try{localStorage.setItem("nag-open-col",openCollapsed?"1":"0")}catch(x){}drawAlerts(box)};c.appendChild(hd);
  if(!openCollapsed)list.forEach(function(e){var d=daysTo(e.date),dd=fromIso(e.date),b=el("button","alrow"+(d<=ALERT_DAYS?" urg":""));b.type="button";
   var when=d===0?"היום":d===1?"מחר":d<=ALERT_DAYS?"בעוד "+d+" ימים":"";
-  b.appendChild(el("div","olt",(when?when+" · ":"")+"יום "+DAYS[dd.getDay()]+" "+dm(e.date)+" · "+(e.hall||"")));
-  b.appendChild(el("div","old",(e.musicians||[]).length||reqTotal(e)?gapText(e)||"אין נגנים סגורים":"אין נגנים סגורים · לא הוגדר הרכב"));
+  b.appendChild(el("div","olt",(when?when+" · ":"")+"יום "+DAYS[dd.getDay()]+" "+dm(e.date)+" · "+(e.hall||"📍 אין אולם")));
+  var nh=(e.hall||"").trim()?"":"⚠ חסר אולם",gt=(e.musicians||[]).length||reqTotal(e)?gapText(e)||(evState(e)==="full"?"":"אין נגנים סגורים"):"אין נגנים סגורים · לא הוגדר הרכב";
+  b.appendChild(el("div","old",[nh,gt].filter(Boolean).join(" · ")));
   b.onclick=function(){openEv[e.id]=true;goDay(e.date);show("cal");setTimeout(function(){var n=document.querySelector('#calDay [data-ev="'+e.id+'"]');if(n)n.scrollIntoView({behavior:"smooth",block:"start"})},50)};c.appendChild(b)});
  box.appendChild(c)}
-function gapText(e){var a=missing(e),b=waiting(e),o=[];if(a.length)o.push("חסר: "+missText(a));if(b.length)o.push("ממתין לאישור: "+missText(b));return o.join(" · ")}
+function gapText(e){var a=missing(e),b=waiting(e),o=[];if(a.length)o.push("חסר: "+missText(a));if(b.length)o.push("ממתין לתשובה: "+missText(b));return o.join(" · ")}
 function moshCheck(){if(!isMosh())return;var tw=targetWeek();if(!weekEventsOf(tw).length)return;var k="nag-mosh-"+iso(tw);try{if(localStorage.getItem(k))return;localStorage.setItem(k,"1")}catch(x){}wk=tw;show("send");toast("🌙 שבוע טוב! הנה סידור השבוע – לחץ \"שלח לכל הנגנים\"")}
 function lastAlertCheck(){var list=D.events.filter(function(e){var d=daysTo(e.date),st=evState(e);return d>=0&&d<=3&&(st==="miss"||st==="wait")});if(!list.length)return;
  var k="nag-alert-"+iso(new Date());try{if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,"1")}catch(x){}
@@ -419,7 +422,7 @@ function remindIcs(e){
  function f(x){return x.getFullYear()+pad(x.getMonth()+1)+pad(x.getDate())+"T"+pad(x.getHours())+pad(x.getMinutes())+"00"}
  var end=new Date(d.getTime()+15*60000),esc=function(t){return String(t).replace(/[\\,;]/g,function(m){return"\\"+m}).replace(/\n/g,"\\n")};
  var ics=["BEGIN:VCALENDAR","VERSION:2.0","PRODID:-//nagnim//he","BEGIN:VEVENT","UID:"+uid()+"@nagnim","DTSTAMP:"+f(new Date()),"DTSTART:"+f(d),"DTEND:"+f(end),
-  "SUMMARY:"+esc("🎻 לסגור נגנים: "+(e.hall||"")+" ("+dm(e.date)+")"),"DESCRIPTION:"+esc((missing(e).length?"חסר: "+missText(missing(e)):"ממתין לאישור: "+missText(waiting(e)))+"\nפתח את סידור נגנים ובדוק אם עדיין חסר."),
+  "SUMMARY:"+esc("🎻 לסגור נגנים: "+(e.hall||"")+" ("+dm(e.date)+")"),"DESCRIPTION:"+esc((missing(e).length?"חסר: "+missText(missing(e)):"ממתין לתשובה: "+missText(waiting(e)))+"\nפתח את סידור נגנים ובדוק אם עדיין חסר."),
   "BEGIN:VALARM","ACTION:DISPLAY","TRIGGER:PT0M","DESCRIPTION:"+esc("לסגור נגנים ל"+(e.hall||"")),"END:VALARM","END:VEVENT","END:VCALENDAR"].join("\r\n");
  try{var file=new File([ics],"nagnim-"+e.date+".ics",{type:"text/calendar"});if(navigator.canShare&&navigator.canShare({files:[file]})&&/iPhone|iPad|Android/i.test(navigator.userAgent)){navigator.share({files:[file]}).catch(function(){location.href="data:text/calendar;charset=utf-8,"+encodeURIComponent(ics)});return}}catch(x){}
  if(/iPhone|iPad/i.test(navigator.userAgent)){location.href="data:text/calendar;charset=utf-8,"+encodeURIComponent(ics);return}
@@ -474,10 +477,10 @@ function evForm(e){
  if(!isNew){r.appendChild(el("span","sp"));var dl=el("button","sm","🗑 מחק");dl.type="button";dl.onclick=function(){if(!confirm("למחוק את האירוע ב"+(e.hall||"")+"?"))return;D.del=D.del||{};D.del[e.id]=Date.now();D.events=D.events.filter(function(o){return o!==e});save();box.innerHTML="";draw()};r.appendChild(dl)}
  c.appendChild(r);
  cn.onclick=function(){box.innerHTML=""};
- sv.onclick=function(){if(!fDate.value){toast("צריך תאריך");fDate.focus();return}if(!fHall.value.trim()){toast("צריך אולם");fHall.focus();return}
+ sv.onclick=function(){if(!fDate.value){toast("צריך תאריך");fDate.focus();return}
   e.date=fDate.value;e.time=fTime.value;e.hall=fHall.value.trim();e.type=fType.value.trim();e.note=fNote.value.trim();e.client=fCl.value.trim();e.clientPhone=fClP.value.trim();e.contact=fCo.value.trim();e.contactPhone=fCoP.value.trim();e.required=reqW.get();
   if(isNew){e.id=uid();e.musicians=D.musicians.filter(function(m){return m.fixed}).map(function(m){return m.id});D.events.push(e)}
-  save();box.innerHTML="";goDay(e.date);draw();toast(isNew?"✓ האירוע נוסף":"✓ נשמר")};
+  save();box.innerHTML="";goDay(e.date);draw();toast((isNew?"✓ האירוע נוסף":"✓ נשמר")+(e.hall?"":" · ⚠ עוד אין אולם"))};
  box.appendChild(c);fHall.focus()}
 $("addEv").onclick=function(){evForm(null)};
 
@@ -600,6 +603,7 @@ function wzDraw(){
  m.appendChild(el("h2","",WZT[WZ.step-1]));
  var body=el("div","");m.appendChild(body);var nav=el("div","wnav");m.appendChild(nav);
  [wz1,wz2,wz3,wz4][WZ.step-1](body,nav);o.scrollTop=0}
+function hallWarn(e,box){var o=[];if(!(e.hall||"").trim())o.push("אולם");if(!e.time)o.push("שעה");if(o.length)box.appendChild(el("div","st-miss","⚠ עוד חסר: "+o.join(" ו")+" · אפשר לשמור ולהשלים אחר כך ב✎ ערוך"))}
 function wzBtn(nav,txt,cls,fn){var b=el("button",cls||"",txt);b.type="button";b.onclick=fn;nav.appendChild(b);return b}
 
 /* שלב 1: הדבקה */
@@ -627,7 +631,7 @@ function wz2(body,nav){
  if(WZ.txt){var ag=el("details"),as=el("summary","","📄 טקסט ההסכם המקורי");ag.appendChild(as);ag.appendChild(el("pre","msg",WZ.txt));body.appendChild(ag)}
  wzBtn(nav,"→ חזור","",function(){wzGo(1)});
  wzBtn(nav,"✓ הפרטים נכונים · לסגירת נגנים ←","pri",function(){
-  if(!fDate.value){toast("צריך תאריך");fDate.focus();return}if(!fHall.value.trim()){toast("צריך אולם");fHall.focus();return}
+  if(!fDate.value){toast("צריך תאריך");fDate.focus();return}
   var req=rq.get(),hall=fHall.value.trim(),ev=WZ.e||D.events.filter(function(o){return o.date===fDate.value&&o.hall===hall&&(!fTime.value||!o.time||o.time===fTime.value)})[0],isNew=!ev;
   if(isNew)ev={id:uid(),musicians:D.musicians.filter(function(m){return m.fixed}).map(function(m){return m.id})};
   ev.date=fDate.value;ev.time=fTime.value;ev.approx=!!(a&&a.approx&&fTime.value===a.time);ev.hall=hall;ev.type=fType.value.trim();ev.client=fCl.value.trim();ev.price=fPr.value.trim();
@@ -639,9 +643,10 @@ function wz2(body,nav){
 function wz3(body,nav){
  var e=WZ.e,need=reqOf(e),re=function(){var o=$("wiz"),y=o?o.scrollTop:0;wzSave();wzDraw();if($("wiz"))$("wiz").scrollTop=y};
  var d=fromIso(e.date),top=el("div","agrsum");
- top.appendChild(el("div","agrn",e.hall||""));top.appendChild(el("div","","📅 יום "+DAYS[d.getDay()]+" "+dm(e.date)+(e.time?" · 🕘 "+(e.approx?"בערך ":"")+e.time:"")));
+ top.appendChild(el("div","agrn",e.hall||"📍 אולם יעודכן"));top.appendChild(el("div","","📅 יום "+DAYS[d.getDay()]+" "+dm(e.date)+(e.time?" · 🕘 "+(e.approx?"בערך ":"")+e.time:"")));
+ hallWarn(e,top);
  var ms=missing(e),wt=waiting(e);
- top.appendChild(el("div",ms.length?"st-miss":wt.length?"st-wait":"st-full",ms.length?"⚠ חסר: "+missText(ms):wt.length?"⏳ ממתין לאישור: "+missText(wt):"✓ ההרכב סגור"));body.appendChild(top);
+ top.appendChild(el("div",ms.length?"st-miss":wt.length?"st-wait":"st-full",ms.length?"⚠ חסר: "+missText(ms):wt.length?"❓ ממתין לתשובה: "+missText(wt):"✓ ההרכב סגור"));body.appendChild(top);
  if(!D.musicians.length){body.appendChild(el("div","empty","עוד אין נגנים ברשימה. הוסף אותם במסך 🎻 נגנים, ואז חזור לאירוע מהמסך הראשי."))}
  else{
   body.appendChild(el("p","hint","מי שכבר סגרת איתו – לחץ על השם שלו כדי לשבץ. \"(תפוס)\" = כבר משובץ באירוע אחר באותו יום."));
@@ -649,10 +654,10 @@ function wz3(body,nav){
    var c=el("div","card");var lbl=g.cat;if(+need[g.cat])lbl+=" · צריך "+need[g.cat]+", סגורים "+assignedIn(e,g.cat);var h=el("b","",lbl);c.appendChild(h);
    if(+need[g.cat]&&assignedIn(e,g.cat)>=+need[g.cat])h.className="st-full";
    var cc=el("div","chips");
-   g.list.forEach(function(m){var on=(e.musicians||[]).indexOf(m.id)>=0,b=el("button","chip",(on?"✓ ":"")+m.name);b.type="button";b.setAttribute("aria-pressed",on);
+   g.list.forEach(function(m){var on=(e.musicians||[]).indexOf(m.id)>=0,b=el("button","chip",(on?cfIcon(e,m.id):"")+m.name);b.type="button";b.setAttribute("aria-pressed",on);
     var busy=busyFor(e,m);if(busy&&!on)b.textContent+=" (תפוס)";
     b.onclick=function(){e.musicians=e.musicians||[];var i=e.musicians.indexOf(m.id);if(i<0&&busy&&!confirm(m.name+" כבר סגור באותו יום ב"+(busy.hall||"אירוע אחר")+". לסגור גם כאן?"))return;if(i>=0)e.musicians.splice(i,1);else{e.musicians.push(m.id);setConf(e,m.id,"ok")}save();re()};cc.appendChild(b)});
-   c.appendChild(cc);body.appendChild(c)});
+   c.appendChild(cc);g.list.filter(function(m){return(e.musicians||[]).indexOf(m.id)>=0}).forEach(function(m){c.appendChild(confRow(e,m,re))});body.appendChild(c)});
   if(daysTo(e.date)>=0){openAsk[e.id]=openAsk[e.id]||!!missing(e).length;var ab=askBox(e,re);ab.classList.add("card");body.appendChild(ab)}}
  wzBtn(nav,"→ חזור","",function(){wzGo(2)});
  wzBtn(nav,"💾 לסיכום ושמירה ←","pri",function(){wzGo(4)})}
@@ -660,13 +665,13 @@ function wz3(body,nav){
 /* שלב 4: סיכום, שמירה ויומן */
 function wz4(body,nav){
  var e=WZ.e,d=fromIso(e.date),c=el("div","agrsum");
- c.appendChild(el("div","agrn",e.hall||""));
+ c.appendChild(el("div","agrn",e.hall||"📍 אולם יעודכן"));hallWarn(e,c);
  c.appendChild(el("div","","📅 יום "+DAYS[d.getDay()]+" "+d.getDate()+" ב"+MONTHS[d.getMonth()]+" "+d.getFullYear()+(e.time?" · 🕘 עלייה "+(e.approx?"בערך ":"")+e.time:"")));
  if(e.type||e.client)c.appendChild(el("div","",(e.type?"🎉 "+e.type:"")+(e.type&&e.client?" · ":"")+(e.client?"👤 "+e.client:"")));
  if(e.price)c.appendChild(el("div","","💰 "+Number(e.price).toLocaleString("he-IL")+" ₪"));
  var snd=soundOf(e);if(snd!=="none")c.appendChild(el("div","","🔊 הגברה "+(snd==="big"?"גדולה":"קטנה")));
  var ms=(e.musicians||[]).map(mus).filter(Boolean).filter(function(m){return confOf(e,m.id)!=="no"});
- c.appendChild(el("div","","🎶 "+(ms.length?ms.map(function(m){return m.name+(m.inst?" ("+m.inst+")":"")}).join(", "):"עוד אין נגנים סגורים")));
+ c.appendChild(el("div","","🎶 "+(ms.length?ms.map(function(m){var cf=confOf(e,m.id);return m.name+(cf==="wait"?" ?":cf==="res"?" 🔒":"")+(m.inst?" ("+m.inst+")":"")}).join(", "):"עוד אין נגנים סגורים")));
  var miss=missing(e);c.appendChild(el("div",miss.length?"st-miss":"st-full",miss.length?"⚠ עוד חסר: "+missText(miss)+" – תקבל תזכורת כשהתאריך יתקרב":"✓ ההרכב סגור"));
  body.appendChild(c);
   body.appendChild(el("p","hint","האירוע יישמר במסך 🗓️ יומן של האפליקציה. אחרי השמירה האשף ייסגר."));
@@ -753,7 +758,7 @@ function evBlock(e,m){var d=fromIso(e.date),L=[];
  return L.join("\n")}
 var CATLBL={"קלידים":"קלידן"};
 function lineupLines(e){var by={},out=[],n=0,snd=[];
- (e.musicians||[]).forEach(function(id){var m=mus(id);if(!m||confOf(e,id)==="no")return;if(isSnd(m.inst)){snd.push(m.name);return}var c=m.inst||"נגן";(by[c]=by[c]||[]).push(m.name);n++});
+ (e.musicians||[]).forEach(function(id){var m=mus(id);if(!m||confOf(e,id)==="no")return;if(isSnd(m.inst)){snd.push(m.name);return}var c=m.inst||"נגן";(by[c]=by[c]||[]).push(m.name+(confOf(e,id)==="wait"?" (?)":""));n++});
  var r=reqOf(e);Object.keys(r).forEach(function(c){if(!isSnd(c)&&!by[c]&&+r[c]>0)by[c]=[]});
  var order=catsSorted().concat(Object.keys(by).filter(function(c){return D.cats.indexOf(c)<0}));
  order.forEach(function(c){if(by[c])out.push((CATLBL[c]||c)+" - "+(by[c].length?by[c].join(" ו"):"ייסגר בהמשך"))});
@@ -915,6 +920,13 @@ function drawCats(){var b=$("catBox");if(b.hidden)return;b.innerHTML="";b.append
 $("mSave").onclick=function(){var n=$("mName").value.trim();if(!n){toast("צריך שם");$("mName").focus();return}
  var m=editM||{id:uid()};m.name=n;m.inst=$("mInst").value.trim();m.phone=$("mPhone").value.trim();m.fixed=$("mFixed").checked;m.sms=$("mSms").checked;if(!m.sms)delete m.sms;m.up=$("mUp").checked;if(!editM)D.musicians.push(m);
  save();toast(editM?"✓ עודכן":"✓ "+n+" נוסף");resetM();drawMus()};
+function futureEvs(m){var t=iso(new Date());return D.events.filter(function(e){return e.date>=t&&(e.musicians||[]).indexOf(m.id)>=0&&confOf(e,m.id)!=="no"}).sort(function(x,y){return(x.date+(x.time||"99")).localeCompare(y.date+(y.time||"99"))})}
+function futureMsg(m){var y=new Date().getFullYear(),L=futureEvs(m).map(function(e){var d=fromIso(e.date),tm=timeFor(e,m),p=["יום "+DAYS[d.getDay()]+" "+dm(e.date)+(d.getFullYear()!==y?"."+String(d.getFullYear()).slice(2):"")];if((e.hall||"").trim())p.push(e.hall.trim());if(tm)p.push(tm);return p.join(" · ")});
+ return"היי "+String(m.name||"").split(" ")[0]+", אלה התאריכים שלך מהיום והלאה:\n\n"+L.join("\n")}
+function futurePanel(m,box){if(box.childNodes.length){box.innerHTML="";return}var n=futureEvs(m).length;if(!n){toast("ל"+m.name+" אין תאריכים מהיום והלאה");return}
+ var w=el("div","card");w.style.background="#0e1626";w.appendChild(el("b","","📋 "+n+" תאריכים קדימה ל"+m.name));var t=futureMsg(m),pr=el("pre","msg",t);w.appendChild(pr);var r=el("div","row");r.style.marginTop="8px";
+ var s0=el("button","pri wa",m.sms?"💬 שלח ב-SMS":"שלח בווצאפ");s0.type="button";s0.onclick=function(){var u=msgUrl(m,t);if(/iPhone|iPad|Android/i.test(navigator.userAgent)||m.sms)location.href=u;else window.open(u,"_blank","noopener")};r.appendChild(s0);
+ var cp=el("button","sm","העתק");cp.type="button";cp.onclick=function(){try{navigator.clipboard.writeText(t).then(function(){toast("✓ הועתק")},function(){toast("לא הצלחתי להעתיק")})}catch(x){toast("לא הצלחתי להעתיק")}};r.appendChild(cp);w.appendChild(r);box.appendChild(w)}
 function drawMus(){fillCats();var box=$("musList");box.innerHTML="";
  if(!D.musicians.length){box.appendChild(el("div","empty","עוד אין נגנים. בחר קטגוריה למעלה והוסף את הראשון."));return}
  byCat().forEach(function(g){if(!g.list.length)return;
@@ -925,7 +937,8 @@ function drawMus(){fillCats();var box=$("musList");box.innerHTML="";
  g.list.forEach(function(m){var c=el("div","card mus"),t=el("div","sp");t.appendChild(el("div","nm",m.name+(m.fixed?" ⭐":"")+(m.sms?" 💬 SMS":"")));var ph=el("div","in");if(m.phone){var a=el("a","",m.phone);a.href="tel:"+m.phone;a.dir="ltr";a.style.color="var(--accent)";ph.appendChild(a)}else ph.textContent="אין טלפון";t.appendChild(ph);c.appendChild(t);
   var ed=el("button","sm","✎");ed.type="button";ed.setAttribute("aria-label","ערוך את "+m.name);ed.onclick=function(){editM=m;$("mName").value=m.name;fillCats(m.inst||"");$("mTitle").textContent="עריכת "+m.name;$("mPhone").value=m.phone||"";$("mFixed").checked=!!m.fixed;$("mSms").checked=!!m.sms;$("mUp").checked=isUp(m);$("mSave").textContent="שמור שינויים";$("mCancel").hidden=false;window.scrollTo(0,0);$("mName").focus()};c.appendChild(ed);
   var x=el("button","x","×");x.type="button";x.setAttribute("aria-label","מחק את "+m.name);x.onclick=function(){if(!confirm("למחוק את "+m.name+"?"))return;D.del=D.del||{};D.del[m.id]=Date.now();D.musicians=D.musicians.filter(function(o){return o!==m});D.events.forEach(function(e){e.musicians=(e.musicians||[]).filter(function(i){return i!==m.id})});save();drawMus()};c.appendChild(x);
-  box.appendChild(c)})})}
+  var fb=el("button","sm","📋 תאריכים");fb.type="button";fb.setAttribute("aria-label","כל התאריכים של "+m.name+" מהיום והלאה");c.insertBefore(fb,ed);var fp=el("div","");fb.onclick=function(){futurePanel(m,fp)};
+  box.appendChild(c);box.appendChild(fp)})})}
 
 /* ---- הגדרות וגיבוי ---- */
 function drawSet(){$("oAsk").checked=askOn();$("oArr").value=D.org.arrive||"";$("oEarly").value=early();var bc=$("baseChips");bc.innerHTML="";D.cats.forEach(function(c){var on=D.base.indexOf(c)>=0,b=el("button","chip",(on?"✓ ":"")+c);b.type="button";b.setAttribute("aria-pressed",on);b.onclick=function(){var i=D.base.indexOf(c);if(i>=0)D.base.splice(i,1);else D.base.push(c);save();drawSet()};bc.appendChild(b)});var bn=el("span","hint"," = "+D.base.length+" נגנים");bc.appendChild(bn);$("loginIn").hidden=!!fbUser;$("loginOut").hidden=!fbUser;if(fbUser)$("lWho").textContent="✓ מחובר: "+(fbUser.email||"");$("oName").value=D.org.name||"";$("oPhone").value=D.org.phone||"";$("oSign").value=D.org.sign||""}

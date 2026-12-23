@@ -45,7 +45,7 @@ main{overflow-x:clip}.secs{display:flex;gap:4px;margin:-6px 0 18px;background:#d
 .addp{display:inline-flex;align-items:center;min-height:46px;padding:8px 14px;border-radius:8px;background:var(--ink);color:#fff;font-size:17px;font-weight:700;cursor:pointer;position:relative}.addp input{position:absolute;opacity:0;width:1px;height:1px;min-height:0;padding:0}.addp:focus-within{outline:3px solid #d08a5e;outline-offset:2px}
 .wall{columns:2;column-gap:10px;margin-top:16px}@media(min-width:760px){.wall{columns:4;column-gap:14px}}.tile{display:block;width:100%;padding:0;border:0;margin:0 0 10px;break-inside:avoid;box-shadow:0 3px 12px rgba(60,48,40,.18);position:relative;overflow:hidden;border-radius:6px;text-align:start}.tile img{display:block;width:100%;height:auto}.tile b{display:block;padding:8px 10px}.tile i,.strip i{position:absolute;top:8px;inset-inline-start:8px;background:var(--clay);color:#fff;font-style:normal;font-size:13px;font-weight:700;border-radius:6px;padding:2px 8px}
 .body+.body{margin-top:14px}.mk h2{margin-top:22px}.strip{display:flex;gap:8px;overflow-x:auto;padding:4px}.strip button{flex:none;width:96px;height:140px;padding:0;overflow:hidden;position:relative;border-width:2px}.strip img{width:100%;height:100%;object-fit:cover;display:block}.strip button[aria-pressed=true]{outline:3px solid var(--clay)}.rf{margin-top:12px}#mkout{font-size:15px}.steps{padding-inline-start:22px}.steps li{margin:12px 0}.btn{display:inline-flex;align-items:center;min-height:46px;border:1px solid var(--line);border-radius:8px;padding:8px 14px;color:inherit;text-decoration:none;background:#fff;margin-inline-end:8px}
-.cw{display:flex;flex-direction:column;gap:6px}.cw .card{flex:1;width:100%}.cw>button:last-child{width:100%}.need{background:#fff;border-radius:12px;padding:12px 14px;margin-top:14px;display:flex;flex-wrap:wrap;gap:8px;align-items:center}.need b{color:var(--clay)}.need .go{margin-inline-start:auto}.memo{background:#fff;padding:14px;white-space:pre-line;font-size:16px;line-height:1.45;max-height:260px}.tile .nt{font-weight:400;font-size:15px;max-height:66px;overflow:hidden}.secs button{padding-inline:2px;font-size:clamp(14px,4vw,17px);white-space:nowrap}
+.cw{display:flex;flex-direction:column;gap:6px}.cw .card{flex:1;width:100%}.cw>button:last-child{width:100%}.need{background:#fff;border-radius:12px;padding:12px 14px;margin-top:14px;display:flex;flex-wrap:wrap;gap:8px;align-items:center}.need b{color:var(--clay)}.need .go{margin-inline-start:auto}.opts{display:grid;grid-template-columns:repeat(auto-fill,minmax(98px,1fr));gap:8px}.opts button{padding:6px 4px 8px;display:flex;flex-direction:column;align-items:center;gap:4px;font-size:14px;line-height:1.25;border-width:2px;background:#fff;color:var(--ink)}.opts svg{width:76px;height:76px}.opts button[aria-pressed=true]{border-color:var(--clay);background:#fbeee9;color:var(--ink);font-weight:700}.mk .tabs{margin-top:0}.chos{margin:14px 0 0}.memo{background:#fff;padding:14px;white-space:pre-line;font-size:16px;line-height:1.45;max-height:260px}.tile .nt{font-weight:400;font-size:15px;max-height:66px;overflow:hidden}.secs button{padding-inline:2px;font-size:clamp(14px,4vw,17px);white-space:nowrap}
 .pv{grid-template-columns:minmax(0,1fr)}.pv img{max-height:none!important;border:1px solid var(--line)}
 #sheet{position:fixed;inset:0;background:rgba(41,39,37,.6);z-index:5;overflow-y:auto;padding:16px}.sh{background:#fff;border-radius:14px;max-width:940px;margin:auto;padding:16px;position:relative;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:20px;align-items:start}.sh>img{width:100%;max-height:80vh;object-fit:contain;background:#efeae5;border-radius:8px}.sh .x{position:sticky;top:0;grid-column:1/-1;justify-self:end;z-index:1}@media(max-width:700px){.sh{grid-template-columns:minmax(0,1fr)}.sh>img{max-height:62vh}}
 #login{position:fixed;inset:0;z-index:20;overflow-y:auto;background:#efebe8 url(dresses-silk.jpg) center/cover;display:grid;place-items:center;padding:20px}#login>div{background:#fff;border-radius:14px;padding:26px 22px;width:min(400px,100%);box-shadow:0 8px 30px rgba(60,48,40,.2)}#login h1{font:600 27px Georgia,serif;letter-spacing:.04em;text-align:center;margin-bottom:16px}#login label{margin-top:12px}#login form button{width:100%;margin-top:12px}#lfor{border:0;background:none;text-decoration:underline}#lmsg{color:var(--clay);min-height:24px;margin:12px 0 0}#lmsg.ok{color:var(--mute)}
@@ -115,7 +115,7 @@ waist:[['natural','מותן רגיל','Natural waist seam','自然腰线'],['bas
 train:[['none','בלי שובל','No train','无拖尾'],['sweep','שובל קצר','Sweep train','小拖尾'],['chapel','שובל בינוני','Chapel train','教堂拖尾'],['cathedral','שובל ארוך','Cathedral train','大教堂拖尾']],
 close:[['zip','רוכסן נסתר בגב','Invisible zipper, centre back','后中隐形拉链'],['zipbtn','רוכסן נסתר עם כפתורים','Invisible zipper covered with buttons, centre back','后中隐形拉链加装饰包扣'],['btn','כפתורים ולולאות','Covered buttons with loops, centre back','后中包扣加扣袢'],['lace','שרוכים','Lace-up back with opaque modesty panel','后背绑带（带不透明内衬片）']]};
 const FAB=[['shell','בד עיקרי','Main fabric','主面料'],['lining','בטנה','Lining','里料'],['lace','תחרה','Lace','蕾丝'],['over','שכבה עליונה','Overlay','外层面料'],['under','תחתונית','Underskirt','衬裙']];
-const MAT=[['satin','סאטן','Satin','缎面'],['mikado','מיקדו','Mikado','米卡多缎'],['crepe','קרפ','Crepe','绉布'],['tulle','טול רך','Soft tulle','软网纱'],['hardtulle','טול קשיח','Stiff tulle','硬网纱'],['organza','אורגנזה','Organza','欧根纱'],['chiffon','שיפון','Chiffon','雪纺'],['chantilly','תחרת שנטילי','Chantilly lace','尚蒂伊蕾丝'],['alencon','תחרת אלנסון','Alençon corded lace','阿朗松绳绣蕾丝'],['guipure','תחרת גיפור','Guipure lace','水溶蕾丝'],['beaded','תחרה מחורזת','Beaded lace','钉珠蕾丝'],['cotton','כותנה','Cotton','棉布'],['acetate','בטנת אצטט','Acetate lining','醋酸里布'],['poly','בטנת פוליאסטר','Polyester lining','涤纶里布']];
+const MAT=[['satin','סאטן','Satin','缎面'],['mikado','מיקדו','Mikado','米卡多缎'],['crepe','קרפ','Crepe','绉布'],['tulle','טול רך','Soft tulle','软网纱'],['hardtulle','טול קשיח','Stiff tulle','硬网纱'],['organza','אורגנזה','Organza','欧根纱'],['chiffon','שיפון','Chiffon','雪纺'],['chantilly','תחרת שנטילי','Chantilly lace','尚蒂伊蕾丝'],['alencon','תחרת אלנסון','Alençon corded lace','阿朗松绳绣蕾丝'],['guipure','תחרת גיפור','Guipure lace','水溶蕾丝'],['beaded','תחרה מחורזת','Beaded lace','钉珠蕾丝'],['duchess','סאטן כבד','Duchess satin','重磅缎'],['silk','משי','Silk','真丝'],['taffeta','טפטה','Taffeta','塔夫绸'],['jacquard','ז׳קארד','Jacquard','提花面料'],['brocade','ברוקד','Brocade','织锦缎'],['georgette','ז׳ורז׳ט','Georgette','乔其纱'],['velvet','קטיפה','Velvet','丝绒'],['glitter','טול נוצץ','Glitter tulle','闪光网纱'],['dots','טול נקודות','Dotted tulle','波点网纱'],['embtulle','טול רקום','Embroidered tulle','绣花网纱'],['cotton','כותנה','Cotton','棉布'],['acetate','בטנת אצטט','Acetate lining','醋酸里布'],['poly','בטנת פוליאסטר','Polyester lining','涤纶里布']];
 const COL=[['white','לבן','White','白色'],['off','שבור','Off-white','米白色'],['ivory','שנהב','Ivory','象牙色'],['champagne','שמפניה','Champagne','香槟色'],['blush','ורוד בהיר','Blush','浅粉色'],['nude','גוון עור','Nude','肤色'],['black','שחור','Black','黑色'],['navy','כחול כהה','Navy','藏青色'],['burgundy','בורדו','Burgundy','酒红色'],['emerald','ירוק אמרלד','Emerald','祖母绿'],['silver','כסף','Silver','银色'],['gold','זהב','Gold','金色']];
 const CON=[['plastic','עצמות פלסטיק','Plastic (Rigilene) boning in bodice seams','上身缝内加塑料鱼骨'],['steel','עצמות מתכת','Spiral steel boning in bodice seams','上身缝内加螺旋钢骨'],['nobone','בלי עצמות','No boning','不加鱼骨'],['cups','קאפים תפורים','Sewn-in cups','内缝胸垫'],['stay','חגורת מותן פנימית','Inner waist stay (grosgrain)','内置腰带（罗缎带）'],['horse','מכפלת עם סרט קשיח','Horsehair braid at hem','下摆加马尾衬'],['petti','תחתונית נפח תפורה','Attached volume petticoat','内置裙撑'],['bustle','הרמת שובל','Train bustle with loops and buttons','拖尾提升扣袢'],['pocket','כיסים','Side-seam pockets','侧缝口袋'],['bead','חרוזים בעבודת יד','Hand beading','手工钉珠'],['appl','אפליקציות תחרה','Hand-sewn lace appliqués','手工缝制蕾丝贴花'],['detach','שובל נפרד','Detachable train','可拆卸拖尾']];
 const COV=[['chest','חזה וצוואר אטומים','Chest and neckline fully lined, not see-through','胸部及领口全里衬，不透明'],['back','גב אטום','Back fully lined up to the neckline, not see-through','后背全里衬至领口，不透明'],['arms','שרוולים אטומים','Sleeves fully lined, not see-through','袖子全里衬，不透明'],['skirt','חצאית אטומה עד למטה','Skirt lined to the hem, not see-through in bright light','裙身里衬至下摆，强光下不透明'],['move','לא נפתח בתנועה','Neckline stays closed when bending; sleeves keep their length when arms are raised','弯腰时领口不敞开；抬手时袖长仍符合要求'],['noslit','בלי שסע','No slit','无开衩']];
@@ -138,12 +138,14 @@ function flat(s,back){const o=[],P=(d,w=1.6,h=0,f='')=>o.push([d,w,h,f]),c=150,N
   if(s.slv=='bell')P(`M${c+m*58} 76 C${c+m*78} 130 ${c+m*96} 190 ${c+m*134} 262 L${c+m*84} 282 C${c+m*76} 220 ${c+m*62} 170 ${c+m*49} ${by}`,1.6,0,'#fff');
   else if(s.slv=='bishop')P(`M${c+m*58} 76 C${c+m*92} 130 ${c+m*134} 215 ${c+m*114} 256 L${c+m*117} 270 L${c+m*95} 278 L${c+m*91} 264 C${c+m*72} 236 ${c+m*62} 170 ${c+m*49} ${by}`,1.6,0,'#fff'),P(`M${c+m*114} 256 L${c+m*91} 264`,1);
   else P(`M${c+m*58} 76 Q${c+m*(66+22*end)} ${76+95*end} ${c+m*ox} ${oy} L${c+m*ix} ${iy} Q${c+m*(54+14*end)} ${by+70*end} ${c+m*49} ${by}`,1.6,0,'#fff')});
+ if(['puff','soft'].includes(s.ext?.shl?.[0])||s.ext?.slvx?.includes('gigot'))mir(m=>{const q=s.ext?.shl?.[0]=='soft'?.6:1;P(`M${c+m*56} 80 C${c+m*56} ${76-26*q} ${c+m*(66+22*q)} ${76-24*q} ${c+m*(70+14*q)} ${100+6*q} Q${c+m*66} ${112+6*q} ${c+m*50} 112`,1.6,0,'#fff')});
  // bodice
  const nk=N=='high'?`L${c+nx} ${ny} L${c+20} 42 Q${c} 47 ${c-20} 42 L${c-nx} ${ny}`:N=='square'&&!back?`L${c+nx} ${ny} L${c+30} ${nb} L${c-30} ${nb} L${c-nx} ${ny}`:N=='vee'&&!back?`L${c+nx} ${ny} L${c} ${nb} L${c-nx} ${ny}`:`L${c+nx} ${ny} Q${c} ${nb*2-ny} ${c-nx} ${ny}`;
  P(`M${c-58} 76 Q${c-48} 100 ${c-49} ${by} Q${c-50} 150 ${c-ww} ${wy} L${c+ww} ${wy} Q${c+50} 150 ${c+49} ${by} Q${c+48} 100 ${c+58} 76 ${nk} Z`,1.6,0,'#fff');
  if(N=='high')P(`M${c-nx} ${ny} Q${c} ${ny+12} ${c+nx} ${ny}`,1);
  mir(m=>P(`M${c+m*51} 108 Q${c+m*24} 135 ${c+m*20} ${wy}`,.7));
  if(s.waist!='none'||emp)P(s.waist=='basque'&&!emp?`M${c-38} 200 Q${c-14} 206 ${c} 228 Q${c+14} 206 ${c+38} 200`:s.waist=='drop'&&!emp?`M${c-52} 232 Q${c} 242 ${c+52} 232`:`M${c-ww} ${wy} Q${c} ${wy+7} ${c+ww} ${wy}`,1.2);
+ if(!emp&&['belt','bead','tie'].some(k=>s.ext?.wst?.includes(k)))P(`M${c-39} 193 Q${c} 199 ${c+39} 193 L${c+39} 204 Q${c} 210 ${c-39} 204Z`,1.2,0,'#fff');
  if(back){const t=N=='high'?46:nb,b=255;if(s.close=='lace'){for(let y=t+8;y<195;y+=15)P(`M${c-9} ${y} L${c+9} ${y+12} M${c+9} ${y} L${c-9} ${y+12}`,.9);P(`M${c-11} ${t+3} V200 M${c+11} ${t+3} V200`,.9)}else{P(`M${c} ${t} V${b}`,1,s.close=='btn'?0:1);if(s.close!='zip')for(let y=t+6;y<b;y+=9)P(`M${c-2.4} ${y} a2.4 2.4 0 1 0 4.8 0 a2.4 2.4 0 1 0 -4.8 0`,.8,0,'#fff')}}
  return o}
 // letter badges for the measuring diagram: letter, line, label x, y
@@ -157,6 +159,126 @@ const DEMOCAP=['איך השמלה בנויה: גזרה, צוואר, שרוול, 
 
 </script>
 <script>
+// Finer choices, each with a small drawing. [group, he, en, zh, one choice only, drawing base, options: [id, he, en, zh, detail]]
+const BASEP={B:'M14 10Q20 26 17 36 16 44 20 56H44Q48 44 47 36 44 26 50 10L40 8Q32 16 24 8Z',N:'M6 26 22 18 24 12M58 26 42 18 40 12M6 26V60M58 26V60',P:'M10 8Q22 10 26 22M10 60Q18 40 20 34',U:'M22 4 26 36M42 4 38 36',K:'M24 8H40L58 56Q32 62 6 56Z',R:'M14 10Q20 26 17 36 16 44 20 56H44Q48 44 47 36 44 26 50 10L40 8Q32 11 24 8Z',H:'M10 4 6 44M54 4 58 44',O:''};
+const EXT=[
+['fit','כמה צמוד לגוף','Bodice fit','上身松量',1,'O',[
+ ['tight','צמוד לגוף','Close-fitting bodice','紧身','M20 6Q28 22 24 32 22 40 26 58H38Q42 40 40 32 36 22 44 6M14 30H22M50 30H42M19 27 22 30 19 33M45 27 42 30 45 33'],
+ ['semi','חצי צמוד','Semi-fitted bodice','半合体','M18 6Q23 22 20 32 19 42 22 58H42Q45 42 44 32 41 22 46 6'],
+ ['loose','לא צמוד, רפוי','Loose, relaxed bodice','宽松','M16 6 13 58H51L48 6M7 30H15M57 30H49M10 27 7 30 10 33M54 27 57 30 54 33'],
+ ['blouson','נופל מעל המותן','Blouson bodice over the waist','腰上蓬松垂褶','M17 6Q8 36 16 46 32 52 48 46 56 36 47 6M20 47V56H44V47M24 40Q26 46 24 48M40 40Q38 46 40 48']]],
+['bod','חזה וגוף','Bodice construction','上身结构',0,'B',[
+ ['princess','תפרי נסיכה','Princess seams','公主线','M20 20Q27 30 26 56M44 20Q37 30 38 56'],
+ ['darts','פינסים','Darts','省道','M26 56 28 38 30 56M34 56 36 38 38 56M17 32 26 30'],
+ ['corset','מחוך עם קווים','Corset-style boned panels','胸衣式分割','M25 14V56M32 16V56M39 14V56M20 24 21 56M44 24 43 56'],
+ ['drape','בד מכווץ באלכסון','Diagonal draped bodice','斜向垂褶','M46 16Q34 30 18 34M47 24Q34 38 18 42M46 34Q36 46 19 50M44 44 28 56'],
+ ['wrap','מעטפת','Wrap bodice, closed','交叠式（闭合）','M24 9 44 40M40 9 18 42M18 42 44 46'],
+ ['pleat','קפלים דקים','Pin-tucked bodice','细褶上身','M22 14V56M25 14V56M28 15V56M36 15V56M39 14V56M42 14V56'],
+ ['smooth','חלק בלי תפרים','Smooth, clean front','光面无分割','M38 22 42 18M40 28 45 23'],
+ ['yoke','חלק עליון נפרד','Shoulder yoke, fully lined','育克（全里衬）','M18 26Q32 34 46 26M22 20 24 23M28 20 30 24M34 20 36 24M40 20 41 23']]],
+['gath','כיווצים','Gathering','抽褶位置',0,'O',[
+ ['bust','בחזה','Gathers at the bust','胸部抽褶','M14 6Q20 26 17 40H47Q44 26 50 6M22 40Q20 30 24 24M28 40Q26 30 29 24M36 40Q38 30 35 24M42 40Q44 30 40 24'],
+ ['side','בצד המותן','Side ruching at the waist','侧腰抽褶','M16 6Q22 26 20 34 18 44 22 58H42Q46 44 44 34 42 26 48 6M20 28Q28 30 34 26M20 34Q30 37 38 32M20 40Q30 43 38 39M21 46Q30 49 36 46'],
+ ['centre','במרכז החזה','Centre front ruching','前中抽褶','M14 6Q20 26 17 36L20 58H44L47 36Q44 26 50 6M32 14V50M32 20Q24 18 20 22M32 20Q40 18 44 22M32 30Q24 28 20 32M32 30Q40 28 44 32M32 40Q25 38 21 42M32 40Q39 38 43 42'],
+ ['waist','בכל המותן','Gathered waist seam','整圈腰部抽褶','M20 4 22 22H42L44 4M22 22 6 58M42 22 58 58M25 22Q23 32 20 38M29 22Q28 34 26 42M33 22V44M37 22Q38 34 40 42M40 22Q42 32 45 38'],
+ ['cap','בראש השרוול','Gathered sleeve head','袖山抽褶','M8 14Q22 14 26 26M26 26Q22 6 40 8 58 12 52 34L48 60M26 26 28 60M30 20Q30 12 34 12M36 18Q37 12 41 12M42 20Q46 14 48 18'],
+ ['cuff','בסוף השרוול','Gathers into the cuff','袖口抽褶','M20 4Q10 34 24 44H40Q54 34 44 4M24 44V56H40V44M26 43Q24 36 26 32M31 43V32M36 43Q39 36 37 32'],
+ ['back','בגב','Gathers at the centre back','后中抽褶','M14 6Q20 26 17 36L20 58H44L47 36Q44 26 50 6L40 6Q32 9 24 6M32 9V58M32 44Q26 40 22 44M32 44Q38 40 42 44M32 51Q26 47 22 51M32 51Q38 47 42 51']]],
+['nckd','סוג הצווארון','Collar and neckline detail','领部细节',0,'N',[
+ ['band','סיני צמוד','Mandarin collar band','中式立领','M22 18Q32 24 42 18M24 12Q32 17 40 12'],
+ ['tall','גבוה מאוד','Tall fitted collar','加高立领','M22 18 25 4Q32 7 39 4L42 18Q32 24 22 18'],
+ ['bow','קשירה עם פפיון','Tie-neck bow','领口蝴蝶结','M22 18Q32 24 42 18M32 24Q18 14 20 26 21 34 32 24 46 14 44 26 43 34 32 24M31 25 26 46M33 25 38 46'],
+ ['ruffle','מלמלה','Ruffled collar','荷叶领','M20 18Q22 10 25 14 28 6 31 12 34 6 37 12 41 8 44 18M22 18Q32 24 42 18'],
+ ['peter','צווארון שוכב','Flat Peter Pan collar','彼得潘领','M22 18Q32 26 42 18M22 18Q16 32 31 32L32 23 33 32Q48 32 42 18'],
+ ['cowl','בד נשפך','Soft cowl, filled in','垂荡领（内衬闭合）','M22 18Q32 34 42 18M20 20Q32 44 44 20M18 23Q32 54 46 23'],
+ ['asym','קו לא סימטרי','Asymmetric neckline','不对称领','M22 18 44 30 42 18M44 30 58 28'],
+ ['scal','שוליים מתחרה','Scalloped lace edge','蕾丝花边领','M20 19Q22 25 25 22 27 28 30 24 32 30 35 24 38 27 40 22 43 25 44 19'],
+ ['stones','אבנים סביב','Beaded neckline','领口钉珠','M22 19h.1M25 23h.1M29 25h.1M33 25h.1M37 24h.1M41 21h.1M43 18h.1M21 23h.1M25 28h.1M30 30h.1M35 30h.1M40 27h.1M44 23h.1']]],
+['shl','כתף','Shoulder','肩部',1,'P',[
+ ['plain','רגילה, חלקה','Plain set-in shoulder','普通装袖','M26 22Q44 8 54 30L48 60M26 22 30 60'],
+ ['puff','נפוחה','Puffed sleeve head','泡泡袖山','M26 24Q22 2 42 4 64 8 52 32 40 38 28 34M52 32 47 60M28 34 31 60M32 12Q34 20 32 28M42 10Q42 20 41 30'],
+ ['soft','נפוחה בעדינות','Softly gathered sleeve head','微泡袖山','M26 22Q34 6 48 14 56 22 52 34L48 60M26 22 30 60M34 14 35 20M41 12V19M47 16 45 22'],
+ ['pleat','קפלים בכתף','Pleated sleeve head','褶裥袖山','M26 22Q34 4 50 14L54 30 48 60M26 22 30 60M32 13 36 34M39 9 40 32M46 11 44 32'],
+ ['strong','מובלטת וחדה','Structured pointed shoulder','挺括翘肩','M26 20 50 4 52 30 48 60M26 20 30 60M30 22 50 8'],
+ ['drop','שמוטה','Dropped shoulder seam','落肩','M10 8 40 18 54 34 50 60M34 32 34 60M40 18Q32 24 34 32'],
+ ['cape','שכמייה','Cape over the shoulder','披肩','M24 10Q52 10 60 44 40 54 22 44M36 48 34 60M50 46 48 60'],
+ ['flowers','פרחים על הכתף','3D flowers on the shoulder','肩部立体花','M26 22Q44 8 54 30L48 60M26 22 30 60M36 14a5 5 0 1 0 .1 0M46 18a5 5 0 1 0 .1 0M41 25a4 4 0 1 0 .1 0']]],
+['slvx','סגנון השרוול','Sleeve style','袖子风格',0,'O',[
+ ['slim','צמוד מאוד','Very slim sleeve','紧窄袖','M26 4 28 60H36L40 4'],
+ ['straight','ישר ורפוי','Straight loose sleeve','宽松直筒袖','M20 4 19 60H45L44 4'],
+ ['gigot','נפוח למעלה, צמוד למטה','Leg-of-mutton sleeve','羊腿袖','M26 6Q4 8 14 28 22 36 26 42L28 60H36L38 42Q42 36 50 28 60 8 38 6M22 12Q20 20 24 28M42 12Q44 20 40 28'],
+ ['balloon','בלון','Balloon sleeve','气球袖','M26 6Q4 20 10 42 18 54 26 52V60H38V52Q46 54 54 42 60 20 38 6M22 16Q18 30 24 46M42 16Q46 30 40 46'],
+ ['tiers','קומות','Tiered sleeve','多层袖','M26 4 20 20H44L38 4M23 20 16 38H48L41 20M20 38 12 58H52L44 38'],
+ ['bell2','פעמון רחב','Wide bell sleeve with fitted under-sleeve','大喇叭袖配合体内袖','M26 4 24 28 8 54Q32 62 56 54L40 28 38 4M28 56V62H36V56'],
+ ['cape2','שרוול גלימה','Cape sleeve over fitted sleeve','披风袖配合体内袖','M24 4 6 56Q18 60 26 56M40 4 58 56Q46 60 38 56M27 8 28 62H36L37 8'],
+ ['laces','תחרה על בטנה אטומה','Lace sleeve on opaque lining','蕾丝袖（不透明里衬）','M22 4 26 60H38L42 4M29 12q3 4 6 0M27 22q3 4 6 0M33 30q3 4 5 0M28 38q3 4 6 0M30 48q3 4 6 0']]],
+['cuf','סוף השרוול','Sleeve end','袖口',0,'U',[
+ ['straight','ישר','Straight hem at the wrist','平直袖口','M26 36 27 54H37L38 36'],
+ ['point','חוד על היד','Point over the hand','手背尖角','M26 36 27 48 32 60 37 48 38 36'],
+ ['tie','קשירה','Tie at the wrist','袖口系带','M26 36 27 42H37L38 36M27 46H37M32 46Q18 38 18 47 20 55 32 46 46 38 46 47 44 55 32 46M31 47 25 61M33 47 39 61'],
+ ['elastic','כיווץ עם גומי','Elasticated gathered wrist','松紧抽褶袖口','M26 36Q20 42 27 46M38 36Q44 42 37 46M27 46H37M27 46Q20 54 22 58L27 55 32 59 37 55 42 58Q44 54 37 46M29 40V46M32 40V46M35 40V46'],
+ ['wide','חפת רחבה','Deep fitted cuff','宽袖克夫','M26 36H38M24 36V58H40V36Z'],
+ ['btns','חפת עם כפתורים','Cuff with covered buttons','包扣袖口','M24 34V58H40V34ZM36 39h.1M36 44h.1M36 49h.1M36 54h.1'],
+ ['ruffle','מלמלה','Ruffled cuff','荷叶边袖口','M26 36V42H38V36M26 42 14 56Q18 62 22 56 27 62 32 56 37 62 42 56 46 62 50 56L38 42'],
+ ['lace','תחרה גלית','Scalloped lace edge','蕾丝花边袖口','M26 36 25 52Q27 58 29 53 31 60 33 53 36 59 39 52L38 36M29 42q3 3 6 0M28 48q3 3 7 0'],
+ ['loop','לולאה לאצבע','Finger loop','指环','M26 36 27 46 31 56M38 36 37 46 33 56M32 58a3 3 0 1 0 .1 0']]],
+['wst','על המותן','Waist detail','腰部装饰',0,'O',[
+ ['belt','חגורת בד','Fabric belt','同布腰带','M18 4 22 26H42L46 4M22 34 8 60M42 34 56 60M21 26H43V34H21Z'],
+ ['tie','קשירה','Tied sash','系带腰封','M18 4 22 26H42L46 4M22 32 8 60M42 32 56 60M21 26H43V32H21ZM32 31 26 54M33 31 38 54M32 29Q24 22 24 29 26 35 32 29 40 22 40 29 38 35 32 29'],
+ ['bow','פפיון גדול','Large bow','大蝴蝶结','M18 4 22 24M46 4 42 24M22 34 8 60M42 34 56 60M32 29Q8 12 10 30 12 46 32 29 56 12 54 30 52 46 32 29'],
+ ['bead','חגורה מחורזת','Beaded belt','钉珠腰带','M18 4 22 26H42L46 4M22 34 8 60M42 34 56 60M21 26H43V34H21ZM25 30h.1M29 30h.1M33 30h.1M37 30h.1M41 30h.1'],
+ ['peplum','פפלום','Peplum','腰部小裙摆','M18 4 23 22H41L46 4M23 22 10 40Q21 46 32 42 43 46 54 40L41 22M14 41 8 60M50 41 56 60'],
+ ['wide','חגורה רחבה מכווצת','Wide draped cummerbund','宽褶腰封','M18 4 21 18H43L46 4M21 18 22 40H42L43 18M22 40 10 60M42 40 54 60M21 24Q32 28 43 24M22 30Q32 34 42 30M22 36Q32 39 42 36'],
+ ['flower','פרח','Fabric flower','布花','M18 4 22 26H42L46 4M22 34 8 60M42 34 56 60M21 26H43V34H21ZM38 25a5 5 0 1 0 .1 0M38 28a2 2 0 1 0 .1 0']]],
+['vol','נפח החצאית','Skirt volume','裙摆蓬度',1,'O',[
+ ['v1','עדין','Light volume','微蓬','M26 8H38L44 56Q32 60 20 56Z'],
+ ['v2','בינוני','Medium volume','中等蓬度','M26 8H38L52 56Q32 61 12 56Z'],
+ ['v3','גדול','Full volume','大蓬','M26 8H38Q56 22 60 56 32 62 4 56 8 22 26 8'],
+ ['v4','ענק','Extra full, several petticoat layers','超大蓬（多层裙撑）','M27 8H37Q62 14 63 56 32 63 1 56 2 14 27 8M12 57Q14 30 27 10M52 57Q50 30 37 10']]],
+['skd','סוג החצאית','Skirt style','裙型细节',0,'K',[
+ ['smooth','חלקה, בלי כיווץ במותן','Smooth, flat at the waist','平整无褶','M28 14 24 30M40 26 46 44'],
+ ['gather','מכווצת','Gathered skirt','抽褶裙','M27 8Q25 22 18 36M30 8Q29 26 26 42M34 8Q35 26 38 42M37 8Q39 22 46 36'],
+ ['box','קפלים רחבים','Wide box pleats','宽箱褶','M28 8 20 58M32 8V60M36 8 44 58M24 8 12 57M40 8 52 57'],
+ ['knife','קפלים צפופים','Narrow knife pleats','密刀褶','M26 8 11 57M28 8 17 58M30 8 24 59M32 8V60M34 8 40 59M36 8 47 58M38 8 53 57'],
+ ['panels','פאנלים','Panelled (gored) skirt','多片拼裙','M29 8Q26 30 22 58M35 8Q38 30 42 58'],
+ ['circle','קלוש מלא','Full circle skirt','全圆裙','M27 12Q22 36 14 48 12 53 15 57M31 12Q30 38 26 48 24 54 27 59M35 12Q36 38 38 48 40 54 38 59M38 12Q42 36 50 48 52 53 49 57'],
+ ['tiers','קומות','Tiered skirt','多层蛋糕裙','M20 22Q32 27 44 22M14 38Q32 44 50 38'],
+ ['layers','שכבות טול','Layered tulle','多层网纱','M25 8 12 50Q32 56 52 50L39 8M26 8 18 44Q32 49 46 44L38 8'],
+ ['over','חצאית עליונה פתוחה','Open overskirt on full skirt','开襟外裙配内裙','M30 8Q24 34 16 58M34 8Q40 34 48 58M27 24V59M32 20V60M37 24V59'],
+ ['ruff','וולאנים','Ruffles','荷叶边','M18 28Q22 34 26 28 30 34 34 28 38 34 46 28M13 42Q18 48 23 42 28 48 33 42 38 48 43 42 47 47 51 42'],
+ ['godet','גודה למטה','Godets at the hem','下摆插片','M20 58 24 36 28 59M36 59 40 36 44 58'],
+ ['pick','אסופה בנקודות','Pick-up skirt','提拉褶裙','M14 34Q22 42 28 32 34 42 40 32 46 40 50 34M10 48Q18 54 24 46 32 55 40 46 47 54 54 48'],
+ ['side','קפל גדול בצד','Large side fold','侧边大褶','M36 8Q28 30 30 60M36 8Q40 34 46 58M36 8 38 59']]],
+['hemd','סוף השמלה','Hem','下摆',0,'H',[
+ ['clean','נקי וישר','Clean hem','光边','M6 44Q32 54 58 44'],
+ ['lace','תחרה גלית','Scalloped lace hem','蕾丝花边下摆','M6 44Q10 54 15 47 20 57 26 49 32 59 38 49 44 57 49 47 54 54 58 44M9 30Q32 40 55 30'],
+ ['wide','פס תחרה רחב','Wide lace band','宽蕾丝边','M6 44Q32 54 58 44M9 20Q32 30 55 20M16 32q4 5 8 0M28 36q4 5 8 0M40 32q4 5 8 0'],
+ ['band','פס סאטן','Satin band','缎面包边','M6 44Q32 54 58 44M7 36Q32 46 57 36'],
+ ['flowers','פרחים','3D flowers at the hem','下摆立体花','M6 44Q32 54 58 44M14 38a4 4 0 1 0 .1 0M25 41a4 4 0 1 0 .1 0M37 41a4 4 0 1 0 .1 0M49 38a4 4 0 1 0 .1 0M20 30a3 3 0 1 0 .1 0M42 30a3 3 0 1 0 .1 0'],
+ ['feather','נוצות','Feather hem','羽毛下摆','M8 34Q32 44 56 34M10 36 6 54M17 38 14 57M24 40 22 59M32 40V60M40 40 42 59M47 38 50 57M54 36 58 54']]],
+['bck','גב','Back detail','后背细节',0,'R',[
+ ['long','כפתורים לכל הגב','Buttons down the whole back','全长包扣','M32 12h.1M32 17h.1M32 22h.1M32 27h.1M32 32h.1M32 37h.1M32 42h.1M32 47h.1M32 52h.1'],
+ ['skirt','כפתורים עד סוף השובל','Buttons to the end of the train','包扣延至拖尾','M32 12h.1M32 18h.1M32 24h.1M32 30h.1M32 36h.1M32 42h.1M32 48h.1M32 54h.1M32 60h.1M20 56 14 63M44 56 50 63'],
+ ['bow','פפיון במותן','Bow at the back waist','后腰蝴蝶结','M32 50Q16 38 18 50 20 60 32 50 48 38 46 50 44 60 32 50M31 51 27 63M33 51 37 63'],
+ ['lacing','שרוכים על בד אטום','Lacing over opaque panel','绑带（不透明内衬）','M28 14V56M36 14V56M28 18 36 24M36 18 28 24M28 28 36 34M36 28 28 34M28 38 36 44M36 38 28 44M28 48 36 54M36 48 28 54'],
+ ['watteau','שובל מהכתפיים','Watteau train from the shoulders','肩部拖尾','M22 14 14 62M42 14 50 62M28 13 25 62M36 13 39 62'],
+ ['cape','גלימה','Cape at the back','后背披风','M20 10Q32 16 44 10L58 60Q32 64 6 60Z'],
+ ['vseam','תפר בצורת וי','V-shaped back seam','后背V型分割','M19 14 32 46 45 14'],
+ ['pleats','קפלים מהמותן','Pleats from the back waist','后腰褶裥','M20 56 14 63M26 56 23 63M32 56V63M38 56 41 63M44 56 50 63M20 50H44']]]];
+const eg=g=>EXT.find(x=>x[0]==g),eo=(g,id)=>eg(g)?.[6].find(o=>o[0]==id);
+const extList=(x,n)=>EXT.map(g=>[g,(x?.[g[0]]||[]).map(id=>eo(g[0],id)).filter(Boolean)]).filter(r=>r[1].length);
+const extClean=x=>Object.fromEntries(EXT.map(g=>[g[0],(Array.isArray(x?.[g[0]])?x[g[0]]:x?.[g[0]]?[x[g[0]]]:[]).filter(id=>eo(g[0],id)).slice(0,g[4]?1:4)]).filter(r=>r[1].length));
+const extFlip=(x,g,id)=>{const l=x[g]||[];x[g]=l.includes(id)?l.filter(i=>i!=id):eg(g)[4]?[id]:[...l,id];if(!x[g].length)delete x[g]};
+// drawings for the basic choices come from the same flat sketch that goes to the factory
+const CROP={sil:[0,30,300,440],neck:[82,32,136,104],slv:[176,58,120,230],waist:[85,125,130,130],train:[0,215,300,325,1],close:[92,36,116,190,1]};
+const pic0=(k,id)=>{const c=CROP[k],w=c[2]/64;return`<svg viewBox="${c.slice(0,4).join(' ')}" aria-hidden="true">${flat({sil:'aline',neck:'jewel',slv:'fitted',waist:'natural',train:'none',close:'zipbtn',[k]:id},!!c[4]).map(([d,t,h,f])=>`<path d="${d}" fill="${f||'none'}" stroke="${t?'#292725':'none'}" stroke-width="${(t>1?1.8:1)*w}" ${h?`stroke-dasharray="${4*w} ${3*w}"`:''} stroke-linejoin="round"/>`).join('')}</svg>`};
+const pic1=(g,o)=>{const S=o[4].match(/M[^M]*/g),dot=S.filter(x=>/h\.1/.test(x)).join(''),ln=S.filter(x=>!/h\.1/.test(x)).join(''),c=g[5]=='O'?'#292725':'#a3452f';return`<svg viewBox="0 0 64 66" aria-hidden="true" fill="none" stroke-linecap="round" stroke-linejoin="round"><path d="${BASEP[g[5]]}" stroke="#292725" stroke-width="1.5"/><path d="${ln}" stroke="${c}" stroke-width="1.7"/><path d="${dot}" stroke="#a3452f" stroke-width="3.2"/></svg>`};
+const opt0=(k,sel,at)=>`<div class="opts">${D[k].map(o=>`<button ${at(k,o[0])} aria-pressed="${sel==o[0]}">${pic0(k,o[0])}<span>${o[1]}</span></button>`).join('')}</div>`;
+const opt1=(g,x,at)=>{g=eg(g);return`<h2>${g[1]}</h2><div class="opts">${g[6].map(o=>`<button ${at(g[0],o[0])} aria-pressed="${(x?.[g[0]]||[]).includes(o[0])}">${pic1(g,o)}<span>${o[1]}</span></button>`).join('')}</div>`};
+// the steps of putting a dress together: k: basic choice, everything else: finer choices
+const STEPS=[['גוף',['fit','bod','gath']],['צוואר',['k:neck','nckd']],['שרוול',['k:slv','slvx','shl','cuf']],['מותן',['k:waist','wst']],['חצאית',['k:sil','vol','skd','hemd']],['שובל וגב',['k:train','k:close','bck']]];
+const KHE={neck:'צורת הצוואר',slv:'אורך וצורה',waist:'קו המותן',sil:'גזרה',train:'שובל',close:'סגירה'};
+
 // The inspiration workbook: pictures by category, a prompt builder for ChatGPT, and a PDF booklet.
 // app.js calls makeBook once and hands over what the two parts share.
 const DEFCAT=[
@@ -172,7 +294,7 @@ const TAKE=[['neck','צוואר','the neckline'],['slv','שרוול','the sleeve
 const DECO=[['none','בלי קישוטים','no decoration at all'],['bodice','תחרה בחזה','lace on the bodice only'],['all','תחרה על הכול','lace over the whole dress'],['bead','חרוזים','fine beading'],['pearl','פנינים','pearls'],['flower','פרחים תלת-ממדיים','3D fabric flowers'],['emb','רקמה','embroidery'],['pleat','קפלים','structured pleats'],['bow','פפיון','one large fabric bow'],['belt','חגורה','a fabric belt']];
 function makeBook(X){
  const {$,esc,say,render}=X;let items=[],cats=DEFCAT.map(c=>({...c})),view='all',mk=null,open=null,busy='',catsKnown=false,conf='';
- const mats=MAT.filter(m=>['satin','mikado','crepe','tulle','organza','chiffon','chantilly','alencon','guipure','beaded'].includes(m[0]));
+ const mats=MAT.filter(m=>['satin','mikado','crepe','tulle','organza','chiffon','chantilly','alencon','guipure','beaded','duchess','silk','taffeta','jacquard','brocade','georgette','velvet','glitter','dots','embtulle'].includes(m[0]));
  const cat=id=>cats.find(c=>c.id==id)||cats[0],of=id=>items.filter(i=>i.cat==id).sort((a,b)=>(b.fav?1:0)-(a.fav?1:0)||b.at-a.at);
  const colOf=c=>/^#[0-9a-f]{6}$/i.test(c.col)?c.col:'#ddd5c8',src=i=>esc(X.srcOf(i));
  // saving: one document per picture, one for the list of categories
@@ -189,7 +311,7 @@ function makeBook(X){
     const c=items.find(x=>x.id==i.id);if(c){c.style=id;await save(c)}else X.drop(id)}catch{}}}finally{filling=false}
   if(n){if(open)sheet();else render();say(n==1?'נפתח תיק טכני לתמונה. הוא מחכה בלשונית "תיקים טכניים"':`נפתחו ${n} תיקים טכניים. הם מחכים בלשונית "תיקים טכניים"`)}}
  // ---- adding pictures
- async function add(files,c){files=[...files].filter(f=>f.type.startsWith('image/'));if(!files.length)return;if(window.AHSITE&&!live){say('החוברת עוד נטענת. נסי שוב בעוד רגע');return}let ok=0;for(const[n,f]of files.entries()){busy=`מעלה ${n+1} מתוך ${files.length}`;render();try{const im=await X.store(f);const i={id:'p'+Date.now().toString(36)+Math.random().toString(36).slice(2,6),cat:c,name:'',note:'',take:[],fav:false,at:Date.now(),...im};mine[i.id]=mk?{sil:mk.sil,neck:mk.neck,slv:mk.slv,train:mk.train,mat:mk.mat,col:mk.col}:{};items.push(i);if(await save(i))ok++;else items=items.filter(x=>x!=i)}catch(e){say(e?.message&&/[\u0590-\u05ff]/.test(e.message)?e.message:'אחת התמונות לא נקלטה. נסי PNG או JPG')}}busy='';if(ok&&mk){mk=null;view=c;scrollTo(0,0)}render();if(ok)say(ok==1?`התמונה נוספה ל"${cat(c).name}"`:`${ok} תמונות נוספו ל"${cat(c).name}"`);fill()}
+ async function add(files,c){files=[...files].filter(f=>f.type.startsWith('image/'));if(!files.length)return;if(window.AHSITE&&!live){say('החוברת עוד נטענת. נסי שוב בעוד רגע');return}let ok=0;for(const[n,f]of files.entries()){busy=`מעלה ${n+1} מתוך ${files.length}`;render();try{const im=await X.store(f);const i={id:'p'+Date.now().toString(36)+Math.random().toString(36).slice(2,6),cat:c,name:'',note:'',take:[],fav:false,at:Date.now(),...im};mine[i.id]=mk?{sil:mk.sil,neck:mk.neck,slv:mk.slv,train:mk.train,waist:mk.waist,close:mk.close,ext:mk.ext,mat:mk.mat,col:mk.col}:{};items.push(i);if(await save(i))ok++;else items=items.filter(x=>x!=i)}catch(e){say(e?.message&&/[\u0590-\u05ff]/.test(e.message)?e.message:'אחת התמונות לא נקלטה. נסי PNG או JPG')}}busy='';if(ok&&mk){mk=null;view=c;scrollTo(0,0)}render();if(ok)say(ok==1?`התמונה נוספה ל"${cat(c).name}"`:`${ok} תמונות נוספו ל"${cat(c).name}"`);fill()}
  const adder=(c,t)=>`<label class="addp">${t}<input type="file" accept="image/*" multiple data-badd="${esc(c)}" aria-label="הוספת תמונות ל${esc(cat(c).name)}"></label>`;
  // ---- screens
  const tile=i=>`<button class="tile" data-k="open:${esc(i.id)}" aria-label="${esc(i.name||'תמונה')}"><img src="${src(i)}" alt="" loading="lazy" ${i.w&&i.h?`width="${+i.w}" height="${+i.h}"`:''}>${i.fav?'<i>אהובה</i>':''}${i.name?`<b dir="auto">${esc(i.name)}</b>`:''}</button>`;
@@ -202,7 +324,7 @@ function makeBook(X){
  const one=(k,l)=>`<div class="seg">${l.map(o=>`<button data-k="m1:${k}:${o[0]}" aria-pressed="${mk[k]==o[0]}">${o[1]}</button>`).join('')}</div>`;
  const refs=()=>mk.refs.map(id=>items.find(i=>i.id==id)).filter(Boolean);
  const takeEn=i=>(i.take||[]).map(t=>TAKE.find(x=>x[0]==t)?.[2]).filter(Boolean).join(', ')||'the general mood';
- function prompt(){const p=(k,l)=>l.find(o=>o[0]==mk[k])?.[2],c=cats.find(c=>c.id==mk.cat),r=refs(),f=[['Style',c&&(c.en||(c.id=='parts'?'':c.name))],['Silhouette',p('sil',D.sil)],['Neckline',p('neck',D.neck)],['Sleeves',p('slv',D.slv)],['Train',p('train',D.train)],['Main fabric',p('mat',mats)],['Colour',p('col',COL)],['Decoration',mk.deco.map(d=>DECO.find(o=>o[0]==d)[2]).join(', ')]].filter(x=>x[1]);
+ function prompt(){const p=(k,l)=>l.find(o=>o[0]==mk[k])?.[2],c=cats.find(c=>c.id==mk.cat),r=refs(),f=[['Style',c&&(c.en||(c.id=='parts'?'':c.name))],['Silhouette',p('sil',D.sil)],['Neckline',p('neck',D.neck)],['Sleeves',p('slv',D.slv)],['Train',p('train',D.train)],['Waist',p('waist',D.waist)],['Closure',p('close',D.close)],...extList(mk.ext).map(([g,l])=>[g[2],l.map(o=>o[2]).join('; ')]),['Main fabric',p('mat',mats)],['Colour',p('col',COL)],['Decoration',mk.deco.map(d=>DECO.find(o=>o[0]==d)[2]).join(', ')]].filter(x=>x[1]);
   return`Create a photorealistic studio photo of one original modest ${mk.type=='evening'?'evening gown':'bridal gown'}.
 Show the same dress twice, side by side, same size: FRONT view on the left half, BACK view on the right half. Headless dress form, plain light grey background, the whole dress and train in the frame, nothing cut off.
 
@@ -210,11 +332,13 @@ ${f.map(x=>`${x[0]}: ${x[1]}`).join('\n')}
 ${mk.desc?`\nInclude these details:\n${mk.desc}\n`:r.length?`\nI am attaching ${r.length} reference ${r.length==1?'image':'images'}:\n${r.map((i,n)=>`Image ${n+1}: take only ${takeEn(i)}${i.note?` (${i.note})`:''}`).join('\n')}\n`:''}${mk.more.trim()?`\nExtra wishes: ${mk.more.trim()}\n`:''}
 Modest: closed neckline, high closed back, opaque sleeves, fully lined to the floor, no slit, nothing see-through.
 Real fabric weight, visible seams, a dress that can really be sewn. An original design, not a copy of an existing designer's dress. No text, no logo, no watermark.`}
+ const chosen=()=>[...['sil','neck','slv','waist','train','close'].map(k=>mk[k]&&pick(D[k],mk[k])?.[1]),...extList(mk.ext).map(([g,l])=>g[1]+': '+l.map(o=>o[1]).join(' + ')),pick(MAT,mk.mat)?.[1],pick(COL,mk.col)?.[1],...mk.deco.map(d=>pick(DECO,d)?.[1])].filter(Boolean).join(', ');
  function maker(){const r=refs(),pool=items.slice().sort((a,b)=>b.at-a.at);return`<div class="bt"><h1>מרכיבים שמלה</h1><div class="row"><button data-k="back">חזרה לחוברת</button></div></div>
- <section class="body mk"><p class="m">בוחרים רק מה שחשוב. מה שלא נבחר, ChatGPT ישלים לבד.</p>
- <h2>סגנון</h2>${one('cat',cats.filter(c=>c.id!='parts').map(c=>[esc(c.id),esc(c.name)]))}<h2>סוג</h2>${one('type',D.type)}<h2>גזרה</h2>${one('sil',D.sil)}<h2>צוואר</h2>${one('neck',D.neck)}<h2>שרוול</h2>${one('slv',D.slv)}<h2>שובל</h2>${one('train',D.train)}<h2>בד</h2>${one('mat',mats)}<h2>צבע</h2>${one('col',COL)}<h2>קישוטים</h2><div class="seg">${DECO.map(o=>`<button data-k="md:${o[0]}" aria-pressed="${mk.deco.includes(o[0])}">${o[1]}</button>`).join('')}</div>
- ${pool.length?`<h2>מה לקחת מהתמונות שלך</h2><p class="m">סמני עד 4 תמונות, ואז מה אהבת בכל אחת.</p><div class="strip">${pool.map(i=>{const n=mk.refs.indexOf(i.id);return`<button data-k="ref:${esc(i.id)}" aria-pressed="${n>=0}" aria-label="${esc(i.name||'תמונה')}"><img src="${src(i)}" alt="" loading="lazy">${n>=0?`<i>${n+1}</i>`:''}</button>`}).join('')}</div>${r.map((i,n)=>`<div class="rf"><b>תמונה ${n+1}: מה לקחת?</b>${takes(i)}</div>`).join('')}`:''}
- <h2>עוד משהו?</h2><textarea id="mkmore" rows="3" maxlength="600" placeholder="למשל: שהשובל יהיה נשלף">${esc(mk.more)}</textarea></section>
+ <section class="body mk"><p class="m">בוחרים רק מה שחשוב. מה שלא נבחר, ChatGPT ישלים לבד. אפשר לבחור כמה דברים יחד.</p>
+ <nav class="tabs" aria-label="חלקי השמלה">${['סגנון',...STEPS.map(s=>s[0]),'בד וקישוטים','תמונות ועוד'].map((t,n)=>`<button data-k="stp:${n}" ${mk.step==n?'aria-current="step"':''}>${t}</button>`).join('')}</nav>
+ ${mk.step==0?`<h2>סגנון</h2>${one('cat',cats.filter(c=>c.id!='parts').map(c=>[esc(c.id),esc(c.name)]))}<h2>סוג</h2>${one('type',D.type)}`:mk.step<=STEPS.length?STEPS[mk.step-1][1].map(k=>k[1]==':'?`<h2>${KHE[k.slice(2)]}</h2>${opt0(k.slice(2),mk[k.slice(2)],(a,b)=>`data-k="m1:${a}:${b}"`)}`:opt1(k,mk.ext,(a,b)=>`data-k="mx:${a}:${b}"`)).join(''):mk.step==STEPS.length+1?`<h2>בד</h2>${one('mat',mats)}<h2>צבע</h2>${one('col',COL)}<h2>קישוטים</h2><div class="seg">${DECO.map(o=>`<button data-k="md:${o[0]}" aria-pressed="${mk.deco.includes(o[0])}">${o[1]}</button>`).join('')}</div>`:`${pool.length?`<h2>מה לקחת מהתמונות שלך</h2><p class="m">סמני עד 4 תמונות, ואז מה אהבת בכל אחת.</p><div class="strip">${pool.map(i=>{const n=mk.refs.indexOf(i.id);return`<button data-k="ref:${esc(i.id)}" aria-pressed="${n>=0}" aria-label="${esc(i.name||'תמונה')}"><img src="${src(i)}" alt="" loading="lazy">${n>=0?`<i>${n+1}</i>`:''}</button>`}).join('')}</div>${r.map((i,n)=>`<div class="rf"><b>תמונה ${n+1}: מה לקחת?</b>${takes(i)}</div>`).join('')}`:''}
+ <h2>עוד משהו?</h2><textarea id="mkmore" rows="3" maxlength="600" placeholder="למשל: שהשובל יהיה נשלף">${esc(mk.more)}</textarea>`}
+ ${chosen()?`<p class="chos"><b>בחרת:</b> ${esc(chosen())}</p>`:''}${mk.step<STEPS.length+2?`<div class="row nx"><button class="go" data-k="stp:${mk.step+1}">המשך: ${[...STEPS.map(s=>s[0]),'בד וקישוטים','תמונות ועוד'][mk.step]}</button></div>`:''}</section>
  <section class="body out"><h2>הפקודה מוכנה</h2><textarea id="mkout" rows="14" dir="ltr" readonly>${esc(prompt())}</textarea>
  ${r.length?(X.ai()?`<div class="ai"><button data-k="desc" ${busy?'disabled':''}>${busy=='desc'?'מתאר את הפרטים, עד דקה':mk.desc?'תאר שוב':'Claude יתאר את הפרטים מהתמונות'}</button><p class="m">${mk.desc?'הפרטים כתובים בפקודה, אז לא צריך לצרף תמונות.':'בלי זה, צריך לצרף ל-ChatGPT את התמונות שסימנת, לפי הסדר.'}</p></div>`:'<p class="m">צרפי ל-ChatGPT את התמונות שסימנת, לפי הסדר.</p>'):''}
  <ol class="steps"><li><button class="go" data-k="copy">העתיקי את הפקודה</button></li><li><a class="btn" href="https://chatgpt.com/" target="_blank" rel="noopener">פתחי ChatGPT</a> הדביקי ושלחי</li><li>שמרי את התמונה בטלפון, ואז ${adder(mk.cat||cats[0].id,'העלי לחוברת')}</li></ol></section>`}
@@ -237,7 +361,7 @@ Real fabric weight, visible seams, a dress that can really be sewn. An original 
    for(const c of cats){const l=of(c.id);for(let n=0;n<l.length;n+=4){pg('#fff');g.fillStyle=colOf(c);g.fillRect(0,0,W,190);g.fillStyle='#292725';g.font='800 76px '+F;g.fillText(fit(c.name,W-2*M),W-M,125);const q=l.slice(n,n+4),big=q.length==1,cols=q.length<3?1:2;for(const[j,i]of q.entries()){const w=cols==1?W-2*M:520,h=q.length==1?1330:595,x=cols==1?M:W-M-520-(j%2)*560,y=235+(cols==1?j:j>>1)*750;await pic(i,x,y,w,h);const t=(i.take||[]).map(t=>TAKE.find(o=>o[0]==t)?.[1]).filter(Boolean).join(', ');let v=y+h+46;if(i.name){g.font='700 32px '+F;g.fillText(fit(i.name,w),x+w,v);v+=40}g.font='400 26px '+F;if(t){g.fillText(fit('אהבתי: '+t,w),x+w,v);v+=36}if(i.note)g.fillText(fit(i.note,w),x+w,v)}}}
    const f=await X.pdf(out),dl=X.dl();window.bookPages=out.length;if(!dl)say('ההורדה לא זמינה כאן');else{await dl.save({filename:'Inspiration book.pdf',data:f});say('החוברת מוכנה')}}catch(e){say(e?.code=='declined'?'ההורדה בוטלה':'הכנת החוברת לא הצליחה. נסי שוב')}busy='';render()}
  // ---- events
- const start=c=>{mk={cat:c&&c!='parts'?c:'',type:c=='evening'?'evening':'bridal',sil:'',neck:'',slv:'',train:'',mat:'',col:'',deco:[],refs:[],more:'',desc:''}};
+ const start=c=>{mk={cat:c&&c!='parts'?c:'',type:c=='evening'?'evening':'bridal',sil:'',neck:'',slv:'',train:'',waist:'',close:'',ext:{},step:0,mat:'',col:'',deco:[],refs:[],more:'',desc:''}};
  document.addEventListener('click',async e=>{if(e.target.id=='sheet'){settle();open=null;sheet();render();return}const b=e.target.closest('[data-k]');if(!b)return;const[k,a,v]=b.dataset.k.split(':'),i=items.find(x=>x.id==open);if(!['rm','cdel'].includes(k))conf='';
   if(k=='view'){view=a;render();if(a!='all')scrollTo(0,0)}
   else if(k=='open'){open=a;sheet();$('sheet').scrollTop=0;$('sheet').querySelector('.x').focus()}
@@ -248,10 +372,12 @@ Real fabric weight, visible seams, a dress that can really be sewn. An original 
   else if(k=='rm'){if(conf!='i'+i.id){conf='i'+i.id;sheet();return}conf='';clearTimeout(st);later.f=null;items=items.filter(x=>x!=i);open=null;if(i.style)X.drop(i.style);put('book/'+i.id,null);sheet();render();say('התמונה נמחקה מהחוברת')}
   else if(k=='tech'){settle();const s=i.style;open=null;sheet();X.open(s)}
   else if(k=='tech1'||k=='tech2'){settle();tech(i,k=='tech2')}
-  else if(k=='use'){settle();start(i.cat);mk.refs=[i.id];open=null;sheet();render();scrollTo(0,0)}
+  else if(k=='use'){settle();start(i.cat);mk.refs=[i.id];mk.step=STEPS.length+2;open=null;sheet();render();scrollTo(0,0)}
   else if(k=='make'){start(a);render();scrollTo(0,0)}
   else if(k=='back'){mk=null;render();scrollTo(0,0)}
   else if(k=='m1'){mk[a]=mk[a]==v&&a!='type'?'':v;render()}
+  else if(k=='mx'){extFlip(mk.ext,a,v);render()}
+  else if(k=='stp'){mk.step=+a;render();const t=document.querySelector('.mk .tabs');if(t)scrollTo(0,t.getBoundingClientRect().top+scrollY-12)}
   else if(k=='md'){mk.deco=mk.deco.includes(a)?mk.deco.filter(x=>x!=a):a=='none'?['none']:[...mk.deco.filter(x=>x!='none'),a];render()}
   else if(k=='ref'){if(mk.refs.includes(a))mk.refs=mk.refs.filter(x=>x!=a);else if(mk.refs.length>3){say('עד 4 תמונות');return}else mk.refs.push(a);mk.desc='';const s=document.querySelector('.strip').scrollLeft;render();document.querySelector('.strip').scrollLeft=s}
   else if(k=='desc')describe();
@@ -266,7 +392,7 @@ Real fabric weight, visible seams, a dress that can really be sewn. An original 
  document.addEventListener('change',e=>{const c=e.target.dataset?.badd;if(c&&e.target.files.length)add(e.target.files,c)});
  document.addEventListener('keydown',e=>{if(e.key=='Escape'&&open){settle();open=null;sheet();render()}});
  document.addEventListener('paste',e=>{const f=[...(e.clipboardData?.files||[])];if(!f.length||!X.shown()||open)return;e.preventDefault();add(f,mk?.cat||(cats.some(c=>c.id==view)?view:cats[0].id))});
- return{html,fill,borrow:(o,t)=>{if(!live){say('החוברת עוד נטענת. נסי שוב בעוד רגע');return false}const id='i'+o.id;if(!items.some(x=>x.id==id)){const c=cats.find(c=>c.id=='parts')||cats[0],n={id,cat:c.id,name:'',note:o.note||'',take:t,fav:false,at:Date.now(),asset:o.asset,w:o.w,h:o.h,style:c.id=='parts'?undefined:'none'};items.push(n);save(n)}start('');mk.refs=[id];return true},state:()=>({view,mk}),restore:s=>{if(s){view=s.view||'all';mk=s.mk||null}},
+ return{html,fill,borrow:(o,t)=>{if(!live){say('החוברת עוד נטענת. נסי שוב בעוד רגע');return false}const id='i'+o.id;if(!items.some(x=>x.id==id)){const c=cats.find(c=>c.id=='parts')||cats[0],n={id,cat:c.id,name:'',note:o.note||'',take:t,fav:false,at:Date.now(),asset:o.asset,w:o.w,h:o.h,style:c.id=='parts'?undefined:'none'};items.push(n);save(n)}start('');mk.refs=[id];mk.step=STEPS.length+2;return true},state:()=>({view,mk}),restore:s=>{if(s){view=s.view||'all';mk=s.mk||null}},
   load(db){if(!db){try{const o=JSON.parse(localStorage.getItem('ah-book'));if(o){items=o.items||[];cats=o.cats||cats}}catch{}catsKnown=true;render();return}
    db.collection('book').onSnapshot(sn=>{const m=sn.docs.map(d=>({...plain(d.data()),id:d.id})),ed=items.find(x=>x.id==open);items=m.map(x=>ed&&x.id==ed.id?ed:x);if(X.shown())render();if(!sn.metadata?.fromCache){live=true;fill()}},()=>say('לא הצלחתי לטעון את החוברת. רענני את הדף'));
    db.doc('bookmeta/cats').onSnapshot(s=>{if(s.exists&&Array.isArray(s.data().list)&&s.data().list.length)cats=plain(s.data().list);if(!s.metadata?.fromCache)catsKnown=true;if(X.shown())render()},()=>{})}}
@@ -320,23 +446,24 @@ function makeIdeas(X){
 <script>
 {
 const $=i=>document.getElementById(i),esc=t=>String(t??'').replace(/[&<>"']/g,c=>`&#${c.charCodeAt()};`),HE=/[\u0590-\u05ff]/;
-const FRESH=()=>({id:'d'+Date.now().toString(36)+Math.random().toString(36).slice(2,6),name:'',code:'AH-'+String(Date.now()).slice(-5),client:'',type:'bridal',mode:'bride',sizes:'',sil:'aline',neck:'jewel',slv:'fitted',waist:'natural',train:'none',close:'zipbtn',fab:{},mea:{},con:[],cov:COV.map(c=>c[0]),imgs:[],notes:'',tr:{},upd:Date.now()});
+const FRESH=()=>({id:'d'+Date.now().toString(36)+Math.random().toString(36).slice(2,6),name:'',code:'AH-'+String(Date.now()).slice(-5),client:'',type:'bridal',mode:'bride',sizes:'',sil:'aline',neck:'jewel',slv:'fitted',waist:'natural',train:'none',close:'zipbtn',fab:{},mea:{},con:[],ext:{},cov:COV.map(c=>c[0]),imgs:[],notes:'',tr:{},upd:Date.now()});
 let sec='book',book=null,ideas=null,all=[],cur=null,tab=0,db=null,as=null,ai=null,aiImg=false,dl=null,loaded=false,busy='',flash='',pinFor=-1,tm,undo=null,review='';
 // what a new pack starts with: the studio's base size and the parts every modest gown has. Marked as a draft for the factory.
 const BASE=()=>({mode:'size',sizes:'EU 34, 36, 38 (base), 40, 42, 44, 46',mea:{neckF:7,neckB:2,shoulder:38,bust:88,waistM:70,hip:96,backW:40,sleeve:60,bicep:28,wrist:16,hem:146,heel:7},fab:{shell:{col:'ivory'},lining:{mat:'acetate',col:'ivory'}},con:['plastic','cups','stay']});
 const DRAFT='המידות הן טיוטה. נא לשלוח את טבלת המידות שלכם ולחכות לאישור לפני הכנת הגזרה.',DRAFTTR={en:'Measurements are a draft. Please send us your size chart and wait for our approval before making the pattern.',zh:'尺寸为草稿。请先发送贵厂尺码表，待我方确认后再制版。'},TRL={sweep:40,chapel:90,cathedral:150};
 const fitMea=s=>{if(TRL[s.train])s.mea.trainL??=TRL[s.train];else delete s.mea.trainL;if(s.mea.sleeve==60&&s.slv=='q34')s.mea.sleeve=45;if(s.mea.sleeve==60&&s.slv=='elbow')s.mea.sleeve=35};
-function autoPack(o,pre={}){const s={...FRESH(),...BASE(),...o,auto:1};for(const k of['sil','neck','slv','train'])if(pick(D[k],pre[k]))s[k]=pre[k];if(pick(MAT,pre.mat))s.fab.shell.mat=pre.mat;if(pick(COL,pre.col))s.fab.shell.col=pre.col;s.notes=[o.notes,DRAFT].filter(Boolean).join('\n');if(s.notes==DRAFT)s.tr[DRAFT]=DRAFTTR;fitMea(s);all.push(s);q[s.id]=1;flush()}
+function autoPack(o,pre={}){const s={...FRESH(),...BASE(),...o,auto:1,ext:extClean(pre.ext)};for(const k of['sil','neck','slv','train','waist','close'])if(pick(D[k],pre[k]))s[k]=pre[k];if(pick(MAT,pre.mat))s.fab.shell.mat=pre.mat;if(pick(COL,pre.col))s.fab.shell.col=pre.col;s.notes=[o.notes,DRAFT].filter(Boolean).join('\n');if(s.notes==DRAFT)s.tr[DRAFT]=DRAFTTR;fitMea(s);all.push(s);q[s.id]=1;flush()}
 // the picture is read in ChatGPT: she copies a request, and pastes the answer back
 const readAsk=s=>{const k=n=>D[n].map(o=>o[0]).join('|'),m=MAT.map(o=>o[0]).join('|'),c=COL.map(o=>o[0]).join('|');return`You are an experienced bridal pattern maker. Look at the picture of the dress (the one attached here, or the last dress in this chat; front view on the left, back view on the right) and write its factory spec.
 Reply with ONLY one JSON object in a code block, no other text:
 {"sil":"${k('sil')}","neck":"${k('neck')}","slv":"${k('slv')}","waist":"${k('waist')}","train":"${k('train')}","close":"${k('close')}",
 "fab":{"shell":{"mat":"M","col":"C","ref":R},"lining":{"mat":"M","col":"C"},"lace":{...},"over":{...},"under":{...}},
 "con":["every one that is visible or needed for this shape: ${CON.map(o=>o[0]).join('|')}"],
+"details":{${EXT.map(g=>`"${g[0]}":["${g[6].map(o=>o[0]).join('|')}"]`).join(',')}},
 "neckF":front neck drop in cm,"trainL":train on the floor in cm or 0,
 "front":[{"x":0.5,"y":0.2,"t":R}],"back":[{"x":0.5,"y":0.2,"t":R}],
 "questions":["up to 5 short questions in Hebrew, feminine form: what the factory must know and the picture does not show"]}
-Rules: choose exactly one of the options separated by |. M is one of ${m}. C is one of ${c}. R is {"he":"...","en":"...","zh":"Simplified Chinese"}, short and precise garment trade terms. Leave out lace, over or under if the dress does not have them.
+Rules: choose exactly one of the options separated by |. In details, list only what is clearly visible, one or more per key, and leave out keys you cannot tell. Keys: ${EXT.map(g=>g[0]+' = '+g[2]).join(', ')}. M is one of ${m}. C is one of ${c}. R is {"he":"...","en":"...","zh":"Simplified Chinese"}, short and precise garment trade terms. Leave out lace, over or under if the dress does not have them.
 front: 4 to 6 notes a factory needs, about lace placement, waist, sleeve and cuff, skirt, hem. back: 2 to 4 notes, about closure, buttons, train.
 x and y are the place of the note, 0 to 1, measured inside that one view only (its own half of the picture): x from its left edge, y from the top.
 The dress is modest: lining is always opaque, never satin-thin or tulle. Use null if you really cannot tell.`};
@@ -344,6 +471,7 @@ function readPut(s,txt){let m=txt.match(/\{[\s\S]*\}/);if(!m)throw 0;let r;try{r
  const ch=[],word=o=>{if(!o)return'';if(typeof o=='string')return o.slice(0,200);const he=String(o.he||o.en||'').slice(0,200);if(he&&o.en&&o.zh)s.tr[he]={en:String(o.en).slice(0,400),zh:String(o.zh).slice(0,400)};return he};
  for(const k of['sil','neck','slv','waist','train','close']){const o=pick(D[k],r[k]);if(o){s[k]=o[0];ch.push(o[1])}}
  for(const f of FAB){const v=r.fab?.[f[0]],a=v&&pick(MAT,v.mat);if(!a)continue;s.fab[f[0]]={mat:a[0],col:pick(COL,v.col)?v.col:s.fab.shell?.col||'ivory',ref:word(v.ref).slice(0,100)};if(f[0]!='lining')ch.push(f[1]+' '+a[1])}
+ if(r.details){const x=extClean(r.details);s.ext={...s.ext,...x};for(const[g,l]of extList(x))ch.push(g[1]+' '+l.map(o=>o[1]).join(' + '))}
  if(Array.isArray(r.con)){const l=CON.map(c=>c[0]).filter(c=>r.con.includes(c)),b=['plastic','steel','nobone'];let bone=l.find(c=>b.includes(c));if(!bone)bone=s.con.find(c=>b.includes(c))||'plastic';s.con=[bone,...new Set([...l,'cups','stay'])].filter((c,n)=>!n||!b.includes(c))}
  const num=(k,v,a,b)=>{if(typeof v=='number'&&v>=a&&v<=b)s.mea[k]=Math.round(v*2)/2};num('neckF',r.neckF,4,18);delete s.mea.trainL;if(s.train!='none')num('trainL',r.trainL,10,350);fitMea(s);
  for(const v of['front','back']){const i=s.imgs.find(i=>i.view==v);if(!i||i.pins.some(p=>p.t)||!Array.isArray(r[v]))continue;i.pins=r[v].slice(0,8).map(p=>({x:Math.min(.97,Math.max(.03,+p.x||.5)),y:Math.min(.97,Math.max(.03,+p.y||.5)),t:word(p.t)})).filter(p=>p.t)}
@@ -363,7 +491,7 @@ function missing(s){const m=[],a=(t,x)=>m.push([t,x]);if(s.auto)a(0,'קריאת 
  for(const k of['shell','lining'])if(!s.fab[k]?.mat||!s.fab[k]?.col)a(3,pick(FAB,k)[1]+': סוג וצבע');if(!s.con.some(c=>['plastic','steel','nobone'].includes(c)))a(4,'עצמות: איזה סוג, או בלי');return m}
 function odd(s){const m=[],v=s.mea;for(const r of MEA)if(v[r[1]]!==undefined&&(v[r[1]]<r[7]||v[r[1]]>r[8]))m.push(`${r[2]}: ${v[r[1]]} ס״מ נראה חריג`);
  if(v.waistM>=v.bust)m.push('המותן גדול מהחזה. בדקי שלא התחלפו');if(v.neckF>10)m.push('מחשוף קדמי עמוק מ-10 ס״מ');if(v.sleeve<50&&['fitted','bell','bishop'].includes(s.slv))m.push('שרוול ארוך, אבל המידה קצרה מ-50 ס״מ');if(s.con.includes('nobone')&&(s.con.includes('plastic')||s.con.includes('steel')))m.push('סימנת גם עצמות וגם בלי עצמות');
- if(s.sil=='mermaid'&&s.con.includes('petti'))m.push('תחתונית נפח לא מתאימה בדרך כלל לבת ים');if(['tulle','organza','chiffon','chantilly'].includes(s.fab.lining?.mat))m.push('בטנה מבד שקוף לא תהיה אטומה');return m}
+ if(s.sil=='mermaid'&&s.con.includes('petti'))m.push('תחתונית נפח לא מתאימה בדרך כלל לבת ים');if(['tulle','organza','chiffon','chantilly','georgette','glitter','dots','embtulle'].includes(s.fab.lining?.mat))m.push('בטנה מבד שקוף לא תהיה אטומה');return m}
 const heb=s=>[...new Set([s.name,s.notes,s.sizes,...s.imgs.flatMap(i=>i.pins.map(p=>p.t)),...FAB.map(f=>s.fab[f[0]]?.ref)].filter(t=>t&&HE.test(t)))];
 const untr=s=>heb(s).filter(t=>!s.tr[t]);
 const en=(s,t)=>s.tr[t]?.en||t,zh=(s,t)=>s.tr[t]?.zh||'';
@@ -402,7 +530,7 @@ const T=[
 ()=>`<h2>שם וסוג</h2><div class="f2"><label>שם הדגם<input id="name" value="${esc(cur.name)}" maxlength="60" placeholder="למשל: אביגיל"></label><label>קוד<input id="code" value="${esc(cur.code)}" maxlength="20" dir="ltr"></label></div>${seg('type',D.type)}${seg('mode',D.mode)}${cur.mode=='bride'?`<label>שם הכלה, לשימושך בלבד<input id="client" value="${esc(cur.client)}" maxlength="60"></label><p class="m">שם הכלה לא נכנס לקובץ של המפעל.</p>`:''}
 ${SITE&&!ai&&cur.imgs.length?reader():''}<h2>סקיצות</h2><p class="m">צילום של ציור ביד מספיק. לחיצה על התמונה מוסיפה הערה ממוספרת במקום המדויק.</p><div class="pics">${['front','back'].map(v=>{const n=cur.imgs.findIndex(i=>i.view==v);return n<0?`<label class="drop"><b>${VIEW[v][0]}</b>העלאת סקיצה<input type="file" accept="image/*" data-up="${v}"></label>`:pic(n)}).join('')}${cur.imgs.map((i,n)=>i.view=='detail'?pic(n):'').join('')}<label class="drop"><b>פרט</b>תחרה, שרוול, כפתור<input type="file" accept="image/*" data-up="detail"></label></div>${busy=='img'?'<p class="m">מעלה תמונה</p>':''}${cur.imgs.length==1&&cur.imgs[0].view=='front'&&!cur.imgs[0].pins.length?`<div class="row"><button data-a="split" ${busy?'disabled':''}>התמונה מראה גם קדמי וגם גב: לחלק לשתיים</button></div>`:''}
 ${ai&&aiImg&&cur.imgs.length?`<div class="ai"><button class="go" data-a="read" ${busy?'disabled':''}>${busy=='read'?'קורא את הסקיצה, עד דקה':'קרא את הסקיצה ומלא בשבילי'}</button>${cur.read?`<p><b>מה זיהיתי:</b> ${esc(cur.read)}. עברי על לשונית "צורה" ותקני.</p>`:''}${cur.ask?.length?`<p><b>מה המפעל ישאל:</b></p><ul>${cur.ask.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>`:''}${undo?'<button data-a="undo">בטל את המילוי</button>':''}</div>`:''}`,
-()=>`<div class="shape"><div class="board">${svg(cur,false)}${svg(cur,true)}</div><div><h2>גזרה</h2>${seg('sil',D.sil)}<h2>צוואר</h2>${seg('neck',D.neck)}<h2>שרוול</h2>${seg('slv',D.slv)}<h2>מותן</h2>${seg('waist',D.waist)}<h2>שובל</h2>${seg('train',D.train)}<h2>סגירה</h2>${seg('close',D.close)}</div></div><p class="m">האיור הוא סכמה שמראה למפעל את המבנה. המראה המדויק נלקח מהסקיצות שלך.</p>`,
+()=>`<div class="shape"><div class="board">${svg(cur,false)}${svg(cur,true)}</div><div>${STEPS.map(t=>t[1].map(k=>k[1]==':'?`<h2>${KHE[k.slice(2)]}</h2>${opt0(k.slice(2),cur[k.slice(2)],(a,b)=>`data-s="${a}:${b}"`)}`:opt1(k,cur.ext,(a,b)=>`data-e="${a}:${b}"`)).join('')).join('')}</div></div><p class="m">האיור הוא סכמה שמראה למפעל את המבנה. הפרטים הקטנים, כמו כיווצים וקשירות, נכתבים בקובץ במילים. המראה המדויק נלקח מהסקיצות שלך.</p>`,
 ()=>`<div class="shape"><div class="board">${svg(cur,false,1)}${svg(cur,true,1)}</div><div>${cur.mode=='size'?`<label>טווח מידות להכנה<input id="sizes" value="${esc(cur.sizes)}" placeholder="EU 36, 38, 40, 42, 44" dir="ltr"></label><p class="m">מלאי כאן את המידות של מידת הבסיס. המפעל ידרג לשאר.</p>`:''}<h2>מידות בס״מ</h2><div class="mea">${MEA.filter(r=>r[1]!='trainL'||cur.train!='none').map(r=>`<label for="m_${r[1]}"><i>${r[0]}</i><span>${r[2]}<small>${r[1]=='heel'?'בנעליים של האירוע':r[5]=='B'?'מידת גוף':'מידה של הבגד המוכן'}${r[9]?', '+r[9]:''}</small></span><input id="m_${r[1]}" type="number" inputmode="decimal" step="0.5" min="0" max="400" value="${cur.mea[r[1]]??''}"></label>`).join('')}</div></div></div>`,
 ()=>FAB.map(f=>{const v=cur.fab[f[0]]||{};return`<h2>${f[1]}</h2><div class="f3"><label>סוג${sel('fm_'+f[0],MAT,v.mat,f[0]=='shell'||f[0]=='lining'?'בחרי':'אין')}</label><label>צבע${sel('fc_'+f[0],COL,v.col,'בחרי')}</label><label>קוד ספק, משקל או הערה<input id="fr_${f[0]}" value="${esc(v.ref)}" maxlength="100"></label></div>`}).join('')+'<p class="m">צבע על מסך מטעה. שלחי למפעל פיסת בד, או בקשי מהם דוגמיות לפני התפירה.</p>',
 ()=>`<h2>מבנה וגימור</h2>${tog('con',CON)}<h2>כיסוי וצניעות</h2><p class="m">כל סעיף מסומן נכתב למפעל כדרישה מפורשת.</p>${tog('cov',COV)}<h2>הערות למפעל</h2><textarea id="notes" maxlength="1500" rows="6" placeholder="אפשר לכתוב בעברית">${esc(cur.notes)}</textarea>`,
@@ -427,6 +555,7 @@ document.addEventListener('click',async e=>{const b=e.target.closest('button,[da
  if(d.o){cur=all.find(s=>s.id==d.o);undo=null;review='';go(0)}
  else if(d.t!==undefined)go(+d.t);
  else if(d.s){const[k,v]=d.s.split(':');cur[k]=v;touch();render()}
+ else if(d.e){const[g,v]=d.e.split(':');extFlip(cur.ext??={},g,v);touch();render()}
  else if(d.g){const[k,v]=d.g.split(':');cur[k]=cur[k].includes(v)?cur[k].filter(x=>x!=v):[...cur[k],v];touch();render()}
  else if(d.rm){if(b.dataset.ok!='1'){b.dataset.ok='1';b.textContent='להסיר? לחצי שוב';return}cur.imgs.splice(+d.rm,1);touch();render()}
  else if(d.pr){const[n,k]=d.pr.split(':');cur.imgs[n].pins.splice(k,1);touch();render()}
@@ -483,9 +612,10 @@ async function pages(s){await document.fonts?.ready;const W=1240,H=1754,M=80,out
  const row=(cells,ws,head)=>{const x0=M;g.font=(head?'700':'400')+' 24px '+FN;const hs=cells.map((c,i)=>lines(c,ws[i]-20).length*33+18),h=Math.max(...hs);room(h);if(head){g.fillStyle='#efebe7';g.fillRect(x0,y-26,ws.reduce((a,b)=>a+b),h)}let x=x0;const y0=y;cells.forEach((c,i)=>{y=y0+4;text(c,x+10,ws[i]-20,(head?'700':'400')+' 24px ',33);x+=ws[i]});y=y0+h;g.fillStyle='#cfc8c1';g.fillRect(x0,y-27,W-2*M,1);g.fillStyle='#292725'};
  const art=(back,x,yy,k,m)=>{g.save();g.translate(x,yy);g.scale(k,k);for(const[d,w,h,f]of flat(s,back)){const p=new Path2D(d);if(f){g.fillStyle=f;g.fill(p)}if(w){g.lineWidth=w;g.strokeStyle='#292725';g.lineJoin='round';g.setLineDash(h?[4,3]:[]);g.stroke(p)}}g.setLineDash([]);if(m)for(const[l,d,a,b]of MARK[back?'back':'front'])if(l!='L'||s.train!='none'){g.strokeStyle='#a3452f';g.lineWidth=1.2;g.stroke(new Path2D(d));g.fillStyle='#a3452f';g.beginPath();g.arc(a,b,9,0,7);g.fill();g.fillStyle='#fff';g.font='700 11px '+FN;g.textAlign='center';g.fillText(l,a,b+4);g.textAlign='left'}g.restore();g.fillStyle='#292725'};
  const bi=(t)=>{const z=zh(s,t);return en(s,t)+(z?'\n'+z:'')};
- page();text(s.name&&!HE.test(en(s,s.name))?en(s,s.name):s.code,M,W-2*M,'700 52px ',66);text(`${pick(D.type,s.type)[2]}  ${pick(D.type,s.type)[3]}     ${pick(D.mode,s.mode)[2]}  ${pick(D.mode,s.mode)[3]}`,M,W-2*M,'400 26px ',40);
+ page();if(draft)y+=22;text(s.name&&!HE.test(en(s,s.name))?en(s,s.name):s.code,M,W-2*M,'700 52px ',66);text(`${pick(D.type,s.type)[2]}  ${pick(D.type,s.type)[3]}     ${pick(D.mode,s.mode)[2]}  ${pick(D.mode,s.mode)[3]}`,M,W-2*M,'400 26px ',40);
  art(false,M+10,y-10,1.75);art(true,M+550,y-10,1.75);y+=960;g.font='600 24px '+FN;g.fillText('Front  正面',M+215,y);g.fillText('Back  背面',M+755,y);y+=52;
  const ws=[300,440,340];for(const[k,a,b]of[['sil','Silhouette','廓形'],['neck','Neckline','领型'],['slv','Sleeve','袖型'],['waist','Waist','腰线'],['train','Train','拖尾'],['close','Closure','开合方式']]){const o=pick(D[k],s[k]);row([`${a}  ${b}`,o[2],o[3]],ws)}
+ const xl=extList(s.ext);if(xl.length){page();h2('Design details','设计细节');for(const[e,l]of xl)row([`${e[2]}  ${e[3]}`,l.map(o=>o[2]).join('; '),l.map(o=>o[3]).join('；')],ws)}
  if(s.imgs.length){let n=0;for(const i of s.imgs){page();h2(`Designer's sketch: ${VIEW[i.view][1]}`,`设计稿：${VIEW[i.view][2]}`);let im;try{im=await loadImg(i)}catch{text('Image could not be loaded',M,900);n+=i.pins.length;continue}const nh=i.pins.reduce((a,p)=>a+110,0),k=Math.min((W-2*M)/im.width,Math.max(560,H-y-90-nh)/im.height,(H-y-90)/im.height),w=im.width*k,h=im.height*k,x=(W-w)/2;g.drawImage(im,x,y,w,h);i.pins.forEach((p,j)=>{const a=x+p.x*w,b=y+p.y*h;g.fillStyle='#a3452f';g.beginPath();g.arc(a,b,22,0,7);g.fill();g.fillStyle='#fff';g.font='700 24px '+FN;g.textAlign='center';g.fillText(n+j+1,a,b+8);g.textAlign='left';g.fillStyle='#292725'});y+=h+50;for(const p of i.pins){n++;if(p.t)row([String(n),en(s,p.t),zh(s,p.t)],[70,540,470])}}}
  page();h2('Measurements, cm','尺寸表（厘米）');if(s.mode=='size'&&s.sizes)text(`Base size shown. Please grade to: ${en(s,s.sizes)}  以下为基码尺寸，请放码至：${en(s,s.sizes)}`,M,W-2*M);art(false,M+150,y-40,.92,1);art(true,M+640,y-40,.92,1);y+=500;
  const mw=[50,390,280,100,190,70];row(['','Point of measure','测量部位','cm','Basis','±'],mw,1);for(const r of MEA)if(r[1]!='trainL'||s.train!='none')row([r[0],r[3],r[4],s.mea[r[1]]===undefined?'MISSING 缺':String(s.mea[r[1]]),r[1]=='heel'?'':r[5]=='B'?'Body 净体':'Garment 成衣',String(r[6])],mw);
@@ -521,6 +651,7 @@ async function pagesHe(s){await document.fonts?.ready;const W=1240,H=1754,M=80,R
  page();text(s.name||'דגם '+s.code,R,W-2*M,'700 54px',62);text(`${pick(D.type,s.type)[1]}, ${pick(D.mode,s.mode)[1]}`,R,W-2*M,'400 27px',40);
  art(false,M+550,y-10,1.75);art(true,M+10,y-10,1.75);y+=960;mid('מלפנים',M+812);mid('מאחור',M+272);y+=52;
  for(const[k,a]of[['sil','גזרה'],['neck','צוואר'],['slv','שרוול'],['waist','מותן'],['train','שובל'],['close','סגירה']])row([a,pick(D[k],s[k])[1]],[300,780]);
+ const xl=extList(s.ext);if(xl.length){page();h2('פרטי העיצוב');for(const[e,l]of xl)row([e[1],l.map(o=>o[1]).join(', ')],[300,780])}
  let n=0;for(const i of s.imgs){page();h2('תמונה: '+VIEW[i.view][0]);let im;try{im=await loadImg(i)}catch{text('התמונה לא נטענה',R,900);n+=i.pins.length;continue}const nh=i.pins.length*80,k=Math.min((W-2*M)/im.width,Math.max(560,H-y-90-nh)/im.height,(H-y-90)/im.height),w=im.width*k,h=im.height*k,x=(W-w)/2;g.drawImage(im,x,y,w,h);i.pins.forEach((p,j)=>{const a=x+p.x*w,b=y+p.y*h;g.fillStyle='#a3452f';g.beginPath();g.arc(a,b,22,0,7);g.fill();g.fillStyle='#fff';g.font='700 24px '+F;g.textAlign='center';g.direction='ltr';g.fillText(n+j+1,a,b+8)});y+=h+50;for(const p of i.pins){n++;if(p.t)row([String(n),p.t],[80,1000])}}
  page();h2('מידות בס״מ');if(s.mode=='size'&&s.sizes)text('המידות בטבלה הן של מידת הבסיס. טווח המידות: '+s.sizes.replace(/^EU\s+/,'').replace('(base)','(בסיס)'),R,W-2*M);art(false,M+650,y-34,.82,1);art(true,M+170,y-34,.82,1);y+=445;
  const mw=[60,400,110,120,390];row(['','מידה','ס״מ','סטייה','איך מודדים'],mw,1);for(const r of MEA)if(r[1]!='trainL'||s.train!='none')row([r[0],r[2]+(r[1]=='heel'?'':r[5]=='B'?' (גוף)':' (בגד מוכן)'),s.mea[r[1]]===undefined?'חסר':String(s.mea[r[1]]),r[6]?'\u2066± '+r[6]+'\u2069':'',r[9]],mw);

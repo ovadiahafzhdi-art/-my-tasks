@@ -70,8 +70,8 @@ const $=i=>document.getElementById(i),rnd=()=>Array.from(crypto.getRandomValues(
 let go,APP=null,col=null;const signed=new Promise(r=>go=r);
 const ref=path=>{const[c,id]=path.split('/');return col.doc(`dress.${c}.${id}`)};
 const open=d=>{try{return JSON.parse(d.data().d)}catch{return{}}};
-const db={doc:p=>({set:o=>ref(p).set({kind:'dress-'+p.split('/')[0],d:JSON.stringify(o),up:Date.now()}),delete:()=>ref(p).delete(),onSnapshot:(f,e)=>ref(p).onSnapshot(s=>f({exists:s.exists,data:()=>open(s),metadata:s.metadata}),e)}),
- collection:c=>({onSnapshot:(f,e)=>col.where('kind','==','dress-'+c).onSnapshot(s=>f({docs:s.docs.map(d=>({id:d.id.slice(7+c.length),data:()=>open(d)})),metadata:s.metadata}),e)})};
+const db={doc:p=>({set:o=>ref(p).set({kind:'dress-'+p.split('/')[0],d:JSON.stringify(o),up:Date.now()}),delete:()=>ref(p).delete(),onSnapshot:(f,e)=>{let l;return ref(p).onSnapshot({includeMetadataChanges:true},s=>{const k=s.metadata.fromCache+'|'+(s.exists?s.data().d:'');if(k===l)return;l=k;f({exists:s.exists,data:()=>open(s),metadata:s.metadata})},e)}}),
+ collection:c=>({onSnapshot:(f,e)=>{let l;return col.where('kind','==','dress-'+c).onSnapshot({includeMetadataChanges:true},s=>{const k=s.metadata.fromCache;if(k===l&&!s.docChanges().length)return;l=k;f({docs:s.docs.map(d=>({id:d.id.slice(7+c.length),data:()=>open(d)})),metadata:s.metadata})},e)}})};
 // pictures: one document each, kept under Firestore's 1 MB limit
 const mem={},wait={},HOLD='data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 3 4%22/%3E#';
 const okImg=s=>typeof s=='string'&&/^data:image\/jpeg;base64,[\w+/=]+$/.test(s);
@@ -180,8 +180,14 @@ function makeBook(X){
  const save=i=>put('book/'+i.id,i);let st;const later=i=>{clearTimeout(st);later.f=()=>{later.f=null;save(i)};st=setTimeout(()=>later.f?.(),600)},settle=()=>{clearTimeout(st);later.f?.()};
  addEventListener('pagehide',settle);
  const saveCats=()=>put('bookmeta/cats',{list:cats});
+ // every dress picture gets its own tech pack; pictures of details do not. The pack's id comes from the picture's id, so it is never opened twice.
+ const mine={};let filling=false,live=false;
+ async function fill(){if(filling||!live||!X.ready())return;filling=true;let n=0;try{const skip={};for(;;){const i=items.find(i=>!i.style&&!skip[i.id]&&i.cat!='parts'&&(mine[i.id]||Date.now()-i.at>120000));if(!i)break;skip[i.id]=1;const id='b'+i.id;
+   try{if(!X.styles().some(s=>s.id==id)){const two=i.w&&i.h&&i.w/i.h>=1.2,p=two?await X.halves(i):[{view:'front',pins:[],...(i.asset?{asset:i.asset}:{data:i.data})}];X.auto({id,name:i.name||'',type:i.cat=='evening'?'evening':'bridal',imgs:p,notes:i.note||''},mine[i.id]);n++}
+    const c=items.find(x=>x.id==i.id);if(c){c.style=id;await save(c)}else X.drop(id)}catch{}}}finally{filling=false}
+  if(n){if(open)sheet();else render();say(n==1?'נפתח תיק טכני לתמונה. הוא מחכה בלשונית "תיקים טכניים"':`נפתחו ${n} תיקים טכניים. הם מחכים בלשונית "תיקים טכניים"`)}}
  // ---- adding pictures
- async function add(files,c){files=[...files].filter(f=>f.type.startsWith('image/'));if(!files.length)return;let ok=0;for(const[n,f]of files.entries()){busy=`מעלה ${n+1} מתוך ${files.length}`;render();try{const im=await X.store(f);const i={id:'p'+Date.now().toString(36)+Math.random().toString(36).slice(2,6),cat:c,name:'',note:'',take:[],fav:false,at:Date.now(),...im};items.push(i);if(await save(i))ok++;else items=items.filter(x=>x!=i)}catch(e){say(e?.message&&/[\u0590-\u05ff]/.test(e.message)?e.message:'אחת התמונות לא נקלטה. נסי PNG או JPG')}}busy='';if(ok&&mk){mk=null;view=c;scrollTo(0,0)}render();if(ok)say(ok==1?`התמונה נוספה ל"${cat(c).name}"`:`${ok} תמונות נוספו ל"${cat(c).name}"`)}
+ async function add(files,c){files=[...files].filter(f=>f.type.startsWith('image/'));if(!files.length)return;let ok=0;for(const[n,f]of files.entries()){busy=`מעלה ${n+1} מתוך ${files.length}`;render();try{const im=await X.store(f);const i={id:'p'+Date.now().toString(36)+Math.random().toString(36).slice(2,6),cat:c,name:'',note:'',take:[],fav:false,at:Date.now(),...im};mine[i.id]=mk?{sil:mk.sil,neck:mk.neck,slv:mk.slv,train:mk.train,mat:mk.mat,col:mk.col}:{};items.push(i);if(await save(i))ok++;else items=items.filter(x=>x!=i)}catch(e){say(e?.message&&/[\u0590-\u05ff]/.test(e.message)?e.message:'אחת התמונות לא נקלטה. נסי PNG או JPG')}}busy='';if(ok&&mk){mk=null;view=c;scrollTo(0,0)}render();if(ok)say(ok==1?`התמונה נוספה ל"${cat(c).name}"`:`${ok} תמונות נוספו ל"${cat(c).name}"`);fill()}
  const adder=(c,t)=>`<label class="addp">${t}<input type="file" accept="image/*" multiple data-badd="${esc(c)}" aria-label="הוספת תמונות ל${esc(cat(c).name)}"></label>`;
  // ---- screens
  const tile=i=>`<button class="tile" data-k="open:${esc(i.id)}" aria-label="${esc(i.name||'תמונה')}"><img src="${src(i)}" alt="" loading="lazy" ${i.w&&i.h?`width="${+i.w}" height="${+i.h}"`:''}>${i.fav?'<i>אהובה</i>':''}${i.name?`<b dir="auto">${esc(i.name)}</b>`:''}</button>`;
@@ -237,7 +243,7 @@ Real fabric weight, visible seams, a dress that can really be sewn. An original 
   else if(k=='fav'){i.fav=!i.fav;save(i);sheet()}
   else if(k=='mv'){i.cat=a;save(i);sheet()}
   else if(k=='tk'){const x=items.find(x=>x.id==a);x.take=(x.take||[]).includes(v)?x.take.filter(t=>t!=v):[...(x.take||[]),v];if(mk)mk.desc='';save(x);open?sheet():render()}
-  else if(k=='rm'){if(conf!='i'+i.id){conf='i'+i.id;sheet();return}conf='';clearTimeout(st);later.f=null;items=items.filter(x=>x!=i);open=null;put('book/'+i.id,null);sheet();render();say('התמונה נמחקה מהחוברת')}
+  else if(k=='rm'){if(conf!='i'+i.id){conf='i'+i.id;sheet();return}conf='';clearTimeout(st);later.f=null;items=items.filter(x=>x!=i);open=null;if(i.style)X.drop(i.style);put('book/'+i.id,null);sheet();render();say('התמונה נמחקה מהחוברת')}
   else if(k=='tech'){settle();const s=i.style;open=null;sheet();X.open(s)}
   else if(k=='tech1'||k=='tech2'){settle();tech(i,k=='tech2')}
   else if(k=='use'){settle();start(i.cat);mk.refs=[i.id];open=null;sheet();render();scrollTo(0,0)}
@@ -254,13 +260,13 @@ Real fabric weight, visible seams, a dress that can really be sewn. An original 
   else if(k=='cdel'){if(!ready())return;if(conf!='c'+a){conf='c'+a;render();return}conf='';cats=cats.filter(c=>c.id!=a);saveCats();view='all';render()}
  });
  const ready=()=>catsKnown||(say('עוד רגע, החוברת נטענת'),false);
- document.addEventListener('input',e=>{const t=e.target,i=items.find(x=>x.id==open);if(t.id=='iname'&&i){i.name=t.value;later(i)}else if(t.id=='inote'&&i){i.note=t.value;later(i)}else if(t.id=='mkmore'&&mk){mk.more=t.value;$('mkout').value=prompt()}});
+ document.addEventListener('input',e=>{const t=e.target,i=items.find(x=>x.id==open);if(t.id=='iname'&&i){if(i.style)X.rename(i.style,i.name,t.value);i.name=t.value;later(i)}else if(t.id=='inote'&&i){i.note=t.value;later(i)}else if(t.id=='mkmore'&&mk){mk.more=t.value;$('mkout').value=prompt()}});
  document.addEventListener('change',e=>{const c=e.target.dataset?.badd;if(c&&e.target.files.length)add(e.target.files,c)});
  document.addEventListener('keydown',e=>{if(e.key=='Escape'&&open){settle();open=null;sheet();render()}});
  document.addEventListener('paste',e=>{const f=[...(e.clipboardData?.files||[])];if(!f.length||!X.shown()||open)return;e.preventDefault();add(f,mk?.cat||(cats.some(c=>c.id==view)?view:cats[0].id))});
- return{html,state:()=>({view,mk}),restore:s=>{if(s){view=s.view||'all';mk=s.mk||null}},
+ return{html,fill,state:()=>({view,mk}),restore:s=>{if(s){view=s.view||'all';mk=s.mk||null}},
   load(db){if(!db){try{const o=JSON.parse(localStorage.getItem('ah-book'));if(o){items=o.items||[];cats=o.cats||cats}}catch{}catsKnown=true;render();return}
-   db.collection('book').onSnapshot(sn=>{const m=sn.docs.map(d=>({...plain(d.data()),id:d.id})),ed=items.find(x=>x.id==open);items=m.map(x=>ed&&x.id==ed.id?ed:x);if(X.shown())render()},()=>say('לא הצלחתי לטעון את החוברת. רענני את הדף'));
+   db.collection('book').onSnapshot(sn=>{const m=sn.docs.map(d=>({...plain(d.data()),id:d.id})),ed=items.find(x=>x.id==open);items=m.map(x=>ed&&x.id==ed.id?ed:x);if(X.shown())render();if(!sn.metadata?.fromCache){live=true;fill()}},()=>say('לא הצלחתי לטעון את החוברת. רענני את הדף'));
    db.doc('bookmeta/cats').onSnapshot(s=>{if(s.exists&&Array.isArray(s.data().list)&&s.data().list.length)cats=plain(s.data().list);if(!s.metadata?.fromCache)catsKnown=true;if(X.shown())render()},()=>{})}}
 }
 
@@ -270,6 +276,33 @@ Real fabric weight, visible seams, a dress that can really be sewn. An original 
 const $=i=>document.getElementById(i),esc=t=>String(t??'').replace(/[&<>"']/g,c=>`&#${c.charCodeAt()};`),HE=/[\u0590-\u05ff]/;
 const FRESH=()=>({id:'d'+Date.now().toString(36)+Math.random().toString(36).slice(2,6),name:'',code:'AH-'+String(Date.now()).slice(-5),client:'',type:'bridal',mode:'bride',sizes:'',sil:'aline',neck:'jewel',slv:'fitted',waist:'natural',train:'none',close:'zipbtn',fab:{},mea:{},con:[],cov:COV.map(c=>c[0]),imgs:[],notes:'',tr:{},upd:Date.now()});
 let sec='book',book=null,all=[],cur=null,tab=0,db=null,as=null,ai=null,aiImg=false,dl=null,loaded=false,busy='',flash='',pinFor=-1,tm,undo=null,review='';
+// what a new pack starts with: the studio's base size and the parts every modest gown has. Marked as a draft for the factory.
+const BASE=()=>({mode:'size',sizes:'EU 34, 36, 38 (base), 40, 42, 44, 46',mea:{neckF:7,neckB:2,shoulder:38,bust:88,waistM:70,hip:96,backW:40,sleeve:60,bicep:28,wrist:16,hem:146,heel:7},fab:{shell:{col:'ivory'},lining:{mat:'acetate',col:'ivory'}},con:['plastic','cups','stay']});
+const DRAFT='המידות הן טיוטה. נא לשלוח את טבלת המידות שלכם ולחכות לאישור לפני הכנת הגזרה.',DRAFTTR={en:'Measurements are a draft. Please send us your size chart and wait for our approval before making the pattern.',zh:'尺寸为草稿。请先发送贵厂尺码表，待我方确认后再制版。'},TRL={sweep:40,chapel:90,cathedral:150};
+const fitMea=s=>{if(TRL[s.train])s.mea.trainL??=TRL[s.train];else delete s.mea.trainL;if(s.mea.sleeve==60&&s.slv=='q34')s.mea.sleeve=45;if(s.mea.sleeve==60&&s.slv=='elbow')s.mea.sleeve=35};
+function autoPack(o,pre={}){const s={...FRESH(),...BASE(),...o,auto:1};for(const k of['sil','neck','slv','train'])if(pick(D[k],pre[k]))s[k]=pre[k];if(pick(MAT,pre.mat))s.fab.shell.mat=pre.mat;if(pick(COL,pre.col))s.fab.shell.col=pre.col;s.notes=[o.notes,DRAFT].filter(Boolean).join('\n');if(s.notes==DRAFT)s.tr[DRAFT]=DRAFTTR;fitMea(s);all.push(s);q[s.id]=1;flush()}
+// the picture is read in ChatGPT: she copies a request, and pastes the answer back
+const readAsk=s=>{const k=n=>D[n].map(o=>o[0]).join('|'),m=MAT.map(o=>o[0]).join('|'),c=COL.map(o=>o[0]).join('|');return`You are an experienced bridal pattern maker. Look at the picture of the dress (the one attached here, or the last dress in this chat; front view on the left, back view on the right) and write its factory spec.
+Reply with ONLY one JSON object in a code block, no other text:
+{"sil":"${k('sil')}","neck":"${k('neck')}","slv":"${k('slv')}","waist":"${k('waist')}","train":"${k('train')}","close":"${k('close')}",
+"fab":{"shell":{"mat":"M","col":"C","ref":R},"lining":{"mat":"M","col":"C"},"lace":{...},"over":{...},"under":{...}},
+"con":["every one that is visible or needed for this shape: ${CON.map(o=>o[0]).join('|')}"],
+"neckF":front neck drop in cm,"trainL":train on the floor in cm or 0,
+"front":[{"x":0.5,"y":0.2,"t":R}],"back":[{"x":0.5,"y":0.2,"t":R}],
+"questions":["up to 5 short questions in Hebrew, feminine form: what the factory must know and the picture does not show"]}
+Rules: choose exactly one of the options separated by |. M is one of ${m}. C is one of ${c}. R is {"he":"...","en":"...","zh":"Simplified Chinese"}, short and precise garment trade terms. Leave out lace, over or under if the dress does not have them.
+front: 4 to 6 notes a factory needs, about lace placement, waist, sleeve and cuff, skirt, hem. back: 2 to 4 notes, about closure, buttons, train.
+x and y are the place of the note, 0 to 1, measured inside that one view only (its own half of the picture): x from its left edge, y from the top.
+The dress is modest: lining is always opaque, never satin-thin or tulle. Use null if you really cannot tell.`};
+function readPut(s,txt){let m=txt.match(/\{[\s\S]*\}/);if(!m)throw 0;let r;try{r=JSON.parse(m[0])}catch{r=JSON.parse(m[0].replace(/[“”]/g,'"').replace(/,\s*([}\]])/g,'$1'))}if(!['sil','neck','slv'].some(k=>pick(D[k],r[k])))throw 0;
+ const ch=[],word=o=>{if(!o)return'';if(typeof o=='string')return o.slice(0,200);const he=String(o.he||o.en||'').slice(0,200);if(he&&o.en&&o.zh)s.tr[he]={en:String(o.en).slice(0,400),zh:String(o.zh).slice(0,400)};return he};
+ for(const k of['sil','neck','slv','waist','train','close']){const o=pick(D[k],r[k]);if(o){s[k]=o[0];ch.push(o[1])}}
+ for(const f of FAB){const v=r.fab?.[f[0]],a=v&&pick(MAT,v.mat);if(!a)continue;s.fab[f[0]]={mat:a[0],col:pick(COL,v.col)?v.col:s.fab.shell?.col||'ivory',ref:word(v.ref).slice(0,100)};if(f[0]!='lining')ch.push(f[1]+' '+a[1])}
+ if(Array.isArray(r.con)){const l=CON.map(c=>c[0]).filter(c=>r.con.includes(c)),b=['plastic','steel','nobone'];let bone=l.find(c=>b.includes(c));if(!bone)bone=s.con.find(c=>b.includes(c))||'plastic';s.con=[bone,...new Set([...l,'cups','stay'])].filter((c,n)=>!n||!b.includes(c))}
+ const num=(k,v,a,b)=>{if(typeof v=='number'&&v>=a&&v<=b)s.mea[k]=Math.round(v*2)/2};num('neckF',r.neckF,4,18);delete s.mea.trainL;if(s.train!='none')num('trainL',r.trainL,10,350);fitMea(s);
+ for(const v of['front','back']){const i=s.imgs.find(i=>i.view==v);if(!i||i.pins.some(p=>p.t)||!Array.isArray(r[v]))continue;i.pins=r[v].slice(0,8).map(p=>({x:Math.min(.97,Math.max(.03,+p.x||.5)),y:Math.min(.97,Math.max(.03,+p.y||.5)),t:word(p.t)})).filter(p=>p.t)}
+ s.ask=(Array.isArray(r.questions)?r.questions:[]).slice(0,5).map(x=>String(x).slice(0,200));s.read=ch.join(', ');delete s.auto}
+const reader=()=>`<div class="ai">${cur.auto||!cur.read?`<h2>${cur.auto?'נשאר רק לקרוא את התמונה':'למלא את התיק מהתמונה'}</h2><p class="m">${cur.auto?'מידות 38, טווח מידות, בטנה וצניעות כבר בפנים כטיוטה. ':''}ChatGPT מזהה גזרה, בדים והערות, והתיק מתמלא לבד.</p><ol class="steps"><li><button class="go" data-a="rdq">העתיקי בקשה</button></li><li><a class="btn" href="https://chatgpt.com/" target="_blank" rel="noopener">פתחי ChatGPT</a> הדביקי באותה שיחה שבה נוצרה השמלה, או בשיחה חדשה עם התמונה</li><li>העתיקי את כל התשובה והדביקי כאן<textarea id="rda" rows="3" dir="ltr" aria-label="התשובה מ-ChatGPT"></textarea><button class="go" data-a="rds">מלא את התיק</button></li></ol>${cur.auto?'<button data-a="rdx">אמלא ביד</button>':''}`:`<p><b>מה זוהה בתמונה:</b> ${esc(cur.read)}. כדאי לעבור על הלשוניות ולתקן.</p>${cur.ask?.length?`<p><b>מה המפעל ישאל:</b></p><ul>${cur.ask.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>`:''}<button data-a="rdr">לקרוא שוב</button>`}${undo?' <button data-a="undo">בטל את המילוי</button>':''}</div>`;
 const TABS=['סקיצה','צורה','מידות','בדים','מבנה','שליחה'];
 const say=t=>{flash=t;$('msg').textContent=t;$('msg').hidden=!t;clearTimeout(tm);tm=setTimeout(()=>$('msg').hidden=true,5000)};
 // ---------- saving ----------
@@ -279,7 +312,7 @@ function touch(){if(!cur)return;cur.upd=Date.now();q[cur.id]=1;$('sv').textConte
 async function flush(){if(wr)return;if(!db){q={};local();$('sv').textContent='נשמר בדפדפן הזה';return}wr=true;try{for(const id in q){delete q[id];const s=all.find(s=>s.id==id);if(s)await db.doc('styles/'+id).set(JSON.parse(JSON.stringify(s)))}$('sv').textContent='נשמר'}catch{$('sv').textContent='לא נשמר';say('השמירה לא הצליחה. בדקי חיבור לאינטרנט ושני משהו כדי לנסות שוב')}wr=false;if(Object.keys(q).length)flush()}
 addEventListener('pagehide',()=>{if(Object.keys(q).length)flush()});
 // ---------- checks ----------
-function missing(s){const m=[],a=(t,x)=>m.push([t,x]);if(!s.name.trim())a(0,'שם לדגם');if(!s.imgs.some(i=>i.view=='front'))a(0,'סקיצה מלפנים');if(!s.imgs.some(i=>i.view=='back'))a(0,'סקיצה מאחור');
+function missing(s){const m=[],a=(t,x)=>m.push([t,x]);if(s.auto)a(0,'קריאת התמונה: גזרה, בדים והערות');if(!s.name.trim())a(0,'שם לדגם');if(!s.imgs.some(i=>i.view=='front'))a(0,'סקיצה מלפנים');if(!s.imgs.some(i=>i.view=='back'))a(0,'סקיצה מאחור');
  const need=MEA.filter(r=>!(r[1]=='trainL'&&s.train=='none')),no=need.filter(r=>s.mea[r[1]]===undefined);if(no.length)a(2,'מידות: '+no.map(r=>r[2]).join(', '));if(s.mode=='size'&&!s.sizes.trim())a(2,'טווח מידות');
  for(const k of['shell','lining'])if(!s.fab[k]?.mat||!s.fab[k]?.col)a(3,pick(FAB,k)[1]+': סוג וצבע');if(!s.con.some(c=>['plastic','steel','nobone'].includes(c)))a(4,'עצמות: איזה סוג, או בלי');return m}
 function odd(s){const m=[],v=s.mea;for(const r of MEA)if(v[r[1]]!==undefined&&(v[r[1]]<r[7]||v[r[1]]>r[8]))m.push(`${r[2]}: ${v[r[1]]} ס״מ נראה חריג`);
@@ -317,11 +350,11 @@ const seg=(k,l)=>`<div class="seg">${l.map(o=>`<button data-s="${k}:${o[0]}" ari
 const tog=(k,l)=>`<div class="seg">${l.map(o=>`<button data-g="${k}:${o[0]}" aria-pressed="${cur[k].includes(o[0])}">${o[1]}</button>`).join('')}</div>`;
 const sel=(id,l,v,ph)=>`<select id="${id}"><option value="">${ph}</option>${l.map(o=>`<option value="${o[0]}" ${v==o[0]?'selected':''}>${o[1]}</option>`).join('')}</select>`;
 function list(){return`<section class="hero"><div><h1>התיקים הטכניים שלי</h1><p>מסקיצה לקובץ מסודר באנגלית ובסינית, מוכן למפעל.</p><button class="go" data-a="new">דגם חדש</button> <button data-a="demo">לראות תיק לדוגמה</button></div></section><div id="dm"></div>
-${loaded?`<div class="cards">${all.slice().sort((a,b)=>b.upd-a.upd).map(s=>{const m=missing(s).length,i=s.imgs.find(i=>i.view=='front');return`<button class="card" data-o="${esc(s.id)}"><span class="art">${i&&srcOf(i)?`<img src="${esc(srcOf(i))}" alt="">`:svg(s,false)}</span><b dir="auto">${esc(s.name||'בלי שם')}</b><span>${pick(D.type,s.type)[1]}, ${m?`חסרים ${m} דברים`:'מוכן לשליחה'}</span></button>`}).join('')}</div>${all.length?'':'<p class="empty">עוד אין דגמים. התחילי מדגם חדש, והעלי צילום של סקיצה.</p>'}`:'<p class="empty">טוען את הדגמים</p>'}`}
+${loaded?`<div class="cards">${all.slice().sort((a,b)=>b.upd-a.upd).map(s=>{const m=missing(s).length,i=s.imgs.find(i=>i.view=='front');return`<button class="card" data-o="${esc(s.id)}"><span class="art">${i&&srcOf(i)?`<img src="${esc(srcOf(i))}" alt="">`:svg(s,false)}</span><b dir="auto">${esc(s.name||'בלי שם')}</b><span>${pick(D.type,s.type)[1]}, ${s.auto?'מחכה לקריאת התמונה':m?`חסרים ${m} דברים`:'מוכן לשליחה'}</span></button>`}).join('')}</div>${all.length?'':'<p class="empty">עוד אין דגמים. התחילי מדגם חדש, והעלי צילום של סקיצה.</p>'}`:'<p class="empty">טוען את הדגמים</p>'}`}
 const VIEW={front:['מלפנים','Front','正面'],back:['מאחור','Back','背面'],detail:['פרט','Detail','细节']};
 const T=[
 ()=>`<h2>שם וסוג</h2><div class="f2"><label>שם הדגם<input id="name" value="${esc(cur.name)}" maxlength="60" placeholder="למשל: אביגיל"></label><label>קוד<input id="code" value="${esc(cur.code)}" maxlength="20" dir="ltr"></label></div>${seg('type',D.type)}${seg('mode',D.mode)}${cur.mode=='bride'?`<label>שם הכלה, לשימושך בלבד<input id="client" value="${esc(cur.client)}" maxlength="60"></label><p class="m">שם הכלה לא נכנס לקובץ של המפעל.</p>`:''}
-<h2>סקיצות</h2><p class="m">צילום של ציור ביד מספיק. לחיצה על התמונה מוסיפה הערה ממוספרת במקום המדויק.</p><div class="pics">${['front','back'].map(v=>{const n=cur.imgs.findIndex(i=>i.view==v);return n<0?`<label class="drop"><b>${VIEW[v][0]}</b>העלאת סקיצה<input type="file" accept="image/*" data-up="${v}"></label>`:pic(n)}).join('')}${cur.imgs.map((i,n)=>i.view=='detail'?pic(n):'').join('')}<label class="drop"><b>פרט</b>תחרה, שרוול, כפתור<input type="file" accept="image/*" data-up="detail"></label></div>${busy=='img'?'<p class="m">מעלה תמונה</p>':''}
+${SITE&&!ai&&cur.imgs.length?reader():''}<h2>סקיצות</h2><p class="m">צילום של ציור ביד מספיק. לחיצה על התמונה מוסיפה הערה ממוספרת במקום המדויק.</p><div class="pics">${['front','back'].map(v=>{const n=cur.imgs.findIndex(i=>i.view==v);return n<0?`<label class="drop"><b>${VIEW[v][0]}</b>העלאת סקיצה<input type="file" accept="image/*" data-up="${v}"></label>`:pic(n)}).join('')}${cur.imgs.map((i,n)=>i.view=='detail'?pic(n):'').join('')}<label class="drop"><b>פרט</b>תחרה, שרוול, כפתור<input type="file" accept="image/*" data-up="detail"></label></div>${busy=='img'?'<p class="m">מעלה תמונה</p>':''}${cur.imgs.length==1&&cur.imgs[0].view=='front'&&!cur.imgs[0].pins.length?`<div class="row"><button data-a="split" ${busy?'disabled':''}>התמונה מראה גם קדמי וגם גב: לחלק לשתיים</button></div>`:''}
 ${ai&&aiImg&&cur.imgs.length?`<div class="ai"><button class="go" data-a="read" ${busy?'disabled':''}>${busy=='read'?'קורא את הסקיצה, עד דקה':'קרא את הסקיצה ומלא בשבילי'}</button>${cur.read?`<p><b>מה זיהיתי:</b> ${esc(cur.read)}. עברי על לשונית "צורה" ותקני.</p>`:''}${cur.ask?.length?`<p><b>מה המפעל ישאל:</b></p><ul>${cur.ask.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>`:''}${undo?'<button data-a="undo">בטל את המילוי</button>':''}</div>`:''}`,
 ()=>`<div class="shape"><div class="board">${svg(cur,false)}${svg(cur,true)}</div><div><h2>גזרה</h2>${seg('sil',D.sil)}<h2>צוואר</h2>${seg('neck',D.neck)}<h2>שרוול</h2>${seg('slv',D.slv)}<h2>מותן</h2>${seg('waist',D.waist)}<h2>שובל</h2>${seg('train',D.train)}<h2>סגירה</h2>${seg('close',D.close)}</div></div><p class="m">האיור הוא סכמה שמראה למפעל את המבנה. המראה המדויק נלקח מהסקיצות שלך.</p>`,
 ()=>`<div class="shape"><div class="board">${svg(cur,false,1)}${svg(cur,true,1)}</div><div>${cur.mode=='size'?`<label>טווח מידות להכנה<input id="sizes" value="${esc(cur.sizes)}" placeholder="EU 36, 38, 40, 42, 44" dir="ltr"></label><p class="m">מלאי כאן את המידות של מידת הבסיס. המפעל ידרג לשאר.</p>`:''}<h2>מידות בס״מ</h2><div class="mea">${MEA.filter(r=>r[1]!='trainL'||cur.train!='none').map(r=>`<label for="m_${r[1]}"><i>${r[0]}</i><span>${r[2]}<small>${r[1]=='heel'?'בנעליים של האירוע':r[5]=='B'?'מידת גוף':'מידה של הבגד המוכן'}${r[9]?', '+r[9]:''}</small></span><input id="m_${r[1]}" type="number" inputmode="decimal" step="0.5" min="0" max="400" value="${cur.mea[r[1]]??''}"></label>`).join('')}</div></div></div>`,
@@ -354,6 +387,11 @@ document.addEventListener('click',async e=>{const b=e.target.closest('button,[da
  else if(d.a=='undo'){const i=all.indexOf(cur);cur=all[i]=JSON.parse(undo);undo=null;touch();render()}
  else if(d.a=='dup'){const c=JSON.parse(JSON.stringify(cur)),n=FRESH();cur={...c,id:n.id,code:n.code,name:c.name+' 2',client:'',mea:c.mode=='bride'?{}:c.mea};all.push(cur);touch();go(0);say('נוצר עותק. בדגם לכלה אחרת המידות ריקות')}
  else if(d.a=='del'){if(d.ok!='1'){d.ok='1';b.textContent='למחוק לגמרי? לחצי שוב';return}const id=cur.id;all=all.filter(s=>s.id!=id);delete q[id];cur=null;render();try{if(db)await db.doc('styles/'+id).delete();else local();say('הדגם נמחק')}catch{say('המחיקה לא נשמרה. בדקי חיבור לאינטרנט')}}
+ else if(d.a=='split'){const s=cur;busy='img';render();try{s.imgs=await halves(s.imgs[0]);touch()}catch{say('החלוקה לא הצליחה. נסי שוב')}busy='';render()}
+ else if(d.a=='rdq'){try{await navigator.clipboard.writeText(readAsk(cur));say('הבקשה הועתקה. הדביקי אותה ב-ChatGPT')}catch{say('ההעתקה לא הצליחה')}}
+ else if(d.a=='rds'){const t=$('rda').value,was=JSON.stringify(cur);try{const c=JSON.parse(was);readPut(c,t);all[all.indexOf(cur)]=c;cur=c;undo=was;touch();render();scrollTo(0,0);say('התיק מולא. עברי על הלשוניות ותקני')}catch{say('זה לא נראה כמו התשובה המלאה. העתיקי את כל התשובה ונסי שוב')}}
+ else if(d.a=='rdx'){delete cur.auto;touch();go(1)}
+ else if(d.a=='rdr'){cur.read='';cur.ask=[];touch();render()}
  else if(d.a=='trq'){try{await navigator.clipboard.writeText(trAsk(untr(cur)));say('הבקשה הועתקה. הדביקי אותה ב-ChatGPT')}catch{say('ההעתקה לא הצליחה')}}
  else if(d.a=='trs'){const l=untr(cur);try{const m=$('tra').value.match(/\[[\s\S]*\]/),r=JSON.parse(m[0]);if(!Array.isArray(r)||r.length!=l.length)throw 0;trPut(cur,l,r);touch();render();say('התרגום נשמר')}catch{say('זה לא נראה כמו התשובה המלאה. העתיקי את כל התשובה ונסי שוב')}}
  else if(d.a=='copy'){try{await navigator.clipboard.writeText($('rfq').value);say('ההודעה הועתקה')}catch{$('rfq').select();say('סמני והעתיקי מהתיבה')}}
@@ -415,8 +453,9 @@ async function demo(){const s={...FRESH(),...DEMO,tr:Object.fromEntries(Object.e
 // ---------- the workbook ----------
 async function store(f){const c=await shrink(f,as?1600:900);if(as)return{asset:(await as.upload(await blobOf(c,.88))).id,w:c.width,h:c.height};if(db)throw{message:'רק מי שמוגדרת כעורכת יכולה להעלות תמונות'};return{data:c.toDataURL('image/jpeg',.75),w:c.width,h:c.height}}
 async function halves(i){const im=await loadImg(i),o=[];for(const[n,view]of[[0,'front'],[1,'back']]){const c=document.createElement('canvas');c.width=im.width>>1;c.height=im.height;c.getContext('2d').drawImage(im,-n*c.width,0);const{w,h,...a}=await store(await blobOf(c,.92));o.push({view,pins:[],...a})}return o}
-book=makeBook({$,esc,say,render:()=>{if(!cur)render()},srcOf,loadImg,pdf,store,halves,aiFail,blobs:imgBlobs,db:()=>db,dl:()=>dl,ai:()=>aiImg?ai:null,styles:()=>all,shown:()=>!cur&&sec=='book',open:id=>{cur=all.find(s=>s.id==id)||null;undo=null;review='';go(0)},create:o=>{cur={...FRESH(),...o};all.push(cur);touch();undo=null;review='';go(0);return cur.id}});
+book=makeBook({$,esc,say,render:()=>{if(!cur)render()},srcOf,loadImg,pdf,store,halves,aiFail,blobs:imgBlobs,db:()=>db,dl:()=>dl,ai:()=>aiImg?ai:null,styles:()=>all,shown:()=>!cur&&sec=='book',ready:()=>liveS&&(!db||!!as),auto:autoPack,drop:async id=>{const s=all.find(s=>s.id==id);if(!s?.auto)return;all=all.filter(x=>x!=s);delete q[id];try{if(db)await db.doc('styles/'+id).delete();else local()}catch{}},rename:(id,a,b)=>{const s=all.find(s=>s.id==id);if(s&&(s.name||'')==(a||'')){s.name=b;s.upd=Date.now();q[id]=1;clearTimeout(ts);ts=setTimeout(flush,700)}},open:id=>{cur=all.find(s=>s.id==id)||null;undo=null;review='';go(0)},create:o=>{cur={...FRESH(),...o};all.push(cur);touch();undo=null;review='';go(0);return cur.id}});
 // ---------- start ----------
+let liveS=false;
 const norm=s=>({...FRESH(),...s,imgs:(s.imgs||[]).map(i=>({...i,pins:i.pins||[]}))});
 async function boot(st){const C=window.claude,use=n=>C?.use?C.use(n).catch(()=>null):Promise.resolve(null);tab=st?.tab||0;sec=st?.sec||'book';book.restore(st?.book);render();
  use('downloads').then(x=>dl=x);use('sample').then(async x=>{ai=x;if(x)aiImg=!!(await x.limits().catch(()=>null))?.images;render()});
@@ -424,7 +463,7 @@ async function boot(st){const C=window.claude,use=n=>C?.use?C.use(n).catch(()=>n
  const open=()=>{if(!loaded){loaded=true;clearTimeout(slow);if(st?.id)cur=all.find(s=>s.id==st.id)||null;render()}};
  book.load(db);
  if(!db){try{all=(JSON.parse(localStorage.getItem('ah-styles'))||[]).map(norm)}catch{}open();return}
- db.collection('styles').onSnapshot(sn=>{if(!loaded&&sn.metadata?.fromCache&&!sn.docs.length)return;const m=new Map(sn.docs.map(d=>[d.id,norm({...JSON.parse(JSON.stringify(d.data())),id:d.id})]));for(const s of all)if(s==cur||q[s.id])m.set(s.id,s);all=[...m.values()];if(!loaded)open();else if(!cur)render()},()=>say('לא הצלחתי לטעון את הדגמים. רענני את הדף'))}
+ db.collection('styles').onSnapshot(sn=>{if(!loaded&&sn.metadata?.fromCache&&!sn.docs.length)return;const m=new Map(sn.docs.map(d=>[d.id,norm({...JSON.parse(JSON.stringify(d.data())),id:d.id})]));for(const s of all)if(s==cur||q[s.id])m.set(s.id,s);all=[...m.values()];if(!loaded)open();else if(!cur)render();if(!sn.metadata?.fromCache){liveS=true;book.fill()}},()=>say('לא הצלחתי לטעון את הדגמים. רענני את הדף'))}
 const h=window.claude?.hot;h?.snapshot?.(()=>({id:cur?.id,tab,sec,book:book.state()}));h?.ready?h.ready(boot):boot(h?.data);
 window.tp={demo,pagesOf:pages,pages:()=>pages(cur),pdf,cur:()=>cur,missing:()=>missing(cur)};
 }

@@ -170,7 +170,7 @@ h1.brand{display:flex;align-items:center;gap:10px}h1.brand img{border-radius:10p
    <b>גיבוי לקובץ</b>
    <p class="hint">בנוסף לענן, אפשר להוריד עותק לקובץ.</p>
    <div class="row" style="margin-top:8px"><button type="button" id="bkOut">⬇️ הורד גיבוי</button><button type="button" id="bkIn">⬆️ שחזר מגיבוי</button><input type="file" id="bkFile" accept=".json,application/json" hidden></div>
-   <p class="hint" style="text-align:center;margin-top:14px">גרסה: 23.12 · 22:30</p>
+   <p class="hint" style="text-align:center;margin-top:14px">גרסה: 24.12 · 00:40</p>
   </div>
  </section>
 <div hidden><b id="wTitle"></b><div id="wAlert"></div><div id="evList"></div><button id="wPrev"></button><button id="wNext"></button><button id="goSend"></button></div>
@@ -990,12 +990,13 @@ $("mSave").onclick=function(){var n=$("mName").value.trim();if(!n){toast("צרי
  var m=editM||{id:uid()};m.name=n;m.inst=$("mInst").value.trim();m.phone=$("mPhone").value.trim();m.fixed=$("mFixed").checked;m.sms=$("mSms").checked;if(!m.sms)delete m.sms;m.up=$("mUp").checked;if(!editM)D.musicians.push(m);
  save();toast(editM?"✓ עודכן":"✓ "+n+" נוסף");resetM();drawMus()};
 function futureEvs(m){var t=iso(new Date());return D.events.filter(function(e){return !e.off&&e.date>=t&&(e.musicians||[]).indexOf(m.id)>=0&&confOf(e,m.id)!=="no"}).sort(function(x,y){return(x.date+(x.time||"99")).localeCompare(y.date+(y.time||"99"))})}
-/* כל התאריכים בהודעה אחת: שנה למעלה, כותרת מודגשת לכל חודש, ו"לשריין" מודגש למי שמשוריין */
+/* כל התאריכים בהודעה אחת: שנה למעלה, כותרת מודגשת לכל חודש, ובסוף השורה אם הוא משוריין או ממתין לתשובה */
+var RESTXT="משוריין. אם נכנסת לך פנייה על התאריך, תעדכן אותי ישר";
 function futureMsg(m){var y=0,mo=-1,o="היי "+String(m.name||"").split(" ")[0]+", אלה התאריכים שלך מהיום והלאה:";
  futureEvs(m).forEach(function(e){var d=fromIso(e.date),tm=timeFor(e,m),p=[dayHe(e)];
   if(d.getFullYear()!==y){y=d.getFullYear();mo=-1;o+="\n\n*שנת "+y+"*"}
   if(d.getMonth()!==mo){mo=d.getMonth();o+="\n\n*חודש "+MONTHS[mo]+"*"}
-  if(isRes(e,m.id))p.push("*לשריין*");if((e.hall||"").trim())p.push(e.hall.trim());if(tm)p.push(tm);o+="\n"+p.join(" · ")});
+  if((e.hall||"").trim())p.push(e.hall.trim());if(tm)p.push(tm);var cf=confOf(e,m.id);if(cf==="res")p.push("*"+RESTXT+"*");else if(cf==="wait")p.push("*ממתין לתשובה*");o+="\n"+p.join(" · ")});
  return m.sms?o.replace(/\*/g,""):o}
 function futurePanel(m,box){if(box.childNodes.length){box.innerHTML="";return}var n=futureEvs(m).length;if(!n){toast("ל"+m.name+" אין תאריכים מהיום והלאה");return}
  var w=el("div","card");w.style.background="#0e1626";w.appendChild(el("b","","📋 "+n+" תאריכים קדימה ל"+m.name));var t=futureMsg(m),pr=el("pre","msg",t);w.appendChild(pr);var r=el("div","row");r.style.marginTop="8px";

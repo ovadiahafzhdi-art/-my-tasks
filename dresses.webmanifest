@@ -1,7 +1,7 @@
 {
   "id": "dresses",
-  "name": "A H Design Studio",
-  "short_name": "A H Studio",
+  "name": "AH Studio, סטודיו לשמלות כלה",
+  "short_name": "AH Studio",
   "start_url": "dresses.html",
   "scope": "./",
   "display": "standalone",

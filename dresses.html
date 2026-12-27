@@ -916,7 +916,16 @@ async function views(i){const im=await loadImg(i),f=figures(im),src=i.asset?{ass
 const PART=[['wseam',/תפר.{0,8}מותן|קו ה?מותן|פינס/],['cuff',/חפת|(?:סוף|סיומת|קצה|שולי) ה?שרוול|פרק ה?יד|אמרת ה?שרוול/],['neck',/צוואר|מחשוף/],['knee',/ברכ/],['train',/שובל/],['hem',/מכפלת|שולי|שוליים|תחתית|רצפה|סוף השמלה/],['shoulder',/כתפיים|כתף|ראש ה?שרוול/],['sleeve',/שרוול/],['waist',/מותן|מותנ|חגור|אבנט|דרפה|פפלום/],['hip',/ירכ/],['bust',/חזה|מחוך|פרינסס|נסיכה|קאפ|גוף/],['skirt',/חצאית|קפל|פאנל|פנל|גודה/],['close',/כפתור|רוכסן|סגירה|שרוכ|לולא/],['back',/גב/]];
 function partOf(t){if(/ברכ/.test(t)&&/חצאית|בת ים|פאנל/.test(t))return'knee';let best=null,at=1e9;for(const[k,r]of PART){const n=t.search(r);if(n>=0&&n<at){at=n;best=k}}return best=='skirt'&&!/חצאית/.test(t)&&/מותן|מותנ|דרפה/.test(t)?'waist':best}
 const YOF={neck:.015,shoulder:.045,bust:.12,back:.1,close:.17,sleeve:.2,waist:.225,wseam:.2,cuff:.35,hip:.33,skirt:.5,knee:.6,hem:.94,train:.93};
-function placePins(im,pins,back){const{W,H,m}=scan(im),lab=new Int32Array(W*H),size=[0];
+// a room behind the dress (columns, flowers, candles) ends up in the outline: then look for the dress by its own colours, starting from the middle
+function busyBack({W,H,m}){let n=0,q=0;const e=Math.max(2,Math.round(W*.04));for(let y=Math.round(H*.12);y<H*.7;y++){q++;for(let x=0;x<e;x++)if(m[y*W+x]||m[y*W+W-1-x]){n++;break}}return n>q*.12}
+function dressOnly(im,{W,H}){const c=document.createElement('canvas');c.width=W;c.height=H;const g=c.getContext('2d',{willReadFrequently:true});g.drawImage(im,0,0,W,H);const p=g.getImageData(0,0,W,H).data,N=16,bin=o=>(p[o*4]>>4)*N*N+(p[o*4+1]>>4)*N+(p[o*4+2]>>4);
+ const soft=h=>{const o=new Float32Array(N**3);let t=0;for(let a=0;a<N;a++)for(let b=0;b<N;b++)for(let d=0;d<N;d++){const v=h[a*N*N+b*N+d];if(!v)continue;for(let i=-1;i<2;i++)for(let j=-1;j<2;j++)for(let k=-1;k<2;k++){const u=a+i,w=b+j,z=d+k;if(u<0||w<0||z<0||u>=N||w>=N||z>=N)continue;const q=v/(1<<(Math.abs(i)+Math.abs(j)+Math.abs(k)));o[u*N*N+w*N+z]+=q;t+=q}}for(let i=0;i<o.length;i++)o[i]/=t||1;return o};
+ let m=new Uint8Array(W*H);for(let y=Math.round(H*.24);y<H*.85;y++)for(let x=Math.round(W*.46);x<W*.54;x++)m[y*W+x]=1;
+ for(let it=0;it<4;it++){/* the room is learnt in bands, so a pale floor does not hide a shaded sleeve */const f=new Float32Array(N**3),Z=6,b=Array.from({length:Z},()=>new Float32Array(N**3)),zo=y=>Math.min(Z-1,Math.floor(y/H*Z));for(let y=0;y<H;y++)for(let x=0;x<W;x++){const o=y*W+x;if(m[o])f[bin(o)]++;else if(it||x<W*.2||x>W*.8)b[zo(y)][bin(o)]++}const F=soft(f),B=b.map(soft),raw=new Uint8Array(W*H);for(let y=0;y<H;y++)for(let x=0;x<W;x++){const o=y*W+x,k=bin(o),c=Math.abs(x/W-.5);raw[o]=F[k]>B[zo(y)][k]*(c<.2?.5:c<.3?1:2.5)&&F[k]>1e-5?1:0}
+  const t=new Uint8Array(W*H);for(let y=1;y<H-1;y++)for(let x=1;x<W-1;x++){let n=0;for(let v=-1;v<2;v++)for(let u=-1;u<2;u++)n+=raw[(y+v)*W+x+u];t[y*W+x]=n>5?1:0}
+  const o=new Uint8Array(W*H),st=[];for(let y=Math.round(H*.3);y<H*.75;y++){const q=y*W+(W>>1);if(t[q]&&!o[q]){o[q]=1;st.push(q)}}while(st.length){const q=st.pop();for(const z of[q-1,q+1,q-W,q+W])if(t[z]&&!o[z]){o[z]=1;st.push(z)}}m=o}
+ return{W,H,m}}
+function placePins(im,pins,back){let sc=scan(im);if(busyBack(sc)){sc=dressOnly(im,sc);if(busyBack(sc))return false}const{W,H,m}=sc,lab=new Int32Array(W*H),size=[0];
  // keep the dress itself, drop specks and slivers of a neighbouring picture
  for(let o=0;o<W*H;o++)if(m[o]&&!lab[o]){const id=size.length;let n=0;const st=[o];lab[o]=id;while(st.length){const c=st.pop(),x=c%W,y=(c-x)/W;n++;for(let v=y-1;v<=y+1;v++)for(let u=x-1;u<=x+1;u++)if(u>=0&&v>=0&&u<W&&v<H&&m[v*W+u]&&!lab[v*W+u]){lab[v*W+u]=id;st.push(v*W+u)}}size.push(n)}
  const big=Math.max(...size);for(let o=0;o<W*H;o++)if(size[lab[o]]<big*.1)m[o]=0;
@@ -924,10 +933,12 @@ function placePins(im,pins,back){const{W,H,m}=scan(im),lab=new Int32Array(W*H),s
  const seg=y=>row[y][0]<0?[0,0]:row[y];
  let top=0;while(top<H&&row[top][0]<0)top++;let bot=H-1;while(bot>top&&row[bot][0]<0)bot--;const T=bot-top;if(T<H*.5)return false;
  let sh=-1;for(let y=top;y<top+T*.35;y++){const s=seg(y),s2=seg(Math.min(H-1,y+2));if(s[1]-s[0]>T*.165&&s2[1]-s2[0]>T*.165){sh=y;break}}if(sh<0)return false;
- const L=bot-sh,at=f=>Math.min(H-1,Math.round(sh+f*L)),mids=[.05,.08,.11,.14,.17,.2].map(f=>{const s=seg(at(f));return(s[0]+s[1])/2}).sort((a,b)=>a-b),cx=mids[3],used={};let n=0;
+ const L=bot-sh,at=f=>Math.min(H-1,Math.round(sh+f*L)),mids=[.05,.08,.11,.14,.17,.2].map(f=>{const s=seg(at(f));return(s[0]+s[1])/2}).sort((a,b)=>a-b),cx=mids[3],used={},moved=[];let n=0;
  for(const p of pins){if(p.h){n++;continue}const k=PART.some(x=>x[0]==p.part)||p.part=='skirt'?p.part:partOf(p.t);if(!k)continue;let f=YOF[k],y=at(f),x=cx;const u=used[k]=(used[k]||0)+1;if(u>1){y=Math.min(H-1,y+Math.round(L*.06*(u-1)))}
   if(['sleeve','cuff','shoulder'].includes(k)){let l=W;for(let q=0;q<W;q++)if(m[y*W+q]&&m[y*W+Math.min(W-1,q+2)]&&Math.abs(q-cx)<T*.3){l=q;break}if(l<cx)x=l+T*.025}else if(k=='waist')x=cx+(back?0:T*.03);else if(k=='wseam')x=cx+(back?T*.055:-T*.03);else if(k=='hem')x=cx-T*.05;
-  p.x=+Math.min(.97,Math.max(.03,x/W)).toFixed(3);p.y=+Math.min(.97,Math.max(.03,y/H)).toFixed(3);delete p.part;n++}
+  p.x=+Math.min(.97,Math.max(.03,x/W)).toFixed(3);p.y=+Math.min(.97,Math.max(.03,y/H)).toFixed(3);delete p.part;moved.push(p);n++}
+ // two numbers never sit on top of each other
+ const done=pins.filter(p=>!moved.includes(p));for(const p of moved.sort((a,b)=>a.y-b.y)){for(let t=0;t<12&&done.some(q=>Math.hypot((p.x-q.x)*W/H,p.y-q.y)<.054);t++)p.y=+Math.min(.97,p.y+.012).toFixed(3);done.push(p)}
  return n>0}
 // a part of the dress that no note talks about gets a note of its own, worded from what the pack already says, in all three languages
 const NEED={front:[['neck',['neck'],'צוואר','Neckline','领口',['neck'],['nckd']],['sleeve',['sleeve'],'שרוול','Sleeve','袖子',['slv'],['shl','slvx']],['cuff',['cuff'],'סוף השרוול','Sleeve end','袖口',[],['cuf']],['wseam',['wseam'],'תפר מותן','Waist seam','腰线',['waist'],[]],['waist',['waist'],'מותן','Waist','腰部',[],['wst']],['skirt',['skirt','knee','hip'],'חצאית','Skirt','裙身',['sil'],['vol','skd']],['hem',['hem'],'סוף השמלה','Hem','下摆',[],['hemd']]],
@@ -954,7 +965,7 @@ async function boot(st){const C=window.claude,use=n=>C?.use?C.use(n).catch(()=>n
  if(!db){try{all=(JSON.parse(localStorage.getItem('ah-styles'))||[]).map(norm)}catch{}open();return}
  db.collection('styles').onSnapshot(sn=>{if(!loaded&&sn.metadata?.fromCache&&!sn.docs.length)return;const m=new Map(sn.docs.map(d=>[d.id,norm({...JSON.parse(JSON.stringify(d.data())),id:d.id})]));let fresh=false;for(const s of all)if(q[s.id])m.set(s.id,s);else if(s==cur){const n=m.get(s.id);if(n&&n.upd>s.upd){cur=n;undo=null;fresh=true}else m.set(s.id,s)}all=[...m.values()];if(fresh)render();if(!loaded)open();else if(!cur)render();if(!sn.metadata?.fromCache){liveS=true;book.fill()}},()=>say('לא הצלחתי לטעון את הדגמים. רענני את הדף'))}
 const h=window.claude?.hot;h?.snapshot?.(()=>({id:cur?.id,tab,sec,book:book.state()}));h?.ready?h.ready(boot):boot(h?.data);
-window.tp={scan,figures,placePins,partOf,tidy,readImg,demo,pagesOf:pages,pages:()=>pages(cur),pdf,cur:()=>cur,missing:()=>missing(cur)};
+window.tp={scan,busyBack,dressOnly,figures,placePins,partOf,tidy,readImg,demo,pagesOf:pages,pages:()=>pages(cur),pdf,cur:()=>cur,missing:()=>missing(cur)};
 }
 
 </script>

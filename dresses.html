@@ -965,6 +965,8 @@ async function boot(st){const C=window.claude,use=n=>C?.use?C.use(n).catch(()=>n
  if(!db){try{all=(JSON.parse(localStorage.getItem('ah-styles'))||[]).map(norm)}catch{}open();return}
  db.collection('styles').onSnapshot(sn=>{if(!loaded&&sn.metadata?.fromCache&&!sn.docs.length)return;const m=new Map(sn.docs.map(d=>[d.id,norm({...JSON.parse(JSON.stringify(d.data())),id:d.id})]));let fresh=false;for(const s of all)if(q[s.id])m.set(s.id,s);else if(s==cur){const n=m.get(s.id);if(n&&n.upd>s.upd){cur=n;undo=null;fresh=true}else m.set(s.id,s)}all=[...m.values()];if(fresh)render();if(!loaded)open();else if(!cur)render();if(!sn.metadata?.fromCache){liveS=true;book.fill()}},()=>say('לא הצלחתי לטעון את הדגמים. רענני את הדף'))}
 const h=window.claude?.hot;h?.snapshot?.(()=>({id:cur?.id,tab,sec,book:book.state()}));h?.ready?h.ready(boot):boot(h?.data);
+// the phone keeps an old copy of the page for a while: on opening, fetch a newer one if there is one. Never after the first touch, so no work is lost
+if(SITE)(async()=>{let touched=false;for(const t of['pointerdown','keydown'])addEventListener(t,()=>touched=true,{once:true,capture:true});try{const h=await fetch(location.pathname,{method:'HEAD',cache:'no-store'}),lm=h.ok&&h.headers.get('last-modified');if(!lm||Date.parse(lm)<=Date.parse(document.lastModified)+1000||sessionStorage.getItem('ah-new')==lm)return;const r=await fetch(location.pathname,{cache:'reload'});if(!r.ok)return;await r.text();sessionStorage.setItem('ah-new',lm);if(!touched)location.reload()}catch{}})();
 window.tp={scan,busyBack,dressOnly,figures,placePins,partOf,tidy,readImg,demo,pagesOf:pages,pages:()=>pages(cur),pdf,cur:()=>cur,missing:()=>missing(cur)};
 }
 

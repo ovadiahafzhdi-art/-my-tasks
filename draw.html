@@ -34,6 +34,7 @@ button:focus-visible{outline:3px solid var(--rose);outline-offset:2px}
 .sz{flex:none;width:58px;font-size:13px;padding:0;text-align:center}.sz i{display:grid;place-items:center;width:50px;height:50px;border-radius:14px;margin:2px auto 5px;background:#f1e9e5}.sz i::before{content:"";width:var(--d);height:var(--d);border-radius:50%;background:var(--ink)}.sz.on i{outline:3px solid var(--rose);outline-offset:1px}
 .sw input{position:absolute;opacity:0;width:1px;height:1px}label.sw{cursor:pointer}label.sw,#row{position:relative}
 #msg{position:fixed;left:50%;transform:translateX(-50%);bottom:45%;z-index:10;background:var(--ink);color:#fff;border-radius:22px;padding:10px 18px;max-width:88%;text-align:center;display:none}
+.wk{flex:none}.del{display:block;width:84px;min-height:44px;font-size:14px;color:var(--rose);text-decoration:underline}.del[data-s]{background:var(--rose);color:#fff;border-radius:22px;text-decoration:none}body.wks #row{height:184px}
 body.pen #row{height:96px}body.pen #book{display:none}
 .empty{align-self:center;margin:auto;color:var(--soft);padding:0 20px;text-align:center}
 #pic{position:fixed;inset:0;background:var(--ink);z-index:9;display:none;grid-template-rows:minmax(0,1fr) auto;color:#fff;text-align:center}
@@ -44,7 +45,7 @@ body.pen #row{height:96px}body.pen #book{display:none}
 @media(min-width:900px){#row{justify-content:center}}
 </style></head><body>
 <div id="app"><div id="stage"><canvas id="cv" width="1024" height="1536" role="img" aria-label="השמלה שבחרת על דוגמנית"></canvas><div id="wait">טוען את השמלות…</div>
-<div class="side r"><button id="home">חזרה לשמלות</button><button id="mix">הפתע אותי</button><button id="undo" disabled>ביטול</button></div>
+<div class="side r"><button id="home">חזרה לשמלות</button><button id="mix">הפתע אותי</button><button id="undo" disabled>ביטול</button><button id="fresh">התחל מחדש</button></div>
 <div class="side l"><button id="save">שמור עבודה</button><button id="shot">תמונה</button><button id="zoom">קרוב</button></div></div>
 <div id="dock"><div id="tabs" role="tablist"></div><div id="who"></div><div id="row"></div><button id="book">העברה לחוברת</button></div></div>
 <div id="msg" role="status"></div>
@@ -102,7 +103,7 @@ const same=(a,b)=>JSON.stringify([a.b,a.a,a.s,a.c,a.ink||[]])===JSON.stringify([
 function el(cls,h,fn,on){const b=document.createElement('button');b.className=cls+(on?' on':'');b.innerHTML=h;b.setAttribute('aria-pressed',!!on);b.onclick=fn;return b}
 function draw(){try{localStorage.setItem('ah-photo-cur',JSON.stringify(st))}catch(e){}const R=$('row'),keep=R.dataset.t===tab?R.scrollLeft:0;R.dataset.t=tab;R.replaceChildren();$('undo').disabled=!old.length;
  $('tabs').replaceChildren(...TABS.map(([k,n])=>{const b=el('',n,()=>{tab=k;draw()});b.setAttribute('role','tab');b.removeAttribute('aria-pressed');b.setAttribute('aria-selected',tab===k);return b}));
- $('who').style.display=tab==='c'||tab==='p'?'flex':'none';document.body.classList.toggle('pen',tab==='p');$('stage').style.cursor=tab==='p'?'crosshair':'';
+ $('who').style.display=tab==='c'||tab==='p'?'flex':'none';document.body.classList.toggle('pen',tab==='p');document.body.classList.toggle('wks',tab==='f');$('stage').style.cursor=tab==='p'?'crosshair':'';
  if(N[tab])for(const k in N[tab])R.append(el('op',`<img alt="" src="${TH[tab+k]}">${N[tab][k]}`,()=>set(()=>st[tab]=k),st[tab]===k));
  if(tab==='c'){$('who').replaceChildren(...[['all','כל השמלה'],...P.map(p=>[p,PN[p]])].map(([k,n])=>el('',n,()=>{who=k;draw()},who===k)));
   COL.forEach(([n,h],i)=>R.append(el('sw',`<i style="background:${h}"></i>${n}`,()=>set(()=>{(who==='all'?P:[who]).forEach(p=>st.c[p]=i)}),(who==='all'?P:[who]).every(p=>st.c[p]===i))))}
@@ -111,10 +112,10 @@ function draw(){try{localStorage.setItem('ah-photo-cur',JSON.stringify(st))}catc
   R.append(el('sw',`<i style="display:grid;place-items:center;font-style:normal;background:${pen.m?'#8c2f45':'#f1e9e5'};color:${pen.m?'#fff':'inherit'}">${pen.m?'כן':'לא'}</i>שני צדדים`,()=>{pen.m=!pen.m;draw()},pen.m));
   if(pen.t!=='erase'){INKC.forEach(([n,h])=>R.append(el('sw',`<i style="background:${h}"></i>${n}`,()=>{pen.c=h;draw()},pen.c===h)));
    const l=document.createElement('label'),own=!INKC.some(x=>x[1]===pen.c);l.className='sw'+(own?' on':'');l.innerHTML=`<i style="background:${own?pen.c:'conic-gradient(#d33,#dd3,#3b3,#3bd,#33d,#d3d,#d33)'}"></i>צבע אחר<input type="color" value="${pen.c}">`;l.lastChild.oninput=e=>{pen.c=e.target.value;l.firstChild.style.background=pen.c};l.lastChild.onchange=draw;R.append(l)}
-  if(st.ink.length)R.append(el('more','מחק את כל הציור',()=>set(()=>st.ink=[])))}
+  if(st.ink.length)R[pen.t==='erase'?'prepend':'append'](el('more','מחק את כל הציור',()=>set(()=>st.ink=[])))}
  if(tab==='f'){if(!fav.length)R.innerHTML='<p class="empty">עדיין אין עבודות. בחר שילוב יפה ולחץ "שמור עבודה".</p>';
-  fav.forEach((f,i)=>{const b=el('op',`<img alt="">שמלה ${i+1}`,()=>set(()=>{st=cp(f)}),same(f,st));R.append(b);small(f).then(u=>b.firstChild.src=u)});
-  if(fav.some(f=>same(f,st)))R.append(el('sw','<i style="display:grid;place-items:center;font-style:normal;background:#f1e9e5">מחק</i>מהעבודות',()=>{fav=fav.filter(f=>!same(f,st));keepFav();draw()}))}
+  fav.forEach((f,i)=>{const b=el('op',`<img alt="">שמלה ${i+1}`,()=>set(()=>{st=cp(f)}),same(f,st));const w=document.createElement('div'),x=el('del','מחק',()=>{if(x.dataset.s){fav=fav.filter(q=>q!==f);keepFav();draw();say('העבודה נמחקה')}else{x.dataset.s=1;x.textContent='בטוח?';setTimeout(()=>{delete x.dataset.s;x.textContent='מחק'},3500)}});x.removeAttribute('aria-pressed');x.setAttribute('aria-label','מחק שמלה '+(i+1));w.className='wk';w.append(b,x);R.append(w);small(f).then(u=>b.firstChild.src=u)});
+ }
  if(tab==='f'){const b=el('more','ללוח הציור הקודם',()=>location.href='draw-free.html');b.removeAttribute('aria-pressed');R.append(b)}
  R.scrollLeft=keep}
 const INKC=[['שחור','#2a2423'],['לבן','#fffefa'],['אפור','#8d8580'],['זהב','#c39a4e'],['כסף','#b9bcc4'],['אדום','#b3233a'],['ורוד','#d99aa5'],['כחול','#2b4a86'],['ירוק','#2f6b54']],pen={t:'pen',c:'#2a2423',w:6,m:false};
@@ -123,6 +124,8 @@ const keepFav=()=>{try{localStorage.setItem('ah-photo-looks',JSON.stringify(fav)
 $('undo').onclick=()=>{if(old.length){st=old.pop();draw();paint()}};
 const any=o=>{const k=Object.keys(o);return k[Math.random()*k.length|0]};
 $('mix').onclick=()=>set(()=>{st.b=any(N.b);st.a=any(N.a);st.s=any(N.s)});
+const PLAIN={b:'C',a:'C',s:'S',c:{b:0,a:0,s:0},ink:[]};
+$('fresh').onclick=()=>{if(same(st,PLAIN)){say('זאת כבר שמלה חלקה');return}set(()=>st=cp(PLAIN));view.k=1;look();say('התחלנו מחדש. "ביטול" מחזיר את הקודמת')};
 $('save').onclick=()=>{if(!fav.some(f=>same(f,st))){fav.unshift(cp(st));if(!keepFav()){fav.shift();return}}say('העבודה נשמרה');tab='f';draw()};
 $('shot').onclick=async()=>{await paint();$('pi').src=cv.toDataURL('image/jpeg',.94);$('pic').style.display='grid'};
 $('px').onclick=()=>$('pic').style.display='none';

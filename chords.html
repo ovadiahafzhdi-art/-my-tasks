@@ -58,6 +58,7 @@ input[type=range]{width:100%;accent-color:var(--accent)}
 .toast{position:fixed;bottom:110px;left:50%;transform:translateX(-50%);background:var(--surface2);border:1px solid var(--accent);padding:10px 16px;border-radius:12px;z-index:60;font-size:15px}
 .empty{color:var(--mute);text-align:center;padding:14px}
 #recBtn.on{background:#e5484d;color:#fff}
+.tempoBox{display:flex;align-items:center;gap:8px;margin-top:10px}.tempoBox b{font-size:34px;line-height:1.1}.tempoBox button{min-width:52px;min-height:44px}
 </style>
 </head>
 <body>
@@ -85,9 +86,10 @@ input[type=range]{width:100%;accent-color:var(--accent)}
  <section id="res" hidden>
   <div class="card">
    <div class="row"><b id="title" class="sp" style="font-size:19px"></b></div>
+   <div class="tempoBox" role="group" aria-label="טמפו"><div><span class="hint">טמפו</span><div dir="ltr"><b id="bpm"></b> <span class="hint">BPM</span></div></div><span class="sp"></span><button type="button" id="bHalf" aria-label="חצי מהטמפו">÷2</button><button type="button" id="bDbl" aria-label="כפול מהטמפו">×2</button></div>
+   <p class="hint" id="bpmH"></p>
    <div class="meta">
     <span class="pill">סולם: <b id="key"></b></span>
-    <span class="pill">קצב: <b id="bpm"></b> BPM</span>
     <span class="pill">תיבות: <b id="nbars"></b></span>
    </div>
    <div class="row" style="margin-top:10px">
@@ -165,11 +167,26 @@ async function onsetEnv(x,prog){
  return{env:out,fps:SR/H}}
 
 function tempo(env,fps){
- var minL=Math.round(fps*60/200),maxL=Math.round(fps*60/55),best=0,bl=minL,n=env.length,sc=[];
- for(var L=minL;L<=maxL;L++){var s=0;for(var i=L;i<n;i++)s+=env[i]*env[i-L];s/=(n-L);var bpm=60*fps/L,wgt=Math.exp(-0.5*Math.pow(Math.log2(bpm/115)/0.9,2));sc[L]=s*wgt;if(sc[L]>best){best=sc[L];bl=L}}
- // refine with parabolic interpolation
- var y0=sc[bl-1]||0,y1=sc[bl],y2=sc[bl+1]||0,den=y0-2*y1+y2,off=den?0.5*(y0-y2)/den:0;if(Math.abs(off)>1)off=0;
- return bl+off}
+ // a real beat also repeats after 2, 4 and 8 beats, and is split in 2 and 4. This keeps syncopated rhythms (malfuf, maqsum) on the right pulse
+ var n=env.length,mx=Math.min(n-1,Math.ceil(fps*60/55*8)+2),ac=new Float32Array(mx+1),i,L,s,z=0;for(i=0;i<n;i++)z+=env[i]*env[i];z=z/n||1;
+ for(L=2;L<=mx;L++){s=0;for(i=L;i<n;i++)s+=env[i]*env[i-L];ac[L]=s/(n-L)/z}
+ function at(x){if(x>=mx||x<2)return 0;var k=Math.floor(x),v=0;for(var j=Math.max(2,k-1);j<=Math.min(mx,k+2);j++)v=Math.max(v,ac[j]*(1-0.12*Math.abs(j-x)));return v}
+ var best=-1,bb=115;for(var bpm=55;bpm<=200;bpm+=0.5){var P=60*fps/bpm,v=(at(P)+0.8*at(2*P)+0.5*at(P/2)+0.3*at(P/4)+0.6)*Math.pow(at(4*P)+at(8*P),1.5);
+  v*=Math.exp(-0.5*Math.pow(Math.log2(bpm/112)/0.8,2));if(v>best){best=v;bb=bpm}}
+ return 60*fps/bb}
+
+/* precise tempo: strength of a steady pulse at each candidate speed, over the whole song */
+function pulse(env,fps,bpm,a,b){var tot=0;[[1,1],[2,0.6],[4,0.3]].forEach(function(h){var w=2*Math.PI*bpm*h[0]/60/fps,c=Math.cos(w),s=Math.sin(w),x=1,y=0,re=0,im=0;
+  for(var i=a;i<b;i++){re+=env[i]*x;im+=env[i]*y;var t=x*c-y*s;y=x*s+y*c;x=t}tot+=h[1]*Math.sqrt(re*re+im*im)});return tot}
+function peakNear(env,fps,mid,span,step,a,b){var bv=-1,bx=mid;for(var x=mid*(1-span);x<=mid*(1+span);x+=step){var v=pulse(env,fps,x,a,b);if(v>bv){bv=v;bx=x}}return bx}
+function fineTempo(env,fps,rough){
+ var n=env.length,secs=n/fps,W=Math.min(n,Math.round(24*fps)),loc=[];
+ for(var a=0;a+W<=n;a+=Math.max(1,Math.round(W/2)))loc.push(peakNear(env,fps,rough,0.06,0.25,a,a+W));
+ loc.sort(function(x,y){return x-y});var med=loc[loc.length>>1]||rough,near=loc.filter(function(x){return Math.abs(x/med-1)<0.012}).length/Math.max(1,loc.length);
+ var g=peakNear(env,fps,med,0.012,Math.min(0.1,3/secs),0,n);g=peakNear(env,fps,g,0.0015,0.01,0,n);
+ var lo=loc[Math.floor(loc.length*0.15)]||g,hi=loc[Math.ceil(loc.length*0.85)-1]||g,steady=near>=0.6;if(!steady)g=med;
+ if(Math.abs(g-Math.round(g))<0.06)g=Math.round(g);
+ return{bpm:Math.round(g*10)/10,steady:steady,lo:Math.round(lo),hi:Math.round(hi)}}
 
 function trackBeats(env,period){
  var n=env.length,score=new Float32Array(n),back=new Int32Array(n),alpha=120,P=period;
@@ -237,14 +254,14 @@ async function analyze(file){
  var t0=Date.now();prog(2,"קורא את הקובץ...");
  var d=await decode(file,prog);
  var on=await onsetEnv(d.x,prog);
- var per=tempo(on.env,on.fps),beatsF=trackBeats(on.env,per);prog(36,"מזהה אקורדים...");await nap();
+ var per=tempo(on.env,on.fps),ft=fineTempo(on.env,on.fps,60*on.fps/per);if(ft.steady)per=60*on.fps/ft.bpm;var beatsF=trackBeats(on.env,per);prog(36,"מזהה אקורדים...");await nap();
  var ch=await chroma(d.x,prog);prog(82,"מסדר לתיבות...");await nap();
  var bc=beatChroma(ch,beatsF,on.fps),chords=recognize(bc),key=detectKey(bc);
  var beats=beatsF.map(function(f){return+(f/on.fps).toFixed(3)});
- var bpm=Math.round(60*on.fps/per);
+ var bpm=ft.bpm;
  // drop trailing silence beats
  while(chords.length&&!chords[chords.length-1]){chords.pop();beats.pop()}
- var song={id:Date.now().toString(36),name:file.name.replace(/\.[^.]+$/,""),dur:d.dur,bpm:bpm,key:key,beats:beats,chords:chords,bpb:4,phase:0,tr:0,simp:0,at:Date.now()};
+ var song={id:Date.now().toString(36),name:file.name.replace(/\.[^.]+$/,""),dur:d.dur,bpm:bpm,bpmV:ft.steady?0:[ft.lo,ft.hi],key:key,beats:beats,chords:chords,bpb:4,phase:0,tr:0,simp:0,at:Date.now()};
  song.phase=downbeatPhase(chords,4);
  prog(100,"מוכן ("+((Date.now()-t0)/1000).toFixed(1)+" שנ׳)");
  return song}
@@ -257,8 +274,15 @@ function useFlats(){var k=(song.key.root+song.tr+12)%12;if(song.key.minor)k=(k+3
 function chordName(c){if(!c)return"N.C.";var q=QUAL[c.q][0];if(song.simp){q=q==="m"||q==="m7"||q==="dim"?"m":""}return nm(c.root+song.tr,useFlats())+q}
 function keyName(){return nm(song.key.root+song.tr,useFlats())+(song.key.minor?"m":"")+(song.key.minor?" (מינור)":" (מז׳ור)")}
 var cells=[];
+function showBpm(){$("bpm").textContent=song.bpm;$("bHalf").disabled=song.bpm<50;$("bDbl").disabled=song.bpm>150;
+ $("bpmH").textContent=(song.bpmV?"הטמפו לא קבוע, בערך "+song.bpmV[0]+"–"+song.bpmV[1]+" BPM. ":"")+"מרגיש כפול או חצי? לחץ ÷2 או ×2, וגם התיבות יסתדרו."}
+function scaleTempo(up){var b=[],c=[],i,n=song.beats.length;
+ if(up){for(i=0;i<n;i++){var nx=i+1<n?song.beats[i+1]:song.beats[i]+(i?song.beats[i]-song.beats[i-1]:0);b.push(song.beats[i],+((song.beats[i]+nx)/2).toFixed(3));c.push(song.chords[i],song.chords[i])}}
+ else{var o=song.phase%2;for(i=o;i<n;i+=2){b.push(song.beats[i]);c.push(song.chords[i])}}
+ song.beats=b;song.chords=c;song.bpm=Math.round(song.bpm*(up?20:5))/10;if(song.bpmV)song.bpmV=song.bpmV.map(function(x){return Math.round(x*(up?2:0.5))});
+ song.phase=downbeatPhase(c,song.bpb);lastB=-2;saveSong();render()}
 function render(){
- if(!song)return;$("res").hidden=false;$("title").textContent=song.name;$("key").textContent=keyName();$("bpm").textContent=song.bpm;$("tVal").textContent=(song.tr>0?"+":"")+song.tr;
+ if(!song)return;$("res").hidden=false;$("title").textContent=song.name;$("key").textContent=keyName();showBpm();$("tVal").textContent=(song.tr>0?"+":"")+song.tr;
  $("bpbSel").value=String(song.bpb);$("simpSel").value=String(song.simp);
  var g=$("grid");g.innerHTML="";g.style.setProperty("--bpb",song.bpb);cells=[];
  var bpb=song.bpb,ph=song.phase,n=song.chords.length,start=ph-bpb*(ph>0?1:0),barIdx=0,last=null;
@@ -296,6 +320,7 @@ $("grid").addEventListener("click",function(e){var b=e.target.closest(".beat");i
 /* controls */
 function saveSong(){try{var L=lib();var i=L.findIndex(function(s){return s.id===song.id});var copy=JSON.parse(JSON.stringify(song));if(i>=0)L[i]=copy;else L.unshift(copy);localStorage.setItem("chords-lib",JSON.stringify(L.slice(0,60)))}catch(x){toast("⚠ לא הצלחתי לשמור")}drawLib()}
 function lib(){try{return JSON.parse(localStorage.getItem("chords-lib")||"[]")}catch(x){return[]}}
+$("bHalf").onclick=function(){scaleTempo(false)};$("bDbl").onclick=function(){scaleTempo(true)};
 $("tUp").onclick=function(){song.tr=Math.min(11,song.tr+1);saveSong();render()};
 $("tDown").onclick=function(){song.tr=Math.max(-11,song.tr-1);saveSong();render()};
 $("bpbSel").onchange=function(){song.bpb=+this.value;song.phase=downbeatPhase(song.chords,song.bpb);saveSong();render()};

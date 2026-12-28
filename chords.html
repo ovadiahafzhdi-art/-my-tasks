@@ -343,7 +343,7 @@ async function handle(file){if(!file)return;if(!/^(audio|video)\//.test(file.typ
  try{
   // same file analyzed before? reuse
   var ex=lib().filter(function(s){return s.name===file.name.replace(/\.[^.]+$/,"")&&Math.abs((s.size||0)-file.size)<2})[0];
-  if(ex){song=ex;prog(100,"נמצא בשירים שלי")}else{song=await analyze(file);song.size=file.size;saveSong()}
+  if(ex&&ex.bpmV!=null){song=ex;prog(100,"נמצא בשירים שלי")}else{song=await analyze(file);song.size=file.size;if(ex)song.id=ex.id;saveSong()}
   cur=song;lastB=-2;$("work").hidden=true;render();$("player").hidden=false;updPlay();
  }catch(e){console.error(e);$("workT").textContent="⚠ לא הצלחתי לנתח את הקובץ";$("workS").textContent="נסה קובץ אחר (MP3 או M4A).";}
 }

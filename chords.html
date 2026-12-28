@@ -102,6 +102,7 @@ input[type=range]{width:100%;accent-color:var(--accent)}
     <button type="button" id="shiftR" aria-label="הזז את תחילת התיבה פעמה קדימה">תחילת תיבה ⇢</button>
     <span class="sp"></span>
     <button type="button" id="copyBtn">📋 העתק אקורדים</button>
+    <button type="button" class="pri" id="guitBtn">🎸 העתק לאפליקציית הגיטרות</button>
    </div>
    <p class="hint" style="margin-top:6px">לחיצה על תיבה מנגנת ממנה. לחיצה על אקורד מראה איך מנגנים אותו בקלידים.</p>
   </div>
@@ -330,6 +331,14 @@ $("bpbSel").onchange=function(){song.bpb=+this.value;song.phase=downbeatPhase(so
 $("simpSel").onchange=function(){song.simp=+this.value;pickSet();saveSong();render()};
 $("shiftL").onclick=function(){song.phase=(song.phase-1+song.bpb)%song.bpb;saveSong();render()};
 $("shiftR").onclick=function(){song.phase=(song.phase+1)%song.bpb;saveSong();render()};
+/* lines of "bar.beat chord" for Stage Arranger */
+function forGuitars(){var B=song.bpb,ph=song.phase,off=ph>0?B-ph:0,L=[],last=null,src=song.cs||song.chords;
+ src.forEach(function(c,i){var n="-";if(c){var m=c.q===1||c.q===3||c.q===6;n=nm(c.root+song.tr,false)+(m?"m":"")}
+  if(n===last)return;if(last===null&&n==="-")return;last=n;var t=i+off;L.push((Math.floor(t/B)+1)+"."+(t%B+1)+" "+n)});
+ var per=60/song.bpm,first=song.beats[0]-off*per;
+ return"# "+[song.name.replace(/[|#\n]/g," "),song.bpm+" BPM",B,Math.ceil((src.length+off)/B),first.toFixed(2)].join(" | ")+"\n"+L.join("\n")}
+$("guitBtn").onclick=function(){var t=forGuitars(),ok=function(){toast("✓ הועתק. עכשיו ב-Stage Arranger: אקורדים לערוצי אודיו, ואז הדבק")},bad=function(){var a=document.createElement("textarea");a.value=t;document.body.appendChild(a);a.select();var k=false;try{k=document.execCommand("copy")}catch(x){}a.remove();k?ok():toast("לא הצלחתי להעתיק")};
+ try{navigator.clipboard.writeText(t).then(ok,bad)}catch(x){bad()}};
 $("copyBtn").onclick=function(){var out=[],bars=[].slice.call(document.querySelectorAll("#grid .bar"));bars.forEach(function(b){var t=[].slice.call(b.querySelectorAll(".beat")).map(function(x){return x.classList.contains("cont")||!x.textContent?"/":x.textContent}).join(" ");out.push("| "+t+" ")});
  var lines=[];for(var i=0;i<out.length;i+=4)lines.push(out.slice(i,i+4).join("")+"|");var txt=song.name+"\nסולם: "+keyName()+" · "+song.bpm+" BPM\n\n"+lines.join("\n");
  try{navigator.clipboard.writeText(txt).then(function(){toast("✓ האקורדים הועתקו")})}catch(x){toast("לא הצלחתי להעתיק")}};

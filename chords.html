@@ -95,7 +95,7 @@ input[type=range]{width:100%;accent-color:var(--accent)}
    <div class="row" style="margin-top:10px">
     <div class="ctl" role="group" aria-label="טרנספוזיציה"><button type="button" id="tDown" aria-label="חצי טון למטה">−</button><span class="pill">טרנספוזיציה <b id="tVal">0</b></span><button type="button" id="tUp" aria-label="חצי טון למעלה">+</button></div>
     <label class="ctl">משקל <select id="bpbSel"><option value="4">4/4</option><option value="3">3/4</option><option value="6">6/8</option></select></label>
-    <label class="ctl">תצוגה <select id="simpSel"><option value="0">מלאה</option><option value="1">פשוטה</option></select></label>
+    <label class="ctl">אקורדים <select id="simpSel"><option value="1">פשוטים</option><option value="0">מלאים (7, sus...)</option></select></label>
    </div>
    <div class="row" style="margin-top:8px">
     <button type="button" id="shiftL" aria-label="הזז את תחילת התיבה פעמה אחורה">⇠ תחילת תיבה</button>
@@ -213,7 +213,8 @@ async function chroma(x,prog){
 
 /* chord templates: maj, min, 7, m7, sus4, dim (weighted) */
 var QUAL=[["",[0,4,7],0],["m",[0,3,7],0],["7",[0,4,7,10],0.06],["m7",[0,3,7,10],0.06],["maj7",[0,4,7,11],0.08],["sus4",[0,5,7],0.1],["dim",[0,3,6],0.12]];
-var TPL=[];(function(){for(var r=0;r<12;r++)QUAL.forEach(function(q,qi){var v=new Float32Array(12);q[1].forEach(function(iv,j){v[(r+iv)%12]=j===0?1.2:1});var nn=0;for(var i=0;i<12;i++)nn+=v[i]*v[i];nn=Math.sqrt(nn);for(i=0;i<12;i++)v[i]/=nn;TPL.push({root:r,q:qi,v:v,pen:q[2]})})})();
+var TPL_ALL=[];(function(){for(var r=0;r<12;r++)QUAL.forEach(function(q,qi){var v=new Float32Array(12);q[1].forEach(function(iv,j){v[(r+iv)%12]=j===0?1.2:1});var nn=0;for(var i=0;i<12;i++)nn+=v[i]*v[i];nn=Math.sqrt(nn);for(i=0;i<12;i++)v[i]/=nn;TPL_ALL.push({root:r,q:qi,v:v,pen:q[2]})})})();
+var TPL_S=TPL_ALL.filter(function(t){return t.q<2});
 
 function beatChroma(ch,beats,fpsOn){
  var out=[],ratio=ch.fps/fpsOn,maxE=0;ch.E.forEach(function(e){if(e>maxE)maxE=e});
@@ -228,12 +229,12 @@ function beatChroma(ch,beats,fpsOn){
   out.push({c:c,b:bs,e:e/n/(maxE||1)})}
  return out}
 
-function recognize(bc){
- var S=TPL.length,NOCH=S,T=bc.length,em=[];
+function recognize(bc,simple){
+ var TPL=simple?TPL_S:TPL_ALL,S=TPL.length,NOCH=S,T=bc.length,em=[];
  for(var t=0;t<T;t++){var row=new Float32Array(S+1);for(var s=0;s<S;s++){var tp=TPL[s],d=0;for(var k=0;k<12;k++)d+=tp.v[k]*bc[t].c[k];d+=0.18*bc[t].b[tp.root]-tp.pen;row[s]=d}
   row[NOCH]=bc[t].e<0.04?0.9:0.15;em.push(row)}
  // Viterbi with switching penalty
- var SW=0.22,dp=new Float32Array(S+1),bp=[];for(s=0;s<=S;s++)dp[s]=em[0][s];
+ var SW=simple?0.32:0.22,dp=new Float32Array(S+1),bp=[];for(s=0;s<=S;s++)dp[s]=em[0][s];
  for(t=1;t<T;t++){var bestS=0;for(s=1;s<=S;s++)if(dp[s]>dp[bestS])bestS=s;var nd=new Float32Array(S+1),bb=new Int16Array(S+1);
   for(s=0;s<=S;s++){var stay=dp[s],sw=dp[bestS]-SW;if(stay>=sw){nd[s]=stay+em[t][s];bb[s]=s}else{nd[s]=sw+em[t][s];bb[s]=bestS}}dp=nd;bp.push(bb)}
  var cur=0;for(s=1;s<=S;s++)if(dp[s]>dp[cur])cur=s;var path=new Array(T);path[T-1]=cur;for(t=T-2;t>=0;t--){cur=bp[t][cur];path[t]=cur}
@@ -256,12 +257,12 @@ async function analyze(file){
  var on=await onsetEnv(d.x,prog);
  var per=tempo(on.env,on.fps),ft=fineTempo(on.env,on.fps,60*on.fps/per);if(ft.steady)per=60*on.fps/ft.bpm;var beatsF=trackBeats(on.env,per);prog(36,"מזהה אקורדים...");await nap();
  var ch=await chroma(d.x,prog);prog(82,"מסדר לתיבות...");await nap();
- var bc=beatChroma(ch,beatsF,on.fps),chords=recognize(bc),key=detectKey(bc);
+ var bc=beatChroma(ch,beatsF,on.fps),cf=recognize(bc,false),chords=recognize(bc,true),key=detectKey(bc);
  var beats=beatsF.map(function(f){return+(f/on.fps).toFixed(3)});
  var bpm=ft.bpm;
  // drop trailing silence beats
- while(chords.length&&!chords[chords.length-1]){chords.pop();beats.pop()}
- var song={id:Date.now().toString(36),name:file.name.replace(/\.[^.]+$/,""),dur:d.dur,bpm:bpm,bpmV:ft.steady?0:[ft.lo,ft.hi],key:key,beats:beats,chords:chords,bpb:4,phase:0,tr:0,simp:0,at:Date.now()};
+ while(chords.length&&!chords[chords.length-1]){chords.pop();cf.pop();beats.pop()}
+ var song={id:Date.now().toString(36),name:file.name.replace(/\.[^.]+$/,""),dur:d.dur,bpm:bpm,bpmV:ft.steady?0:[ft.lo,ft.hi],key:key,beats:beats,chords:chords,cs:chords,cf:cf,bpb:4,phase:0,tr:0,simp:1,at:Date.now()};
  song.phase=downbeatPhase(chords,4);
  prog(100,"מוכן ("+((Date.now()-t0)/1000).toFixed(1)+" שנ׳)");
  return song}
@@ -276,10 +277,12 @@ function keyName(){return nm(song.key.root+song.tr,useFlats())+(song.key.minor?"
 var cells=[];
 function showBpm(){$("bpm").textContent=song.bpm;$("bHalf").disabled=song.bpm<50;$("bDbl").disabled=song.bpm>150;
  $("bpmH").textContent=(song.bpmV?"הטמפו לא קבוע, בערך "+song.bpmV[0]+"–"+song.bpmV[1]+" BPM. ":"")+"מרגיש כפול או חצי? לחץ ÷2 או ×2, וגם התיבות יסתדרו."}
-function scaleTempo(up){var b=[],c=[],i,n=song.beats.length;
+function pickSet(){if(song.cs)song.chords=song.simp?song.cs:song.cf}
+function scaleArr(a,up){var o=[],i;if(up)a.forEach(function(x){o.push(x,x)});else for(i=song.phase%2;i<a.length;i+=2)o.push(a[i]);return o}
+function scaleTempo(up){if(song.cs){song.cs=scaleArr(song.cs,up);song.cf=scaleArr(song.cf,up)}var b=[],c=[],i,n=song.beats.length;
  if(up){for(i=0;i<n;i++){var nx=i+1<n?song.beats[i+1]:song.beats[i]+(i?song.beats[i]-song.beats[i-1]:0);b.push(song.beats[i],+((song.beats[i]+nx)/2).toFixed(3));c.push(song.chords[i],song.chords[i])}}
  else{var o=song.phase%2;for(i=o;i<n;i+=2){b.push(song.beats[i]);c.push(song.chords[i])}}
- song.beats=b;song.chords=c;song.bpm=Math.round(song.bpm*(up?20:5))/10;if(song.bpmV)song.bpmV=song.bpmV.map(function(x){return Math.round(x*(up?2:0.5))});
+ song.beats=b;song.chords=c;pickSet();song.bpm=Math.round(song.bpm*(up?20:5))/10;if(song.bpmV)song.bpmV=song.bpmV.map(function(x){return Math.round(x*(up?2:0.5))});
  song.phase=downbeatPhase(c,song.bpb);lastB=-2;saveSong();render()}
 function render(){
  if(!song)return;$("res").hidden=false;$("title").textContent=song.name;$("key").textContent=keyName();showBpm();$("tVal").textContent=(song.tr>0?"+":"")+song.tr;
@@ -324,7 +327,7 @@ $("bHalf").onclick=function(){scaleTempo(false)};$("bDbl").onclick=function(){sc
 $("tUp").onclick=function(){song.tr=Math.min(11,song.tr+1);saveSong();render()};
 $("tDown").onclick=function(){song.tr=Math.max(-11,song.tr-1);saveSong();render()};
 $("bpbSel").onchange=function(){song.bpb=+this.value;song.phase=downbeatPhase(song.chords,song.bpb);saveSong();render()};
-$("simpSel").onchange=function(){song.simp=+this.value;saveSong();render()};
+$("simpSel").onchange=function(){song.simp=+this.value;pickSet();saveSong();render()};
 $("shiftL").onclick=function(){song.phase=(song.phase-1+song.bpb)%song.bpb;saveSong();render()};
 $("shiftR").onclick=function(){song.phase=(song.phase+1)%song.bpb;saveSong();render()};
 $("copyBtn").onclick=function(){var out=[],bars=[].slice.call(document.querySelectorAll("#grid .bar"));bars.forEach(function(b){var t=[].slice.call(b.querySelectorAll(".beat")).map(function(x){return x.classList.contains("cont")||!x.textContent?"/":x.textContent}).join(" ");out.push("| "+t+" ")});
@@ -333,7 +336,7 @@ $("copyBtn").onclick=function(){var out=[],bars=[].slice.call(document.querySele
 
 function drawLib(){var L=lib(),box=$("lib");box.innerHTML="";if(!L.length){box.appendChild(el("div","empty","עוד אין שירים. בחר שיר למעלה."));return}
  L.forEach(function(s){var r=el("div","it"),b=el("button","sp",s.name);b.type="button";b.style.justifyContent="flex-start";b.style.background="none";b.style.border="0";
-  b.onclick=function(){song=s;if(song.tr==null)song.tr=0;lastB=-2;if(!(cur&&cur.id===s.id)){aud.removeAttribute("src");$("player").hidden=true}render();window.scrollTo(0,0);toast("לנגינה יחד עם השיר – בחר שוב את הקובץ")};
+  b.onclick=function(){song=s;if(song.tr==null)song.tr=0;if(!song.cs)song.simp=1;lastB=-2;if(!(cur&&cur.id===s.id)){aud.removeAttribute("src");$("player").hidden=true}render();window.scrollTo(0,0);toast("לנגינה יחד עם השיר – בחר שוב את הקובץ")};
   r.appendChild(b);r.appendChild(el("span","hint",(s.key?nm(s.key.root)+(s.key.minor?"m":""):"")+" · "+s.bpm+" BPM"));
   var x=el("button","x","×");x.type="button";x.setAttribute("aria-label","מחק את "+s.name);x.onclick=function(){if(!confirm("למחוק את "+s.name+"?"))return;localStorage.setItem("chords-lib",JSON.stringify(lib().filter(function(o){return o.id!==s.id})));drawLib()};r.appendChild(x);box.appendChild(r)})}
 var cur=null;
@@ -343,7 +346,7 @@ async function handle(file){if(!file)return;if(!/^(audio|video)\//.test(file.typ
  try{
   // same file analyzed before? reuse
   var ex=lib().filter(function(s){return s.name===file.name.replace(/\.[^.]+$/,"")&&Math.abs((s.size||0)-file.size)<2})[0];
-  if(ex&&ex.bpmV!=null){song=ex;prog(100,"נמצא בשירים שלי")}else{song=await analyze(file);song.size=file.size;if(ex)song.id=ex.id;saveSong()}
+  if(ex&&ex.cs){song=ex;prog(100,"נמצא בשירים שלי")}else{song=await analyze(file);song.size=file.size;if(ex){song.id=ex.id;song.tr=ex.tr||0;if(ex.bpmV!=null){if(Math.abs(ex.bpm-2*song.bpm)<1)scaleTempo(true);else if(Math.abs(2*ex.bpm-song.bpm)<1)scaleTempo(false)}}saveSong()}
   cur=song;lastB=-2;$("work").hidden=true;render();$("player").hidden=false;updPlay();
  }catch(e){console.error(e);$("workT").textContent="⚠ לא הצלחתי לנתח את הקובץ";$("workS").textContent="נסה קובץ אחר (MP3 או M4A).";}
 }

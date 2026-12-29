@@ -515,6 +515,10 @@ function dayHTML(k){const st=getDay(k),sel=selFor(k,st),e=elapsed(st);let h='';
 const OPEN={},EDIT={},SXV={};let SXT=null;
 const sxDone=st=>S.str.filter((x,i)=>st.sx&&st.sx[i]).length;
 const rtOf=(pp,r)=>(pp&&pp.rt&&pp.rt[r])||null;
+// the clock of a round starts by itself when the one before it ends (after the rest, when the rest timer is on), so every round has a time
+const rtNext=(k,pp,r,R)=>{if(k!==ymd(new Date())||r+1>=R)return false;pp.rt=pp.rt||{};const n=pp.rt[r+1];if(n&&(n.run||elapsed(n)>=1)||Object.values(pp.t||{}).some(a=>a&&a[r+1]))return false;for(const z in pp.rt)pause(pp.rt[z]);pp.rt[r+1]={run:Date.now()+(S.auto?S.rest*1000:0)};return true};
+// a tick in a round with no clock starts it; a tick during the rest means the round has begun
+const rtTouch=(k,pp,r)=>{if(k!==ymd(new Date()))return;pp.rt=pp.rt||{};const o=pp.rt[r];if(o&&o.run){if(o.run>Date.now())o.run=Date.now();return}if(o&&elapsed(o)>=1)return;if(Object.values(pp.rt).some(x=>x&&x.run))return;pp.rt[r]={run:Date.now()}};
 function rtVerdict(sec,min){if(!min)return fmtDur(sec);const d=sec-min*60;return fmtDur(sec)+(d<=0?' ✓ בתוך היעד':' · חריגה של '+fmtDur(d))}
 function bumpKg(v,d){v=String(v||'').trim();if(!v)return d>0?'2.5':'';const m=v.match(/^([\d.]+)\s*(.*)$/);if(!m)return v;const suf=m[2].replace(/ק״ג|קג|kg/g,'').trim(),n=parseFloat(m[1]),stp=suf?1:(n<10?1:2.5);const r=Math.max(0,Math.round((n+d*stp)*10)/10);return r?r+(suf?' '+suf:''):''}
 function bumpRp(v,d){v=String(v||'').trim();if(!v)return d>0?'12':'';const rg=v.match(/^(\d+)\s*[–-]\s*(\d+)(.*)$/);if(rg)return Math.max(1,+rg[1]+d)+'–'+Math.max(1,+rg[2]+d)+rg[3];const m=v.match(/^(\d+)(.*)$/);return m?Math.max(1,+m[1]+d)+m[2]:v}
@@ -545,7 +549,7 @@ function onDay(k,b){const st=getDay(k),a=b.dataset.a;if(!a)return;
  if((a==='rgo'||a==='rend')&&pl&&pl.circuit){const pp=st.p[pl.id]=st.p[pl.id]||{};pp.t=pp.t||{};pp.rt=pp.rt||{};const r=Number(b.dataset.r);
   if(a==='rgo'){for(const z in pp.rt)pause(pp.rt[z]);const o=pp.rt[r]||{};o.run=Date.now();pp.rt[r]=o;startSess(st)}
   else{const o=pp.rt[r]||{};pause(o);pp.rt[r]=o;pl.items.forEach((it,i)=>{const arr=(pp.t[i]||[]).slice();arr[r]=1;pp.t[i]=arr});OPEN[k]=undefined;
-   toast('סיבוב '+(r+1)+': '+rtVerdict(elapsed(o),pl.roundMin));if(S.auto&&k===ymd(new Date())&&r+1<pl.rounds)startT(S.rest)}
+   const nx=rtNext(k,pp,r,pl.rounds);toast('סיבוב '+(r+1)+': '+rtVerdict(elapsed(o),pl.roundMin)+(nx?' · סיבוב '+(r+2)+' נמדד לבד':''));if(S.auto&&k===ymd(new Date())&&r+1<pl.rounds)startT(S.rest)}
   setDay(k,st);return}
  if(a==='sxv'){const i=b.dataset.i;SXV[i]=!SXV[i];render();return}
  if(a==='sx'){st.sx=st.sx||{};st.sx[b.dataset.i]=st.sx[b.dataset.i]?0:1;if(st.sx[b.dataset.i])startSess(st);setDay(k,st);return}
@@ -567,7 +571,7 @@ function onDay(k,b){const st=getDay(k),a=b.dataset.a;if(!a)return;
  else if(a==='tmmode'){st.tm=st.tm||{};const was=!!((st.tm.w&&st.tm.w.run)||(st.tm.r&&st.tm.r.run)||st.tm.run),md=b.dataset.m;tmPause(st.tm);st.tm.mode=md;st.tm[md]=st.tm[md]||{};if(was)st.tm[md].run=Date.now()}
  else if(a==='tmreset'){const old=st.tm;st.tm={mode:old.mode,inc:old.inc,w:{spd:old.w&&old.w.spd},r:{spd:old.r&&old.r.spd}};setDay(k,st);toast('הטיימר אופס',()=>{const s2=getDay(k);s2.tm=old;setDay(k,s2)});return}
  else if(pl){const pp=st.p[pl.id]=st.p[pl.id]||{};pp.t=pp.t||{};pp.x=pp.x||{};const i=b.dataset.i,SP=(pl.items[i]||{}).sets||S.per;if(pl.coach)st.coach=JSON.parse(JSON.stringify(coachFor(k,st)));
-  if(a==='tick'){const j=Number(b.dataset.j),arr=(pp.t[i]||[]).slice(),on=!arr[j];arr[j]=on?1:0;pp.t[i]=arr;if(on){startSess(st);if(pl.circuit){const rdone=pl.items.every((it,z)=>pp.t[z]&&pp.t[z][j]);if(rdone){OPEN[k]=undefined;const o=pp.rt&&pp.rt[j];if(o&&o.run)pause(o);const tv=o&&elapsed(o)>=1?' · '+rtVerdict(elapsed(o),pl.roundMin):'';toast((j+1>=pl.rounds?'💪 כל הסיבובים הושלמו!':'סיבוב '+(j+1)+' הושלם')+tv);if(S.auto&&k===ymd(new Date())&&j+1<pl.rounds)startT(S.rest)}}
+  if(a==='tick'){const j=Number(b.dataset.j),arr=(pp.t[i]||[]).slice(),on=!arr[j];const was=pl.circuit&&pl.items.every((it,z)=>pp.t[z]&&pp.t[z][j]);arr[j]=on?1:0;pp.t[i]=arr;if(!on&&was&&k===ymd(new Date())&&pp.rt&&pp.rt[j]&&pp.rt[j+1]&&pp.rt[j+1].run&&!Object.values(pp.t).some(a=>a&&a[j+1])){/* ticked by mistake: the same round goes on */const o=pp.rt[j];o.el=elapsed(o)+elapsed(pp.rt[j+1]);o.run=Date.now();delete pp.rt[j+1]}if(on){startSess(st);if(pl.circuit){rtTouch(k,pp,j);const rdone=pl.items.every((it,z)=>pp.t[z]&&pp.t[z][j]);if(rdone){OPEN[k]=undefined;const o=pp.rt&&pp.rt[j];if(o&&o.run)pause(o);const tv=(o&&elapsed(o)>=1?' · '+rtVerdict(elapsed(o),pl.roundMin):'')+(rtNext(k,pp,j,pl.rounds)?' · סיבוב '+(j+2)+' נמדד לבד':'');toast((j+1>=pl.rounds?'💪 כל הסיבובים הושלמו!':'סיבוב '+(j+1)+' הושלם')+tv);if(S.auto&&k===ymd(new Date())&&j+1<pl.rounds)startT(S.rest)}}
    else{let n=0;for(let z=0;z<SP;z++)if(arr[z])n++;if(n>=SP)pause(pp.x[i]);if(S.auto&&k===ymd(new Date()))startT(S.rest)}}}
   else if(a==='all'){const arr=pp.t[i]||[];let n=0;for(let z=0;z<SP;z++)if(arr[z])n++;pp.t[i]=Array.from({length:SP},()=>n>=SP?0:1);if(n<SP){startSess(st);pause(pp.x[i])}}
   else if(a==='xt'){const x=pp.x[i]=pp.x[i]||{};if(x.run)pause(x);else{for(const id in st.p){const xs=st.p[id].x||{};for(const z in xs)pause(xs[z])}x.run=Date.now();startSess(st)}}}

@@ -35,7 +35,7 @@ button:focus-visible{outline:3px solid var(--rose);outline-offset:2px}
 .sw input{position:absolute;opacity:0;width:1px;height:1px}label.sw{cursor:pointer}label.sw,#row{position:relative}
 #msg{pointer-events:none;position:fixed;left:50%;transform:translateX(-50%);bottom:45%;z-index:10;background:var(--ink);color:#fff;border-radius:22px;padding:10px 18px;max-width:88%;text-align:center;display:none}
 .wk{flex:none}.del{display:block;width:84px;min-height:44px;font-size:14px;color:var(--rose);text-decoration:underline}.del[data-s]{background:var(--rose);color:#fff;border-radius:22px;text-decoration:none}body.wks #row{height:184px}
-body.pen #row{height:96px}body.pen #book{display:none}#pens{display:none;gap:8px;padding:4px 12px 0}body.pen #pens{display:flex}#pens button{flex:1;min-height:46px;border-radius:23px;background:var(--rose);color:#fff;font-weight:700;padding:0 8px}#pens button:disabled{opacity:.4}body.pro #def{display:none}#def{order:1}
+body.pen #row{height:96px}body.pen #book{display:none}#pens{display:none;gap:8px;padding:4px 12px 0}body.pen #pens{display:flex}#pens button{flex:1;min-height:46px;border-radius:23px;background:var(--rose);color:#fff;font-weight:700;padding:0 8px}#pens button:disabled{opacity:.4}#pens #back{flex:0 0 auto;padding:0 14px;background:#f1e9e5;color:var(--ink);order:2}#redo[hidden]{display:none}body.pro #def{display:none}#def{order:1}
 #who{overflow-x:auto;scrollbar-width:none}#who span{flex:none;align-self:center;font-size:14px;color:var(--soft)}body.ov #who button,body.pro #who button{flex:1 0 auto;padding:0 13px}
 #gpt{position:fixed;inset:0;background:#2d232099;z-index:8;display:none;place-items:center;padding:16px}#gpt>div{background:var(--paper);border-radius:18px;padding:20px;width:100%;max-width:350px;display:grid;gap:10px}#gpt h2{margin:0;font-size:22px}#gpt p{margin:0}#gpt button,#gpt label{min-height:48px;border-radius:24px;background:var(--rose);color:#fff;display:grid;place-items:center;cursor:pointer}#gpt .q{background:#f1e9e5;color:var(--ink)}#gpt input{position:absolute;opacity:0;width:1px;height:1px}#gpt label{position:relative}
 .empty{align-self:center;margin:auto;color:var(--soft);padding:0 20px;text-align:center}
@@ -48,9 +48,9 @@ body.pen #row{height:96px}body.pen #book{display:none}#pens{display:none;gap:8px
 @media(min-width:900px){#row{justify-content:center}}
 </style></head><body>
 <div id="app"><div id="stage"><canvas id="cv" width="1024" height="1536" role="img" aria-label="השמלה שבחרת על דוגמנית"></canvas><div id="wait">טוען את השמלות…</div>
-<div class="side r"><button id="home">חזרה לשמלות</button><button id="mix">הפתע אותי</button><button id="undo" disabled>ביטול</button><button id="fresh">התחל מחדש</button></div>
+<div class="side r"><button id="home">חזרה לשמלות</button><button id="mix">הפתע אותי</button><button id="undo" disabled>↶ חזור צעד</button><button id="redo">↷ קדימה</button><button id="fresh">התחל מחדש</button></div>
 <div class="side l"><button id="save">שמור עבודה</button><button id="shot">תמונה</button><button id="zoom">קרוב</button></div></div>
-<div id="dock"><div id="tabs" role="tablist"></div><div id="who"></div><div id="row"></div><button id="book">העברה לחוברת</button><div id="pens"><button id="def">מה הקו הזה?</button><button id="pro">הפוך הכול למקצועי</button></div></div></div>
+<div id="dock"><div id="tabs" role="tablist"></div><div id="who"></div><div id="row"></div><button id="book">העברה לחוברת</button><div id="pens"><button id="back" disabled aria-label="חזור צעד, מבטל את הפעולה האחרונה">↶ חזור</button><button id="def">מה הקו הזה?</button><button id="pro">הפוך הכול למקצועי</button></div></div></div>
 <div id="wr" class="dlg" role="dialog" aria-modal="true" aria-labelledby="wt"><form><h2 id="wt">מה הקו הזה?</h2><label for="wi">כתוב במילים שלך</label><input id="wi" maxlength="120" autocomplete="off" placeholder="למשל: סרט קטיפה עם פפיון"><button>שמור</button><button type="button" class="q" id="wx">ביטול</button></form></div>
 <div id="gpt" role="dialog" aria-modal="true" aria-labelledby="gt"><div><h2 id="gt">תמונה מושלמת ב-ChatGPT</h2><p>ChatGPT מצייר מחדש את השמלה עם הפרטים שציירת, כמו צילום אמיתי.</p><button id="g1">1. העתק את ההוראה</button><button id="g2">2. שתף את התמונה ל-ChatGPT</button><p>הדבק שם את ההוראה ושלח. שמור את התמונה שתקבל, וחזור לכאן.</p><label>3. העבר לחוברת את התמונה שקיבלתי<input id="g3" type="file" accept="image/*"></label><button class="q" id="g0">סגור</button></div></div>
 <div id="msg" role="status"></div>
@@ -162,7 +162,7 @@ const ideal=raw=>{let a=[];for(let i=0;i<raw.length;i+=2){const q=[raw[i],raw[i+
  // ---- a free curve: real points stay points, and every stretch between them has few gentle bends
  const cs=[0],J=5,turn=i=>{let w=Math.abs(Math.atan2(e[i+J][1]-e[i][1],e[i+J][0]-e[i][0])-Math.atan2(e[i][1]-e[i-J][1],e[i][0]-e[i-J][0]));return w>PI?2*PI-w:w};for(let i=J+2;i<N-J-2;i++)if(turn(i)>1.5&&i-cs[cs.length-1]>10&&turn(i)>=Math.max(...[1,2,3,4].flatMap(d=>[i+d<=N-J?turn(i+d):0,i-d>=J?turn(i-d):0])))cs.push(i);cs.push(N);
  const o=[];for(let s=0;s<cs.length-1;s++){const A=cs[s],n=cs[s+1]-A,P=e[A],Q=e[A+n],M=cs.length>2?3:Math.max(3,Math.min(7,k.length+2)),fx=[0,1].map(d=>{const c=[];for(let m=1;m<=M;m++){let S=0;for(let i=0;i<=n;i++)S+=(e[A+i][d]-P[d]-(Q[d]-P[d])*i/n)*Math.sin(PI*m*i/n);c.push(S*2/n)}return c}),m=Math.max(6,Math.round(L*n/N/4));for(let i=s?1:0;i<=m;i++)o.push([0,1].map(d=>P[d]+(Q[d]-P[d])*i/m+fx[d].reduce((S,c,j)=>S+c*Math.sin(PI*(j+1)*i/m),0)))}return out('קו חלק',o)};
-const straight=k=>{if(k.sh||k.t==='erase')return k;const o=ideal(k.p);return o?{...k,p:o.p,sh:o.t,cl:o.closed?1:0}:k};
+const straight=k=>{if(k.sh||k.t==='erase')return k;const o=ideal(k.p);return o?{...k,p:o.p,sh:o.t,cl:o.closed?1:0,r:k.r||k.p}:k};
 const memo=new WeakMap;
 function clean(k){if(memo.has(k))return memo.get(k);if(k.sh){let L=0;for(let i=2;i<k.p.length;i+=2)L+=Math.hypot(k.p[i]-k.p[i-2],k.p[i+1]-k.p[i-1]);const o={p:k.p,L,closed:!!k.cl};memo.set(k,o);return o}let a=[];for(let i=0;i<k.p.length;i+=2)a.push([k.p[i],k.p[i+1]]);const D=(p,q)=>Math.hypot(p[0]-q[0],p[1]-q[1]);let L=0;for(let i=1;i<a.length;i++)L+=D(a[i],a[i-1]);
  if(L<6){const o={p:[a[0][0]-3,a[0][1],a[0][0]+3,a[0][1]],L:6,closed:false};memo.set(k,o);return o}
@@ -286,10 +286,13 @@ async function dress(g,s,main){const me=main?++job:-1,ks=['base','s'+s.s,'hands'
  const q=p=>COL[s.c[p]][1];put(g,ks[1],I[1],q('s'));if(s.o){const T=await get('sT');if(main&&me!==job)return false;veil(g,T,s.o,q('s'))}put(g,'hands',I[2]);put(g,ks[3],I[3],q('b'));put(g,ks[4],I[4],q('a'));$('wait').style.display='none';return true}
 const cp=o=>({...JSON.parse(JSON.stringify({...o,ink:0})),ink:[...(o.ink||[])]});
 let mt;const say=t=>{clearTimeout(mt);$('msg').textContent=t;$('msg').style.display='block';mt=setTimeout(()=>$('msg').style.display='none',2600)};
-function set(f){old.push(cp(st));if(old.length>60)old.shift();f();draw();paint()}
+let fwd=[];const keep=()=>{old.push(cp(st));if(old.length>60)old.shift();fwd=[]};
+function set(f){keep();f();draw();paint()}
+// steps that changed nothing are passed over, so every press takes something back
+const step=(from,to)=>{while(from.length&&same(from[from.length-1],st))from.pop();if(!from.length){draw();return}to.push(cp(st));st=from.pop();if(proOn&&proOn[0]==='#')proOn=null;draw();paint()};
 const same=(a,b)=>JSON.stringify([a.b,a.a,a.s,a.c,a.ink||[],a.o||''])===JSON.stringify([b.b,b.a,b.s,b.c,b.ink||[],b.o||'']);
 function el(cls,h,fn,on){const b=document.createElement('button');b.className=cls+(on?' on':'');b.innerHTML=h;b.setAttribute('aria-pressed',!!on);b.onclick=fn;return b}
-function draw(){try{localStorage.setItem('ah-photo-cur',JSON.stringify(st))}catch(e){}const R=$('row'),keep=R.dataset.t===tab?R.scrollLeft:0;R.dataset.t=tab;R.replaceChildren();$('undo').disabled=!old.length;
+function draw(){try{localStorage.setItem('ah-photo-cur',JSON.stringify(st))}catch(e){}const R=$('row'),keep=R.dataset.t===tab?R.scrollLeft:0;R.dataset.t=tab;R.replaceChildren();{const no=!old.some(o=>!same(o,st));$('undo').disabled=$('back').disabled=no;$('redo').hidden=!fwd.length}
  $('tabs').replaceChildren(...TABS.map(([k,n])=>{const b=el('',n,()=>{tab=k;draw()});b.setAttribute('role','tab');b.removeAttribute('aria-pressed');b.setAttribute('aria-selected',tab===k);return b}));
  $('who').style.display=tab==='c'||tab==='p'||tab==='s'?'flex':'none';document.body.classList.toggle('ov',tab==='s');if(tab==='s'){const k=$('who').dataset.t==='s'?$('who').scrollLeft:0,l=document.createElement('span');l.textContent='מעל:';$('who').replaceChildren(l,...OV.map(([v,n])=>el('',n,()=>set(()=>st.o=v),(st.o||'')===v)));$('who').dataset.t='s';$('who').scrollLeft=k}else $('who').dataset.t='';document.body.classList.toggle('pen',tab==='p');document.body.classList.toggle('wks',tab==='f');const raw=st.ink.some(k=>!k.pr&&k.t!=='erase');if(tab!=='p'||!st.ink.some(mine))proOn=null;document.body.classList.toggle('pro',!!proOn);$('def').disabled=$('pro').disabled=!st.ink.some(k=>k.t!=='erase');$('pro').textContent=proOn?'סיימתי, המשך לצייר':raw||!st.ink.length?'הפוך הכול למקצועי':'שנה את כולם';$('stage').style.cursor=tab==='p'?'crosshair':'';
  if(N[tab])for(const k in N[tab])R.append(el('op',`<img alt="" src="${TH[tab+k]}">${N[tab][k]}`,()=>set(()=>st[tab]=k),st[tab]===k));
@@ -302,9 +305,10 @@ function draw(){try{localStorage.setItem('ah-photo-cur',JSON.stringify(st))}catc
   R.append(el('sw',`<i style="display:grid;place-items:center;font-style:normal;background:${f.m?'#8c2f45':'#f1e9e5'};color:${f.m?'#fff':'inherit'}">${f.m?'כן':'לא'}</i>שני צדדים`,()=>ch({m:f.m?0:1}),!!f.m));
   [['דק',3],['בינוני',6],['עבה',12],['רחב',22]].forEach(([n,w],i)=>{const b=el('sz','<i></i>'+n,()=>ch({w}),f.w===w);b.style.setProperty('--d',[5,10,17,26][i]+'px');R.append(b)});
   if(one&&!f.sh)R.append(el('more','ישר את הקו',()=>set(()=>st.ink=st.ink.map((k,i)=>mine(k,i)?straight(k):k))));
+  if(one&&f.sh&&f.r)R.append(el('more','הקו כמו שציירתי',()=>set(()=>st.ink=st.ink.map((k,i)=>{if(!mine(k,i))return k;const{sh,cl,r,...z}=k;return{...z,p:r,h:1}}))));
   if(one&&f.sh!=='קו ישר')R.append(el('more','קו ישר',()=>set(()=>st.ink=st.ink.map((k,i)=>{if(!mine(k,i))return k;let a=[k.p[0],k.p[1]],b=k.p.slice(-2);if(Math.hypot(a[0]-b[0],a[1]-b[1])<40){const X=k.p.filter((v,i)=>!(i%2)),Y=k.p.filter((v,i)=>i%2),y=(Math.min(...Y)+Math.max(...Y))/2;a=[Math.min(...X),y];b=[Math.max(...X),y]}const o=ideal([...a,(a[0]+b[0])/2,(a[1]+b[1])/2,...b]);return o?{...k,p:o.p,sh:o.t,cl:0}:k}))));
   if(one)R.append(el('more','מחק את הקו הזה',()=>{const id=+proOn.slice(1);proOn=null;set(()=>st.ink=st.ink.filter((k,i)=>i!==id))}));
-  if(f.pr)R.append(el('more','חזרה לקו שציירתי',()=>{set(()=>st.ink=st.ink.map((k,i)=>{if(!mine(k,i))return k;const{pr,pc,g,o,...z}=k;return{...z,c:o?.c||z.c,w:o?.w||z.w}}))}));R.append(el('more','עוד יותר אמיתי עם ChatGPT',()=>$('gpt').style.display='grid'))}
+  if(f.pr)R.append(el('more','בלי חומר, רק קו',()=>{set(()=>st.ink=st.ink.map((k,i)=>{if(!mine(k,i))return k;const{pr,pc,g,o,...z}=k;return{...z,c:o?.c||z.c,w:o?.w||z.w}}))}));R.append(el('more','עוד יותר אמיתי עם ChatGPT',()=>$('gpt').style.display='grid'))}
  else if(tab==='p'){$('who').replaceChildren(...[['pen','עט'],['soft','מברשת'],['beads','פנינים'],['flowers','פרחים'],['erase','מחק']].map(([k,n])=>el('',n,()=>{pen.t=k;draw()},pen.t===k)));
   [['דק',3],['בינוני',6],['עבה',12],['רחב',22]].forEach(([n,w],i)=>{const b=el('sz','<i></i>'+n,()=>{pen.w=w;draw()},pen.w===w);b.style.setProperty('--d',[5,10,17,26][i]+'px');R.append(b)});
   if(pen.t!=='erase')R.append(el('sw',`<i style="display:grid;place-items:center;font-style:normal;background:${pen.fix?'#8c2f45':'#f1e9e5'};color:${pen.fix?'#fff':'inherit'}">${pen.fix?'כן':'לא'}</i>יישור`,()=>{pen.fix=!pen.fix;try{localStorage.setItem('ah-pen-fix',pen.fix?'1':'0')}catch(e){}say(pen.fix?'הקו יתיישר לצורה שהתכוונת אליה':'הקו יישאר בדיוק כמו שציירת');draw()},pen.fix));
@@ -347,11 +351,11 @@ $('g3').onchange=e=>{const f=e.target.files[0];e.target.value='';if(!f)return;co
 $('g0').onclick=()=>$('gpt').style.display='none';
 const sm={};let sq=Promise.resolve();const small=f=>sq=sq.catch(()=>{}).then(()=>small1(f));async function small1(f){const k=JSON.stringify(f);if(!sm[k]){const a=mk();await paint(a.getContext('2d'),f);const b=document.createElement('canvas');b.width=168;b.height=188;b.getContext('2d').drawImage(a,0,60,1024,1146*1.25,0,0,168,188*1.25*.8);sm[k]=b.toDataURL('image/jpeg',.8);a.width=a.height=0}return sm[k]}
 const keepFav=()=>{try{localStorage.setItem('ah-photo-looks',JSON.stringify(fav));return true}catch(e){say('אין מקום בטלפון לשמור. מחק עבודות ישנות.')}};
-$('undo').onclick=()=>{if(old.length){st=old.pop();draw();paint()}};
+$('undo').onclick=$('back').onclick=()=>step(old,fwd);$('redo').onclick=()=>step(fwd,old);
 const any=o=>{const k=Object.keys(o);return k[Math.random()*k.length|0]};
 $('mix').onclick=()=>set(()=>{st.b=any(N.b);st.a=any(N.a);st.s=any(N.s)});
 const PLAIN={b:'C',a:'C',s:'S',c:{b:0,a:0,s:0},ink:[]};
-$('fresh').onclick=()=>{if(same(st,PLAIN)){say('זאת כבר שמלה חלקה');return}set(()=>st=cp(PLAIN));view.k=1;look();say('התחלנו מחדש. "ביטול" מחזיר את הקודמת')};
+$('fresh').onclick=()=>{if(same(st,PLAIN)){say('זאת כבר שמלה חלקה');return}set(()=>st=cp(PLAIN));view.k=1;look();say('התחלנו מחדש. "חזור צעד" מחזיר את הקודמת')};
 $('save').onclick=()=>{if(!fav.some(f=>same(f,st))){fav.unshift(cp(st));if(!keepFav()){fav.shift();return}}say('העבודה נשמרה');tab='f';draw()};
 $('shot').onclick=async()=>{await paint();noMark=true;show();$('pi').src=cv.toDataURL('image/jpeg',.94);noMark=false;show();$('pic').style.display='grid'};
 $('px').onclick=()=>$('pic').style.display='none';
@@ -383,14 +387,14 @@ S.addEventListener('pointermove',e=>{const f=fing.get(e.pointerId);if(!f)return;
  if(pinch&&fing.size>=2){const n=two(),k=Math.min(6,Math.max(1,pinch.v.k*n.d/pinch.d)),L=(S.clientWidth-S.clientHeight*W/H)/2,r=k/pinch.v.k;view.k=k;view.x=n.x-L-(pinch.x-L-pinch.v.x)*r;view.y=n.y-(pinch.y-pinch.v.y)*r;look()}
  else if(live){for(const q of(e.getCoalescedEvents?.()||[]).concat(e)){const[x,y]=at(q),p=live.p,n=p.length;if(Math.hypot(x-p[n-2],y-p[n-1])>=3)p.push(x,y)}if(!due)due=requestAnimationFrame(show)}
  else if(fing.size===1&&view.k>1&&!pinch){view.x+=f.x-ox;view.y+=f.y-oy;look()}});
-function end(){const k=live;live=null;if(!k)return;if(k.t==='erase'&&!st.ink.length){show();return}old.push(cp(st));if(old.length>60)old.shift();st.ink=[...st.ink,pen.fix?{...k,h:1}:k];
- // the hand line stays one step back, so "ביטול" always returns it
- if(pen.fix&&k.t!=='erase'){const s=straight(k);if(s!==k){old.push(cp(st));st.ink=[...st.ink.slice(0,-1),s];if(told++<4)say(s.sh+'. "ביטול" מחזיר את הקו שלך')}}
+function end(){const k=live;live=null;if(!k)return;if(k.t==='erase'&&!st.ink.length){show();return}keep();
+ // one line is one step: a single press on "חזור" removes it
+ const s=pen.fix&&k.t!=='erase'?straight(k):k;st.ink=[...st.ink,s];if(s!==k&&told++<3)say(s.sh+'. לא טוב? "חזור" מוחק את הקו')
  inkAll(ix,st.ink);show();draw()}
 const up=e=>{if(!fing.delete(e.pointerId))return;if(tapAt&&proOn&&e.type==='pointerup'&&Math.hypot(e.clientX-tapAt.x,e.clientY-tapAt.y)<10){const i=near(...tapAt.p);tapAt=null;if(i<0)say('לחץ על אחד הקווים שציירת');else choose(i)}tapAt=null;if(e.type==='pointercancel'){live=null;show()}else if(!fing.size)end();if(!fing.size)pinch=null;else if(pinch&&fing.size<2)live=null};
 S.addEventListener('pointerup',up);S.addEventListener('pointercancel',up);
 for(const t of['gesturestart','touchmove'])S.addEventListener(t,e=>e.preventDefault(),{passive:false});
-if(pen.fix&&st.ink.some(k=>!k.sh&&!k.h&&k.t!=='erase')){const a=st.ink.map(k=>k.h?k:straight(k));if(a.some((k,i)=>k!==st.ink[i])){old.push(cp(st));st.ink=a;setTimeout(()=>say('יישרתי את הקווים שציירת קודם. "ביטול" מחזיר אותם'),900)}}
+if(pen.fix&&st.ink.some(k=>!k.sh&&!k.h&&k.t!=='erase')){const a=st.ink.map(k=>k.h?k:straight(k));if(a.some((k,i)=>k!==st.ink[i])){keep();st.ink=a;setTimeout(()=>say('יישרתי את הקווים שציירת קודם. "חזור" מחזיר אותם'),900)}}
 draw();paint().catch(()=>{$('wait').textContent='התמונות לא נטענו. רענן את הדף.'}).then(()=>setTimeout(()=>Object.keys(SRC).forEach(get),400));look();
 }
 // the dress parts are encrypted: they open only with the code, kept on this phone after the first time
